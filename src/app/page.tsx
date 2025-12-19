@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { useForm, Controller } from 'react-hook-form';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faPlus,
@@ -14,10 +15,25 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 
+interface TodoFormData {
+  todoText: string;
+}
+
 export default function Home() {
-  const [inputValue, setInputValue] = useState('');
   const { todos, addTodo, toggleTodo, deleteTodo, clearCompleted, setTodos } =
     useTodoStore();
+
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<TodoFormData>({
+    mode: 'onSubmit',
+    defaultValues: {
+      todoText: '',
+    },
+  });
 
   useEffect(() => {
     const stored = localStorage.getItem('todo-storage');
@@ -31,12 +47,11 @@ export default function Home() {
     }
   }, [setTodos]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmedText = inputValue.trim();
+  const onSubmit = (data: TodoFormData) => {
+    const trimmedText = data.todoText?.trim() || '';
     if (trimmedText) {
       addTodo(trimmedText);
-      setInputValue('');
+      reset({ todoText: '' });
     }
   };
 
@@ -56,17 +71,36 @@ export default function Home() {
               Todo App Demo
             </CardTitle>
             <p className="text-center text-muted-foreground mt-2">
-              Showcasing React 19, Zustand, shadcn/ui, Tailwind & Font Awesome
+              Showcasing React 19, Zustand, shadcn/ui, Tailwind, Font Awesome &
+              react-hook-form
             </p>
           </CardHeader>
           <CardContent className="space-y-6">
-            <form onSubmit={handleSubmit} className="flex gap-2">
-              <Input
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                placeholder="What needs to be done?"
-                className="h-12 flex-1"
-              />
+            <form onSubmit={handleSubmit(onSubmit)} className="flex gap-2">
+              <div className="flex-1">
+                <Controller
+                  name="todoText"
+                  control={control}
+                  rules={{
+                    required: 'Please enter a todo',
+                    validate: (value) =>
+                      (value && value.trim().length > 0) || 'Todo must not be empty',
+                  }}
+                  render={({ field }) => (
+                    <Input
+                      {...field}
+                      placeholder="What needs to be done?"
+                      className="h-12"
+                      autoComplete="off"
+                    />
+                  )}
+                />
+                {errors.todoText && (
+                  <p className="text-destructive text-sm mt-1">
+                    {errors.todoText.message}
+                  </p>
+                )}
+              </div>
               <Button type="submit" size="lg" className="h-12 px-6">
                 <FontAwesomeIcon icon={faPlus} className="mr-2" />
                 Add
