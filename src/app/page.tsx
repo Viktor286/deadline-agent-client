@@ -1,66 +1,46 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { useForm, Controller } from 'react-hook-form';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faPlus,
-  faTrash,
-  faCheck,
-  faBroom,
-} from '@fortawesome/free-solid-svg-icons';
-import { useTodoStore } from '@/store/useTodoStore';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
-
-interface TodoFormData {
-  todoText: string;
-}
+import { useEffect, useState, useMemo } from "react";
+import { Plus, Trash2, Check, Sparkles } from "lucide-react";
+import { useTodoStore } from "@/store/useTodoStore";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default function Home() {
-  const { todos, addTodo, toggleTodo, deleteTodo, clearCompleted, setTodos } =
-    useTodoStore();
+  const [inputValue, setInputValue] = useState("");
 
-  const {
-    control,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<TodoFormData>({
-    mode: 'onSubmit',
-    defaultValues: {
-      todoText: '',
-    },
-  });
+  // Use Zustand selectors for better performance
+  const todos = useTodoStore((state) => state.todos);
+  const addTodo = useTodoStore((state) => state.addTodo);
+  const toggleTodo = useTodoStore((state) => state.toggleTodo);
+  const deleteTodo = useTodoStore((state) => state.deleteTodo);
+  const clearCompleted = useTodoStore((state) => state.clearCompleted);
 
+  // Rehydrate persisted state on mount
   useEffect(() => {
-    const stored = localStorage.getItem('todo-storage');
-    if (stored) {
-      try {
-        const parsedTodos = JSON.parse(stored);
-        setTodos(parsedTodos);
-      } catch (e) {
-        console.error('Failed to parse todos from localStorage', e);
-      }
-    }
-  }, [setTodos]);
+    useTodoStore.persist.rehydrate();
+  }, []);
 
-  const onSubmit = (data: TodoFormData) => {
-    const trimmedText = data.todoText?.trim() || '';
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedText = inputValue.trim();
     if (trimmedText) {
       addTodo(trimmedText);
-      reset({ todoText: '' });
+      setInputValue("");
     }
   };
 
-  const activeTodos = Array.isArray(todos)
-    ? todos.filter((todo) => !todo.completed)
-    : [];
-  const completedTodos = Array.isArray(todos)
-    ? todos.filter((todo) => todo.completed)
-    : [];
+  // Memoize filtered todos for performance
+  const activeTodos = useMemo(
+    () => todos.filter((todo) => !todo.completed),
+    [todos],
+  );
+  const completedTodos = useMemo(
+    () => todos.filter((todo) => todo.completed),
+    [todos],
+  );
 
   return (
     <div className="min-h-screen bg-background py-8 px-4 sm:px-6 lg:px-8">
@@ -71,38 +51,19 @@ export default function Home() {
               Todo App Demo
             </CardTitle>
             <p className="text-center text-muted-foreground mt-2">
-              Showcasing React 19, Zustand, shadcn/ui, Tailwind, Font Awesome &
-              react-hook-form
+              Showcasing React 19, Zustand, shadcn/ui & Tailwind CSS
             </p>
           </CardHeader>
           <CardContent className="space-y-6">
-            <form onSubmit={handleSubmit(onSubmit)} className="flex gap-2">
-              <div className="flex-1">
-                <Controller
-                  name="todoText"
-                  control={control}
-                  rules={{
-                    required: 'Please enter a todo',
-                    validate: (value) =>
-                      (value && value.trim().length > 0) || 'Todo must not be empty',
-                  }}
-                  render={({ field }) => (
-                    <Input
-                      {...field}
-                      placeholder="What needs to be done?"
-                      className="h-12"
-                      autoComplete="off"
-                    />
-                  )}
-                />
-                {errors.todoText && (
-                  <p className="text-destructive text-sm mt-1">
-                    {errors.todoText.message}
-                  </p>
-                )}
-              </div>
+            <form onSubmit={handleSubmit} className="flex gap-2">
+              <Input
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                placeholder="What needs to be done?"
+                className="h-12 flex-1"
+              />
               <Button type="submit" size="lg" className="h-12 px-6">
-                <FontAwesomeIcon icon={faPlus} className="mr-2" />
+                <Plus className="mr-2 h-4 w-4" />
                 Add
               </Button>
             </form>
@@ -119,24 +80,24 @@ export default function Home() {
                     onClick={clearCompleted}
                     className="text-muted-foreground"
                   >
-                    <FontAwesomeIcon icon={faBroom} className="mr-2" />
+                    <Sparkles className="mr-2 h-4 w-4" />
                     Clear Completed
                   </Button>
                 )}
               </div>
 
-              {!Array.isArray(todos) || todos.length === 0 ? (
+              {todos.length === 0 ? (
                 <div className="text-center py-12 text-muted-foreground">
                   <p className="text-lg">No todos yet!</p>
                   <p className="text-sm mt-2">Add your first task above.</p>
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {Array.isArray(todos) && todos.map((todo) => (
+                  {todos.map((todo) => (
                     <Card
                       key={todo.id}
                       className={`transition-all ${
-                        todo.completed ? 'opacity-60' : ''
+                        todo.completed ? "opacity-60" : ""
                       }`}
                     >
                       <CardContent className="flex items-center gap-3 py-4">
@@ -149,8 +110,8 @@ export default function Home() {
                           <p
                             className={`text-base ${
                               todo.completed
-                                ? 'line-through text-muted-foreground'
-                                : ''
+                                ? "line-through text-muted-foreground"
+                                : ""
                             }`}
                           >
                             {todo.text}
@@ -160,8 +121,8 @@ export default function Home() {
                           </p>
                         </div>
                         {todo.completed && (
-                          <div className="text-green-500 mr-2">
-                            <FontAwesomeIcon icon={faCheck} />
+                          <div className="text-primary mr-2">
+                            <Check className="h-4 w-4" />
                           </div>
                         )}
                         <Button
@@ -170,7 +131,7 @@ export default function Home() {
                           onClick={() => deleteTodo(todo.id)}
                           className="text-destructive hover:text-destructive/90"
                         >
-                          <FontAwesomeIcon icon={faTrash} />
+                          <Trash2 className="h-4 w-4" />
                         </Button>
                       </CardContent>
                     </Card>
@@ -178,7 +139,7 @@ export default function Home() {
                 </div>
               )}
 
-              {Array.isArray(todos) && todos.length > 0 && (
+              {todos.length > 0 && (
                 <div className="pt-4 border-t border-border">
                   <div className="flex justify-between text-sm text-muted-foreground">
                     <span>Total: {todos.length} tasks</span>
@@ -197,9 +158,9 @@ export default function Home() {
             <div>Next.js 16</div>
             <div>Zustand</div>
             <div>shadcn/ui</div>
-            <div>Tailwind CSS</div>
-            <div>Font Awesome</div>
-            <div>react-hook-form</div>
+            <div>Tailwind CSS v4</div>
+            <div>Lucide Icons</div>
+            <div>TypeScript</div>
             <div>Local Storage</div>
           </div>
         </div>
