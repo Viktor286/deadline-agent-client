@@ -1,0 +1,196 @@
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import { immer } from 'zustand/middleware/immer';
+import type { TaskStore } from './types';
+import {
+  generateId,
+  generateTaskCode,
+  getMaxPosition,
+  getRandomColor,
+} from '@/lib/taskUtils';
+import { POSITION_INCREMENT, TASK_STORAGE_KEY, DEFAULT_PROJECT_COLORS } from '@/lib/constants';
+
+export const useTaskStore = create<TaskStore>()(
+  persist(
+    immer((set, get) => ({
+      // Initial state
+      tasks: [],
+      subtasks: [],
+      projects: [],
+      taskCodeCounter: 1,
+      selectedTaskId: null,
+      selectedProjectId: null,
+
+      // Task CRUD operations
+      addTask: (data) =>
+        set((state) => {
+          const taskCode = generateTaskCode(state.taskCodeCounter);
+          const maxPosition = getMaxPosition(state.tasks);
+
+          state.tasks.push({
+            ...data,
+            id: generateId(),
+            taskCode,
+            position: maxPosition + POSITION_INCREMENT,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+          });
+          state.taskCodeCounter += 1;
+        }),
+
+      updateTask: (id, data) =>
+        set((state) => {
+          const taskIndex = state.tasks.findIndex((t) => t.id === id);
+          if (taskIndex !== -1) {
+            state.tasks[taskIndex] = {
+              ...state.tasks[taskIndex],
+              ...data,
+              updatedAt: Date.now(),
+            };
+          }
+        }),
+
+      deleteTask: (id) =>
+        set((state) => {
+          state.tasks = state.tasks.filter((t) => t.id !== id);
+          state.subtasks = state.subtasks.filter((s) => s.taskId !== id);
+          if (state.selectedTaskId === id) {
+            state.selectedTaskId = null;
+          }
+        }),
+
+      reorderTask: (taskId, newPosition) =>
+        set((state) => {
+          const taskIndex = state.tasks.findIndex((t) => t.id === taskId);
+          if (taskIndex !== -1) {
+            state.tasks[taskIndex].position = newPosition;
+            state.tasks[taskIndex].updatedAt = Date.now();
+          }
+        }),
+
+      // Subtask CRUD operations
+      addSubtask: (taskId, data) =>
+        set((state) => {
+          const taskSubtasks = state.subtasks.filter((s) => s.taskId === taskId);
+          const maxPosition = getMaxPosition(taskSubtasks);
+
+          state.subtasks.push({
+            ...data,
+            id: generateId(),
+            taskId,
+            notes: [],
+            position: maxPosition + POSITION_INCREMENT,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+          });
+        }),
+
+      updateSubtask: (id, data) =>
+        set((state) => {
+          const subtaskIndex = state.subtasks.findIndex((s) => s.id === id);
+          if (subtaskIndex !== -1) {
+            state.subtasks[subtaskIndex] = {
+              ...state.subtasks[subtaskIndex],
+              ...data,
+              updatedAt: Date.now(),
+            };
+          }
+        }),
+
+      deleteSubtask: (id) =>
+        set((state) => {
+          state.subtasks = state.subtasks.filter((s) => s.id !== id);
+        }),
+
+      addSubtaskNote: (subtaskId, content) =>
+        set((state) => {
+          const subtaskIndex = state.subtasks.findIndex((s) => s.id === subtaskId);
+          if (subtaskIndex !== -1) {
+            state.subtasks[subtaskIndex].notes.push({
+              id: generateId(),
+              content: content.trim(),
+              createdAt: Date.now(),
+            });
+            state.subtasks[subtaskIndex].updatedAt = Date.now();
+          }
+        }),
+
+      deleteSubtaskNote: (subtaskId, noteId) =>
+        set((state) => {
+          const subtaskIndex = state.subtasks.findIndex((s) => s.id === subtaskId);
+          if (subtaskIndex !== -1) {
+            state.subtasks[subtaskIndex].notes = state.subtasks[subtaskIndex].notes.filter(
+              (n) => n.id !== noteId
+            );
+            state.subtasks[subtaskIndex].updatedAt = Date.now();
+          }
+        }),
+
+      // Project CRUD operations
+      addProject: (name, description, color) =>
+        set((state) => {
+          const newProject = {
+            id: generateId(),
+            name: name.trim(),
+            description: description.trim(),
+            color: color || getRandomColor(DEFAULT_PROJECT_COLORS),
+            createdAt: Date.now(),
+          };
+          state.projects.push(newProject);
+
+          // Auto-select if first project
+          if (state.projects.length === 1) {
+            state.selectedProjectId = newProject.id;
+          }
+        }),
+
+      updateProject: (id, data) =>
+        set((state) => {
+          const projectIndex = state.projects.findIndex((p) => p.id === id);
+          if (projectIndex !== -1) {
+            state.projects[projectIndex] = {
+              ...state.projects[projectIndex],
+              ...data,
+            };
+          }
+        }),
+
+      deleteProject: (id) =>
+        set((state) => {
+          state.projects = state.projects.filter((p) => p.id !== id);
+          // Remove tasks associated with this project
+          state.tasks = state.tasks.filter((t) => t.projectId !== id);
+          if (state.selectedProjectId === id) {
+            state.selectedProjectId = state.projects[0]?.id ?? null;
+          }
+        }),
+
+      // UI Actions
+      selectTask: (id) =>
+        set((state) => {
+          state.selectedTaskId = id;
+        }),
+
+      selectProject: (id) =>
+        set((state) => {
+          state.selectedProjectId = id;
+        }),
+    })),
+    {
+      name: TASK_STORAGE_KEY,
+      storage: createJSONStorage(() => localStorage),
+      skipHydration: true,
+      version: 1,
+      onRehydrateStorage: () => (state, error) => {
+        if (error) {
+          console.error('Failed to rehydrate task store:', error);
+        } else if (state) {
+          // Auto-select first project if none selected
+          if (!state.selectedProjectId && state.projects.length > 0) {
+            state.selectedProjectId = state.projects[0].id;
+          }
+        }
+      },
+    }
+  )
+);
