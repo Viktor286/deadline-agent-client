@@ -50,9 +50,11 @@ export default function Home() {
       <div className="h-screen flex flex-col">
         {/* Header */}
         <div className="border-b border-border p-4">
-          <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="relative flex items-center justify-center">
             <h1 className="text-2xl font-bold">Deadline</h1>
-            <ExportImportMenu />
+            <div className="absolute right-0">
+              <ExportImportMenu />
+            </div>
           </div>
         </div>
 
