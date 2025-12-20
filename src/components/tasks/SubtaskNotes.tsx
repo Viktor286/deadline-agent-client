@@ -56,6 +56,7 @@ export function SubtaskNotes({ subtaskId, notes }: SubtaskNotesProps) {
                 {formatDateTime(note.createdAt)}
               </p>
               <button
+                type="button"
                 onClick={() => handleDeleteNote(note.id)}
                 className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity text-destructive hover:text-destructive/90"
                 aria-label="Delete note"

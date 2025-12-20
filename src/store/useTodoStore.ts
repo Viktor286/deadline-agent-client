@@ -75,7 +75,7 @@ export const useTodoStore = create<TodoStore>()(
       name: STORAGE_KEY,
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
-      onRehydrateStorage: () => (state, error) => {
+      onRehydrateStorage: () => (_state, error) => {
         if (error) {
           console.error("Failed to rehydrate todos from storage:", error);
         }

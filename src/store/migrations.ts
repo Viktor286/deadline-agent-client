@@ -3,17 +3,17 @@
 
 export const migrations = {
   // Version 1: Initial schema (current)
-  1: (state: any) => {
+  1: (state: unknown) => {
     return state;
   },
 
   // Future migrations can be added here
   // Example:
-  // 2: (state: any) => {
+  // 2: (state: unknown) => {
   //   // Add new field to tasks
   //   return {
   //     ...state,
-  //     tasks: state.tasks.map((task: any) => ({
+  //     tasks: state.tasks.map((task: unknown) => ({
   //       ...task,
   //       newField: 'default value',
   //     })),
@@ -23,11 +23,12 @@ export const migrations = {
 
 // Helper to run migrations
 export function runMigrations(
-  persistedState: any,
+  persistedState: unknown,
   currentVersion: number,
-): any {
+): unknown {
   let state = persistedState;
-  const persistedVersion = persistedState?.version ?? 0;
+  const persistedVersion =
+    (persistedState as { version?: number } | null)?.version ?? 0;
 
   // Run all migrations between persisted and current version
   for (let v = persistedVersion + 1; v <= currentVersion; v++) {

@@ -41,6 +41,7 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
         <div className="flex items-start gap-3">
           {/* Expand/collapse button */}
           <button
+            type="button"
             onClick={() => setIsExpanded(!isExpanded)}
             className="text-muted-foreground hover:text-foreground mt-0.5"
             aria-label={isExpanded ? "Collapse" : "Expand"}
@@ -71,7 +72,7 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
                 {subtask.title}
               </h4>
               <Badge
-                variant={SUBTASK_STATUS_COLORS[subtask.status] as any}
+                variant={SUBTASK_STATUS_COLORS[subtask.status]}
                 className="text-xs"
               >
                 {subtask.status.replace("_", " ")}

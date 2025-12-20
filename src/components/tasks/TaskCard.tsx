@@ -83,7 +83,7 @@ export function TaskCard({
             <code className="text-xs text-muted-foreground font-mono">
               {task.taskCode}
             </code>
-            <Badge variant={PRIORITY_COLORS[task.priority] as any}>
+            <Badge variant={PRIORITY_COLORS[task.priority]}>
               {task.priority}
             </Badge>
             <Badge variant="outline" className="text-xs">

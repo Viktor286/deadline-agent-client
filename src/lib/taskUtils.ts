@@ -1,4 +1,4 @@
-import type { Subtask, Task } from "@/store/types";
+import type { Subtask } from "@/store/types";
 import { POSITION_INCREMENT } from "./constants";
 
 // UUID generation with fallback for older browsers

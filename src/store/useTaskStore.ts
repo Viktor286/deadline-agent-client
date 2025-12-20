@@ -16,7 +16,7 @@ import type { TaskStore } from "./types";
 
 export const useTaskStore = create<TaskStore>()(
   persist(
-    immer((set, get) => ({
+    immer((set, _get) => ({
       // Initial state
       tasks: [],
       subtasks: [],

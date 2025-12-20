@@ -48,7 +48,7 @@ export function TaskHeader({ task, onClose }: TaskHeaderProps) {
 
       {/* Badges */}
       <div className="flex items-center gap-2 flex-wrap">
-        <Badge variant={PRIORITY_COLORS[task.priority] as any}>
+        <Badge variant={PRIORITY_COLORS[task.priority]}>
           {task.priority} priority
         </Badge>
         <Badge variant="outline">{task.taskType}</Badge>

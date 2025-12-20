@@ -48,14 +48,20 @@ export const DEFAULT_PROJECT_COLORS = [
 ];
 
 // Priority colors for badges
-export const PRIORITY_COLORS: Record<Priority, string> = {
+export const PRIORITY_COLORS: Record<
+  Priority,
+  "default" | "secondary" | "destructive" | "outline"
+> = {
   high: "destructive",
   medium: "secondary",
   low: "outline",
 };
 
 // Subtask status colors
-export const SUBTASK_STATUS_COLORS: Record<SubtaskStatus, string> = {
+export const SUBTASK_STATUS_COLORS: Record<
+  SubtaskStatus,
+  "default" | "secondary" | "destructive" | "outline"
+> = {
   planned: "outline",
   in_progress: "default",
   done: "secondary",

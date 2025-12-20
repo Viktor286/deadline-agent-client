@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-export default function Error({
+export default function ErrorPage({
   error,
   reset,
 }: {
@@ -37,7 +37,9 @@ export default function Error({
             <Button onClick={reset}>Try again</Button>
             <Button
               variant="outline"
-              onClick={() => (window.location.href = "/")}
+              onClick={() => {
+                window.location.href = "/";
+              }}
             >
               Go home
             </Button>
