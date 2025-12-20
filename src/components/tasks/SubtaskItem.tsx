@@ -77,8 +77,16 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
           <div className="flex-1 min-w-0">
             <div className="space-y-1">
               <Badge
-                variant={SUBTASK_STATUS_COLORS[subtask.status]}
-                className="text-xs"
+                variant={
+                  subtask.status === "in_progress"
+                    ? "outline"
+                    : SUBTASK_STATUS_COLORS[subtask.status]
+                }
+                className={cn(
+                  "text-xs",
+                  subtask.status === "in_progress" &&
+                    "bg-progress/10 text-progress border-progress/20",
+                )}
               >
                 {subtask.status.replace("_", " ")}
               </Badge>
