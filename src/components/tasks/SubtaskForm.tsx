@@ -56,7 +56,7 @@ export function SubtaskForm({ taskId }: SubtaskFormProps) {
       <Button
         onClick={() => setIsOpen(true)}
         variant="outline"
-        className="w-full"
+        className="w-full py-10"
       >
         <Plus className="mr-2 h-4 w-4" />
         Add Subtask 2

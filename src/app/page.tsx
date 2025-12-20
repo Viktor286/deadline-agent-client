@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ExportImportMenu } from "@/components/ExportImportMenu";
 import { TaskDetailsPanel } from "@/components/tasks/TaskDetailsPanel";
 import { TaskList } from "@/components/tasks/TaskList";
 import {
@@ -39,8 +40,9 @@ export default function Home() {
       <div className="h-screen flex flex-col">
         {/* Header */}
         <div className="border-b border-border p-4">
-          <div className="max-w-7xl mx-auto">
-            <h1 className="text-2xl font-bold  text-center">Deadline</h1>
+          <div className="max-w-7xl mx-auto flex items-center justify-between">
+            <h1 className="text-2xl font-bold">Deadline</h1>
+            <ExportImportMenu />
           </div>
         </div>
 

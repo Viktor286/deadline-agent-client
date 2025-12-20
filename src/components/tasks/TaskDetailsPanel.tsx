@@ -1,29 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  useSelectedTask,
-  useTaskActions,
-  useUIActions,
-} from "@/store/selectors";
+import { useSelectedTask, useUIActions } from "@/store/selectors";
 import { SubtaskList } from "./SubtaskList";
 import { TaskHeader } from "./TaskHeader";
 
 export function TaskDetailsPanel() {
   const task = useSelectedTask();
-  const { updateTask } = useTaskActions();
+  // const { updateTask } = useTaskActions();
   const { selectTask } = useUIActions();
-  const [scope, setScope] = useState("");
+  // const [scope, setScope] = useState("");
 
   // Sync scope with task
-  useEffect(() => {
-    if (task) {
-      setScope(task.scope);
-    }
-  }, [task]);
+  // useEffect(() => {
+  //   if (task) {
+  //     setScope(task.scope);
+  //   }
+  // }, [task]);
 
   if (!task) {
     return (
@@ -35,11 +27,11 @@ export function TaskDetailsPanel() {
     );
   }
 
-  const handleScopeBlur = () => {
-    if (scope !== task.scope) {
-      updateTask(task.id, { scope });
-    }
-  };
+  // const handleScopeBlur = () => {
+  //   if (scope !== task.scope) {
+  //     updateTask(task.id, { scope });
+  //   }
+  // };
 
   const handleClose = () => {
     selectTask(null);
@@ -51,20 +43,20 @@ export function TaskDetailsPanel() {
         {/* Task header */}
         <TaskHeader task={task} onClose={handleClose} />
 
-        {/* Scope section */}
-        <div className="space-y-2">
-          <Label htmlFor="task-scope">Scope</Label>
-          <Textarea
-            id="task-scope"
-            value={scope}
-            onChange={(e) => setScope(e.target.value)}
-            onBlur={handleScopeBlur}
-            placeholder="Describe the scope of this task..."
-            className="min-h-[100px] resize-none"
-          />
-        </div>
+        {/*/!* Scope section *!/*/}
+        {/*<div className="space-y-2">*/}
+        {/*  <Label htmlFor="task-scope">Scope</Label>*/}
+        {/*  <Textarea*/}
+        {/*    id="task-scope"*/}
+        {/*    value={scope}*/}
+        {/*    onChange={(e) => setScope(e.target.value)}*/}
+        {/*    onBlur={handleScopeBlur}*/}
+        {/*    placeholder="Describe the scope of this task..."*/}
+        {/*    className="min-h-[100px] resize-none"*/}
+        {/*  />*/}
+        {/*</div>*/}
 
-        <Separator />
+        {/*<Separator />*/}
 
         {/* Subtasks section */}
         <SubtaskList taskId={task.id} />
