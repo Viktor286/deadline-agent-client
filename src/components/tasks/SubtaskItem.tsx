@@ -1,9 +1,8 @@
 "use client";
 
-import { Check, Copy, Trash2 } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { SUBTASK_STATUS_COLORS } from "@/lib/constants";
@@ -21,7 +20,7 @@ interface SubtaskItemProps {
 
 export function SubtaskItem({ subtask }: SubtaskItemProps) {
   const [isCopied, setIsCopied] = useState(false);
-  const { updateSubtask, deleteSubtask } = useSubtaskActions();
+  const { updateSubtask } = useSubtaskActions();
   const { selectSubtask } = useUIActions();
   const selectedSubtaskId = useSelectedSubtaskIdForTask(subtask.taskId);
   const isSelected = selectedSubtaskId === subtask.id;
@@ -32,12 +31,6 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
     updateSubtask(subtask.id, {
       status: isDone ? "planned" : "done",
     });
-  };
-
-  const handleDelete = () => {
-    if (confirm("Delete this subtask?")) {
-      deleteSubtask(subtask.id);
-    }
   };
 
   const handleCopyTitle = async () => {
@@ -119,28 +112,18 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
                     e.stopPropagation();
                     handleCopyTitle();
                   }}
-                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
                   aria-label="Copy title"
                 >
                   {isCopied ? (
-                    <Check className="h-4 w-4 text-green-500" />
+                    <Check className="h-6 w-6 text-green-500" />
                   ) : (
-                    <Copy className="h-4 w-4" />
+                    <Copy className="h-6 w-6" />
                   )}
                 </button>
               </div>
             </div>
           </div>
-
-          {/* Delete button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={handleDelete}
-            className="h-8 w-8 text-destructive hover:text-destructive/90 self-start mt-1"
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
         </div>
       </CardContent>
     </Card>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Calendar, Clock, X } from "lucide-react";
+import { Calendar, Clock, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,7 +25,7 @@ import { SubtaskNotes } from "./SubtaskNotes";
 
 export function SubtaskDetailsPanel() {
   const subtask = useSelectedSubtask();
-  const { updateSubtask } = useSubtaskActions();
+  const { updateSubtask, deleteSubtask } = useSubtaskActions();
   const { selectSubtask } = useUIActions();
 
   // Local state for editable fields
@@ -54,6 +54,13 @@ export function SubtaskDetailsPanel() {
     selectSubtask(subtask.taskId, null);
   };
 
+  const handleDelete = () => {
+    if (confirm("Delete this subtask?")) {
+      deleteSubtask(subtask.id);
+      handleClose();
+    }
+  };
+
   const handleTitleBlur = () => {
     const trimmed = title.trim();
     if (trimmed && trimmed !== subtask.title) {
@@ -80,17 +87,28 @@ export function SubtaskDetailsPanel() {
   return (
     <div className="h-full bg-background">
       <div className="p-6 space-y-6">
-        {/* Header with close button */}
+        {/* Header with actions */}
         <div className="flex items-start justify-between gap-4">
           <h2 className="text-xl font-bold">Subtask Details</h2>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={handleClose}
-            aria-label="Close subtask details"
-          >
-            <X className="h-5 w-5" />
-          </Button>
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleDelete}
+              className="text-destructive hover:text-destructive/90 hover:bg-destructive/10"
+              aria-label="Delete subtask"
+            >
+              <Trash2 className="h-5 w-5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleClose}
+              aria-label="Close subtask details"
+            >
+              <X className="h-5 w-5" />
+            </Button>
+          </div>
         </div>
 
         {/* Editable title */}
