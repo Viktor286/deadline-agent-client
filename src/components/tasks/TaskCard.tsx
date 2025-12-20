@@ -64,7 +64,7 @@ export function TaskCard({
       )}
       aria-selected={isSelected}
     >
-      <CardContent className="flex items-start gap-3 py-4 px-4 relative">
+      <CardContent className="flex items-start gap-3 px-4 relative">
         {/* Drag handle */}
         <button
           {...attributes}
@@ -116,13 +116,12 @@ export function TaskCard({
             </div>
           )}
         </div>
-
         {/* Close button - only shown when selected */}
         {isSelected && onClose && (
           <Button
             variant="ghost"
             size="icon"
-            className="absolute top-2 right-2 h-7 w-7"
+            className="absolute top-0 right-2 h-7 w-7"
             onClick={(e) => {
               e.stopPropagation();
               onClose();

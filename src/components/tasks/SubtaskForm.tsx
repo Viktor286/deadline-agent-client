@@ -67,7 +67,7 @@ export function SubtaskForm({ taskId }: SubtaskFormProps) {
   return (
     <Card>
       <CardContent className="p-4">
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-2">
           <div className="space-y-2">
             <Label htmlFor="subtask-title">Title *</Label>
             <Input
