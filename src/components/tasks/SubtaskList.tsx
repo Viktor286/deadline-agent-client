@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { calculateTaskProgress } from "@/lib/taskUtils";
 import { useSubtasksByTask } from "@/store/selectors";
@@ -24,9 +25,12 @@ export function SubtaskList({ taskId }: SubtaskListProps) {
             Subtasks ({doneCount}/{subtasks.length})
           </h3>
           {subtasks.length > 0 && (
-            <span className="text-xs text-muted-foreground">
+            <Badge
+              variant="outline"
+              className="bg-progress/10 text-progress border-progress/20"
+            >
               {progress}% complete
-            </span>
+            </Badge>
           )}
         </div>
         {subtasks.length > 0 && <Progress value={progress} className="h-2" />}
