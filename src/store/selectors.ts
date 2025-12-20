@@ -35,7 +35,7 @@ export const useSubtasksByTask = (taskId: string): Subtask[] => {
   return useTaskStore(
     useShallow((state) => {
       const taskSubtasks = state.subtasks.filter((s) => s.taskId === taskId);
-      return sortByPosition(taskSubtasks);
+      return taskSubtasks.sort((a, b) => b.createdAt - a.createdAt);
     }),
   );
 };
