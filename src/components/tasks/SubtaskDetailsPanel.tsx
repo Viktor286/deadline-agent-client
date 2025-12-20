@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Calendar, Clock, Trash2, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,6 +33,7 @@ export function SubtaskDetailsPanel() {
   const [description, setDescription] = useState("");
 
   // Sync local state with selected subtask
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Only sync when subtask ID changes, not when title/description updates
   useEffect(() => {
     if (subtask) {
       setTitle(subtask.title);

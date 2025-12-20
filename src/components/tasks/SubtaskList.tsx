@@ -2,8 +2,8 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { cn } from "@/lib/utils";
 import { calculateTaskProgress } from "@/lib/taskUtils";
+import { cn } from "@/lib/utils";
 import { useSubtasksByTask } from "@/store/selectors";
 import { SubtaskForm } from "./SubtaskForm";
 import { SubtaskItem } from "./SubtaskItem";

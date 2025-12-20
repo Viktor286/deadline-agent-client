@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { ExportImportMenu } from "@/components/ExportImportMenu";
+import { SubtaskDetailsPanel } from "@/components/tasks/SubtaskDetailsPanel";
+import { TaskDetailsPanel } from "@/components/tasks/TaskDetailsPanel";
+import { TaskList } from "@/components/tasks/TaskList";
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
-import { SubtaskDetailsPanel } from "@/components/tasks/SubtaskDetailsPanel";
-import { TaskDetailsPanel } from "@/components/tasks/TaskDetailsPanel";
-import { TaskList } from "@/components/tasks/TaskList";
 import {
   useProjectActions,
   useProjects,

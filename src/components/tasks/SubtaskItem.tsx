@@ -63,9 +63,10 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
           </div>
 
           {/* Content */}
-          <div
+          <button
+            type="button"
             className={cn(
-              "flex-1 min-w-0 cursor-pointer px-4 py-4 rounded-md transition-colors hover:bg-accent/50",
+              "flex-1 min-w-0 cursor-pointer px-4 py-4 rounded-md transition-colors hover:bg-accent/50 text-left",
               isSelected && "bg-accent/30",
             )}
             onClick={() => selectSubtask(subtask.taskId, subtask.id)}
@@ -75,8 +76,6 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
                 selectSubtask(subtask.taskId, subtask.id);
               }
             }}
-            role="button"
-            tabIndex={0}
           >
             <div className="space-y-1">
               <Badge
@@ -111,7 +110,7 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
                 {subtask.title}
               </h3>
             </div>
-          </div>
+          </button>
 
           {/* Copy button - centered vertically */}
           <button
