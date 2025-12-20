@@ -59,13 +59,13 @@ export function SubtaskForm({ taskId }: SubtaskFormProps) {
         className="w-full py-10"
       >
         <Plus className="mr-2 h-4 w-4" />
-        Add Subtask 2
+        Add Subtask
       </Button>
     );
   }
 
   return (
-    <Card className="py-[2px]">
+    <Card>
       <CardContent className="p-4">
         <form onSubmit={handleSubmit} className="space-y-2">
           <div className="space-y-2">
@@ -111,7 +111,7 @@ export function SubtaskForm({ taskId }: SubtaskFormProps) {
 
           <div className="flex gap-2">
             <Button type="submit" className="flex-1">
-              Add Subtask 1
+              Add Subtask
             </Button>
             <Button
               type="button"

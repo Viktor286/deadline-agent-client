@@ -44,10 +44,10 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
   };
 
   return (
-    <Card>
+    <Card className="py-2">
       <CardContent className="px-4">
         {/* Main row */}
-        <div className="flex items-stretch gap-3">
+        <div className="flex items-center gap-3">
           {/* Checkbox */}
           <div className="flex items-center justify-center">
             <Checkbox
@@ -60,7 +60,7 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
           {/* Content */}
           <div
             className={cn(
-              "flex-1 min-w-0 cursor-pointer p-6 rounded-md transition-colors hover:bg-accent/50",
+              "flex-1 min-w-0 cursor-pointer px-4 py-4 rounded-md transition-colors hover:bg-accent/50",
               isSelected && "bg-accent",
             )}
             onClick={() => selectSubtask(subtask.taskId, subtask.id)}
@@ -97,33 +97,33 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
               >
                 {subtask.status.replace("_", " ")}
               </Badge>
-              <div className="flex items-center gap-2">
-                <h3
-                  className={cn(
-                    "font-medium text-lg flex-1",
-                    isDone && "line-through text-muted-foreground",
-                  )}
-                >
-                  {subtask.title}
-                </h3>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleCopyTitle();
-                  }}
-                  className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-                  aria-label="Copy title"
-                >
-                  {isCopied ? (
-                    <Check className="h-6 w-6 text-green-500" />
-                  ) : (
-                    <Copy className="h-6 w-6" />
-                  )}
-                </button>
-              </div>
+              <h3
+                className={cn(
+                  "font-medium text-lg",
+                  isDone && "line-through text-muted-foreground",
+                )}
+              >
+                {subtask.title}
+              </h3>
             </div>
           </div>
+
+          {/* Copy button - centered vertically */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleCopyTitle();
+            }}
+            className="p-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors cursor-pointer"
+            aria-label="Copy title"
+          >
+            {isCopied ? (
+              <Check className="h-6 w-6 text-green-500" />
+            ) : (
+              <Copy className="h-6 w-6" />
+            )}
+          </button>
         </div>
       </CardContent>
     </Card>
