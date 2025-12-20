@@ -2,18 +2,28 @@
 
 import { useEffect, useState } from "react";
 import { ExportImportMenu } from "@/components/ExportImportMenu";
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "@/components/ui/resizable";
+import { SubtaskDetailsPanel } from "@/components/tasks/SubtaskDetailsPanel";
 import { TaskDetailsPanel } from "@/components/tasks/TaskDetailsPanel";
 import { TaskList } from "@/components/tasks/TaskList";
 import {
   useProjectActions,
   useProjects,
   useSelectedProjectId,
+  useSelectedSubtaskIdForTask,
+  useSelectedTaskId,
 } from "@/store/selectors";
 import { useTaskStore } from "@/store/useTaskStore";
 
 export default function Home() {
   const [isHydrated, setIsHydrated] = useState(false);
   const selectedProjectId = useSelectedProjectId();
+  const selectedTaskId = useSelectedTaskId();
+  const selectedSubtaskId = useSelectedSubtaskIdForTask(selectedTaskId ?? "");
   const projects = useProjects();
 
   const { addProject } = useProjectActions();
@@ -46,17 +56,56 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Main content - Split layout */}
-        <div className="flex-1 flex flex-row overflow-hidden">
-          {/* Left: Task list */}
-          <div className="w-1/3 border-r border-border overflow-y-auto">
-            <TaskList projectId={selectedProjectId} />
-          </div>
+        {/* Main content - Resizable three-column layout */}
+        <div className="flex-1 overflow-hidden">
+          <ResizablePanelGroup direction="horizontal">
+            {/* Column 1: Task list - always visible */}
+            <ResizablePanel
+              defaultSize={20}
+              minSize={15}
+              maxSize={40}
+              id="task-list-panel"
+            >
+              <div className="h-full overflow-y-auto border-r border-border">
+                <TaskList projectId={selectedProjectId} />
+              </div>
+            </ResizablePanel>
 
-          {/* Right: Task details panel */}
-          <div className="w-2/3 overflow-y-auto">
-            <TaskDetailsPanel />
-          </div>
+            <ResizableHandle withHandle />
+
+            {/* Column 2: Task details - visible when task selected */}
+            {selectedTaskId && (
+              <>
+                <ResizablePanel
+                  defaultSize={selectedSubtaskId ? 40 : 80}
+                  minSize={30}
+                  maxSize={70}
+                  id="task-details-panel"
+                >
+                  <div className="h-full overflow-y-auto">
+                    <TaskDetailsPanel />
+                  </div>
+                </ResizablePanel>
+
+                {/* Column 3: Subtask details - visible when subtask selected */}
+                {selectedSubtaskId && (
+                  <>
+                    <ResizableHandle withHandle />
+                    <ResizablePanel
+                      defaultSize={40}
+                      minSize={25}
+                      maxSize={60}
+                      id="subtask-details-panel"
+                    >
+                      <div className="h-full overflow-y-auto">
+                        <SubtaskDetailsPanel />
+                      </div>
+                    </ResizablePanel>
+                  </>
+                )}
+              </>
+            )}
+          </ResizablePanelGroup>
         </div>
 
         {/* Footer hint */}

@@ -46,6 +46,24 @@ export const useSubtask = (subtaskId: string): Subtask | undefined => {
   );
 };
 
+// Get the selected subtask ID for a specific task
+export const useSelectedSubtaskIdForTask = (taskId: string): string | null => {
+  return useTaskStore((state) => state.selectedSubtaskIdByTask[taskId] ?? null);
+};
+
+// Get the actual selected subtask object for the current task
+export const useSelectedSubtask = (): Subtask | undefined => {
+  return useTaskStore((state) => {
+    const taskId = state.selectedTaskId;
+    if (!taskId) return undefined;
+
+    const subtaskId = state.selectedSubtaskIdByTask[taskId];
+    if (!subtaskId) return undefined;
+
+    return state.subtasks.find((s) => s.id === subtaskId);
+  });
+};
+
 // Computed task values
 export const useTaskProgress = (taskId: string): number => {
   return useTaskStore((state) => {
@@ -126,6 +144,8 @@ export const useUIActions = () => {
     useShallow((state) => ({
       selectTask: state.selectTask,
       selectProject: state.selectProject,
+      selectSubtask: state.selectSubtask,
+      clearSubtaskSelectionForTask: state.clearSubtaskSelectionForTask,
     })),
   );
 };

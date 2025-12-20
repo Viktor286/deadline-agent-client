@@ -24,6 +24,7 @@ export const useTaskStore = create<TaskStore>()(
       taskCodeCounter: 1,
       selectedTaskId: null,
       selectedProjectId: null,
+      selectedSubtaskIdByTask: {},
 
       // Task CRUD operations
       addTask: (data) =>
@@ -61,6 +62,8 @@ export const useTaskStore = create<TaskStore>()(
           if (state.selectedTaskId === id) {
             state.selectedTaskId = null;
           }
+          // Clean up subtask selection for this task
+          delete state.selectedSubtaskIdByTask[id];
         }),
 
       reorderTask: (taskId, newPosition) =>
@@ -105,7 +108,16 @@ export const useTaskStore = create<TaskStore>()(
 
       deleteSubtask: (id) =>
         set((state) => {
+          const subtask = state.subtasks.find((s) => s.id === id);
           state.subtasks = state.subtasks.filter((s) => s.id !== id);
+
+          // Clear selection if this subtask was selected
+          if (subtask) {
+            const selectedId = state.selectedSubtaskIdByTask[subtask.taskId];
+            if (selectedId === id) {
+              state.selectedSubtaskIdByTask[subtask.taskId] = null;
+            }
+          }
         }),
 
       addSubtaskNote: (subtaskId, content) =>
@@ -184,6 +196,16 @@ export const useTaskStore = create<TaskStore>()(
       selectProject: (id) =>
         set((state) => {
           state.selectedProjectId = id;
+        }),
+
+      selectSubtask: (taskId, subtaskId) =>
+        set((state) => {
+          state.selectedSubtaskIdByTask[taskId] = subtaskId;
+        }),
+
+      clearSubtaskSelectionForTask: (taskId) =>
+        set((state) => {
+          delete state.selectedSubtaskIdByTask[taskId];
         }),
     })),
     {

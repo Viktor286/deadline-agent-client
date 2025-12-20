@@ -69,6 +69,7 @@ export interface TaskStore {
   taskCodeCounter: number;
   selectedTaskId: string | null;
   selectedProjectId: string | null;
+  selectedSubtaskIdByTask: Record<string, string | null>;
 
   // Task CRUD
   addTask: (
@@ -111,4 +112,6 @@ export interface TaskStore {
   // UI Actions
   selectTask: (id: string | null) => void;
   selectProject: (id: string | null) => void;
+  selectSubtask: (taskId: string, subtaskId: string | null) => void;
+  clearSubtaskSelectionForTask: (taskId: string) => void;
 }

@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
 import { calculateTaskProgress } from "@/lib/taskUtils";
 import { useSubtasksByTask } from "@/store/selectors";
 import { SubtaskForm } from "./SubtaskForm";
@@ -27,7 +28,11 @@ export function SubtaskList({ taskId }: SubtaskListProps) {
           {subtasks.length > 0 && (
             <Badge
               variant="outline"
-              className="bg-progress/10 text-progress border-progress/20"
+              className={cn(
+                progress === 100
+                  ? "bg-done/10 text-done border-done/20"
+                  : "bg-progress/10 text-progress border-progress/20",
+              )}
             >
               {progress}% complete
             </Badge>

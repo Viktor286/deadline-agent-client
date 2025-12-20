@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, ChevronRight, Copy, Trash2 } from "lucide-react";
+import { Check, Copy, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -8,18 +8,23 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { SUBTASK_STATUS_COLORS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import { useSubtaskActions } from "@/store/selectors";
+import {
+  useSelectedSubtaskIdForTask,
+  useSubtaskActions,
+  useUIActions,
+} from "@/store/selectors";
 import type { Subtask } from "@/store/types";
-import { SubtaskNotes } from "./SubtaskNotes";
 
 interface SubtaskItemProps {
   subtask: Subtask;
 }
 
 export function SubtaskItem({ subtask }: SubtaskItemProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const { updateSubtask, deleteSubtask } = useSubtaskActions();
+  const { selectSubtask } = useUIActions();
+  const selectedSubtaskId = useSelectedSubtaskIdForTask(subtask.taskId);
+  const isSelected = selectedSubtaskId === subtask.id;
 
   const isDone = subtask.status === "done";
 
@@ -55,37 +60,46 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
             <Checkbox
               checked={isDone}
               onCheckedChange={handleToggleStatus}
-              className="h-6 w-6"
+              className="h-6 w-6 data-[state=checked]:bg-done data-[state=checked]:border-done dark:data-[state=checked]:bg-done dark:data-[state=checked]:border-done"
             />
           </div>
 
-          {/* Expand/collapse button */}
-          <button
-            type="button"
-            onClick={() => setIsExpanded(!isExpanded)}
-            className="flex items-center justify-center text-muted-foreground hover:text-foreground border-gray-800 border-1 rounded h-16 w-8 hover:bg-gray-800"
-            aria-label={isExpanded ? "Collapse" : "Expand"}
-          >
-            {isExpanded ? (
-              <ChevronDown className="h-4 w-4" />
-            ) : (
-              <ChevronRight className="h-4 w-4" />
-            )}
-          </button>
-
           {/* Content */}
-          <div className="flex-1 min-w-0">
+          <div
+            className={cn(
+              "flex-1 min-w-0 cursor-pointer rounded p-2 transition-colors hover:bg-accent/50",
+              isSelected && "bg-accent",
+            )}
+            onClick={() => selectSubtask(subtask.taskId, subtask.id)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                selectSubtask(subtask.taskId, subtask.id);
+              }
+            }}
+            role="button"
+            tabIndex={0}
+          >
             <div className="space-y-1">
               <Badge
                 variant={
-                  subtask.status === "in_progress"
+                  subtask.status === "in_progress" || 
+                  subtask.status === "done" ||
+                  subtask.status === "planned" ||
+                  subtask.status === "on_hold"
                     ? "outline"
                     : SUBTASK_STATUS_COLORS[subtask.status]
                 }
                 className={cn(
                   "text-xs",
+                  subtask.status === "planned" &&
+                    "bg-planned/20 text-planned border-planned/30",
                   subtask.status === "in_progress" &&
                     "bg-progress/10 text-progress border-progress/20",
+                  subtask.status === "done" &&
+                    "bg-done/10 text-done border-done/20",
+                  subtask.status === "on_hold" &&
+                    "bg-on-hold/10 text-on-hold border-on-hold/20",
                 )}
               >
                 {subtask.status.replace("_", " ")}
@@ -101,7 +115,10 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
                 </h3>
                 <button
                   type="button"
-                  onClick={handleCopyTitle}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleCopyTitle();
+                  }}
                   className="text-muted-foreground hover:text-foreground transition-colors"
                   aria-label="Copy title"
                 >
@@ -113,18 +130,6 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
                 </button>
               </div>
             </div>
-
-            {/* Expanded content */}
-            {isExpanded && (
-              <div className="mt-3 space-y-3">
-                {subtask.description && (
-                  <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-                    {subtask.description}
-                  </p>
-                )}
-                <SubtaskNotes subtaskId={subtask.id} notes={subtask.notes} />
-              </div>
-            )}
           </div>
 
           {/* Delete button */}

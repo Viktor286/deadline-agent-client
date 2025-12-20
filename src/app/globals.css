@@ -26,6 +26,9 @@
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-progress: var(--progress);
+  --color-done: var(--done);
+  --color-planned: var(--planned);
+  --color-on-hold: var(--on-hold);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
@@ -63,6 +66,9 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --progress: oklch(0.843 0.169 88.801);
+  --done: oklch(0.65 0.25 145);
+  --planned: oklch(0.702 0.157 259.03);
+  --on-hold: oklch(0.763 0.142 299.784);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
@@ -98,6 +104,9 @@
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --progress: oklch(0.843 0.169 88.801);
+  --done: oklch(0.7 0.22 150);
+  --planned: oklch(0.702 0.157 259.03);
+  --on-hold: oklch(0.763 0.142 299.784);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
@@ -123,5 +132,45 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+
+  /* Custom scrollbar styling for all browsers */
+  * {
+    /* Firefox */
+    scrollbar-width: thin;
+    scrollbar-color: oklch(var(--muted-foreground) / 0.3) transparent;
+  }
+
+  /* WebKit browsers (Chrome, Safari, Edge) */
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: oklch(var(--muted-foreground) / 0.3);
+    border-radius: 4px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: oklch(var(--muted-foreground) / 0.5);
+    background-clip: padding-box;
+  }
+
+  /* Dark mode adjustments */
+  .dark *::-webkit-scrollbar-thumb {
+    background: oklch(var(--muted-foreground) / 0.4);
+    background-clip: padding-box;
+  }
+
+  .dark *::-webkit-scrollbar-thumb:hover {
+    background: oklch(var(--muted-foreground) / 0.6);
+    background-clip: padding-box;
   }
 }
