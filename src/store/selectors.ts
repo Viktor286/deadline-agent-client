@@ -1,4 +1,5 @@
 import { useTaskStore } from './useTaskStore';
+import { useShallow } from 'zustand/react/shallow';
 import type { Task, Subtask, Project } from './types';
 import { sortByPosition, calculateTaskProgress } from '@/lib/taskUtils';
 
@@ -8,16 +9,18 @@ export const useTask = (taskId: string | null): Task | undefined => {
 };
 
 export const useTasks = (): Task[] => {
-  return useTaskStore((state) => sortByPosition(state.tasks));
+  return useTaskStore(useShallow((state) => sortByPosition(state.tasks)));
 };
 
 export const useTasksByProject = (projectId: string | null): Task[] => {
-  return useTaskStore((state) => {
-    const filtered = projectId
-      ? state.tasks.filter((t) => t.projectId === projectId)
-      : state.tasks;
-    return sortByPosition(filtered);
-  });
+  return useTaskStore(
+    useShallow((state) => {
+      const filtered = projectId
+        ? state.tasks.filter((t) => t.projectId === projectId)
+        : state.tasks;
+      return sortByPosition(filtered);
+    })
+  );
 };
 
 export const useSelectedTask = (): Task | undefined => {
@@ -29,10 +32,12 @@ export const useSelectedTask = (): Task | undefined => {
 
 // Subtask selectors
 export const useSubtasksByTask = (taskId: string): Subtask[] => {
-  return useTaskStore((state) => {
-    const taskSubtasks = state.subtasks.filter((s) => s.taskId === taskId);
-    return sortByPosition(taskSubtasks);
-  });
+  return useTaskStore(
+    useShallow((state) => {
+      const taskSubtasks = state.subtasks.filter((s) => s.taskId === taskId);
+      return sortByPosition(taskSubtasks);
+    })
+  );
 };
 
 export const useSubtask = (subtaskId: string): Subtask | undefined => {
@@ -53,7 +58,7 @@ export const useTaskSubtaskCount = (taskId: string): number => {
 
 // Project selectors
 export const useProjects = (): Project[] => {
-  return useTaskStore((state) => state.projects);
+  return useTaskStore(useShallow((state) => state.projects));
 };
 
 export const useProject = (projectId: string | null): Project | undefined => {
@@ -76,37 +81,45 @@ export const useSelectedProjectId = (): string | null => {
   return useTaskStore((state) => state.selectedProjectId);
 };
 
-// Action selectors (stable references)
+// Action selectors (stable references using useShallow)
 export const useTaskActions = () => {
-  return useTaskStore((state) => ({
-    addTask: state.addTask,
-    updateTask: state.updateTask,
-    deleteTask: state.deleteTask,
-    reorderTask: state.reorderTask,
-  }));
+  return useTaskStore(
+    useShallow((state) => ({
+      addTask: state.addTask,
+      updateTask: state.updateTask,
+      deleteTask: state.deleteTask,
+      reorderTask: state.reorderTask,
+    }))
+  );
 };
 
 export const useSubtaskActions = () => {
-  return useTaskStore((state) => ({
-    addSubtask: state.addSubtask,
-    updateSubtask: state.updateSubtask,
-    deleteSubtask: state.deleteSubtask,
-    addSubtaskNote: state.addSubtaskNote,
-    deleteSubtaskNote: state.deleteSubtaskNote,
-  }));
+  return useTaskStore(
+    useShallow((state) => ({
+      addSubtask: state.addSubtask,
+      updateSubtask: state.updateSubtask,
+      deleteSubtask: state.deleteSubtask,
+      addSubtaskNote: state.addSubtaskNote,
+      deleteSubtaskNote: state.deleteSubtaskNote,
+    }))
+  );
 };
 
 export const useProjectActions = () => {
-  return useTaskStore((state) => ({
-    addProject: state.addProject,
-    updateProject: state.updateProject,
-    deleteProject: state.deleteProject,
-  }));
+  return useTaskStore(
+    useShallow((state) => ({
+      addProject: state.addProject,
+      updateProject: state.updateProject,
+      deleteProject: state.deleteProject,
+    }))
+  );
 };
 
 export const useUIActions = () => {
-  return useTaskStore((state) => ({
-    selectTask: state.selectTask,
-    selectProject: state.selectProject,
-  }));
+  return useTaskStore(
+    useShallow((state) => ({
+      selectTask: state.selectTask,
+      selectProject: state.selectProject,
+    }))
+  );
 };

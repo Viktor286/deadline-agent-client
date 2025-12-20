@@ -1,0 +1,104 @@
+'use client';
+
+import { useState } from 'react';
+import { Trash2, ChevronDown, ChevronRight } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { cn } from '@/lib/utils';
+import type { Subtask } from '@/store/types';
+import { useSubtaskActions } from '@/store/selectors';
+import { SUBTASK_STATUS_COLORS } from '@/lib/constants';
+import { SubtaskNotes } from './SubtaskNotes';
+
+interface SubtaskItemProps {
+  subtask: Subtask;
+}
+
+export function SubtaskItem({ subtask }: SubtaskItemProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const { updateSubtask, deleteSubtask } = useSubtaskActions();
+
+  const isDone = subtask.status === 'done';
+
+  const handleToggleStatus = () => {
+    updateSubtask(subtask.id, {
+      status: isDone ? 'planned' : 'done',
+    });
+  };
+
+  const handleDelete = () => {
+    if (confirm('Delete this subtask?')) {
+      deleteSubtask(subtask.id);
+    }
+  };
+
+  return (
+    <Card>
+      <CardContent className="p-3">
+        {/* Main row */}
+        <div className="flex items-start gap-3">
+          {/* Expand/collapse button */}
+          <button
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="text-muted-foreground hover:text-foreground mt-0.5"
+            aria-label={isExpanded ? 'Collapse' : 'Expand'}
+          >
+            {isExpanded ? (
+              <ChevronDown className="h-4 w-4" />
+            ) : (
+              <ChevronRight className="h-4 w-4" />
+            )}
+          </button>
+
+          {/* Checkbox */}
+          <Checkbox
+            checked={isDone}
+            onCheckedChange={handleToggleStatus}
+            className="mt-0.5"
+          />
+
+          {/* Content */}
+          <div className="flex-1 min-w-0">
+            <div className="flex items-start gap-2 flex-wrap">
+              <h4
+                className={cn(
+                  'font-medium text-sm',
+                  isDone && 'line-through text-muted-foreground'
+                )}
+              >
+                {subtask.title}
+              </h4>
+              <Badge variant={SUBTASK_STATUS_COLORS[subtask.status] as any} className="text-xs">
+                {subtask.status.replace('_', ' ')}
+              </Badge>
+            </div>
+
+            {/* Expanded content */}
+            {isExpanded && (
+              <div className="mt-3 space-y-3">
+                {subtask.description && (
+                  <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                    {subtask.description}
+                  </p>
+                )}
+                <SubtaskNotes subtaskId={subtask.id} notes={subtask.notes} />
+              </div>
+            )}
+          </div>
+
+          {/* Delete button */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleDelete}
+            className="h-8 w-8 text-destructive hover:text-destructive/90"
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
