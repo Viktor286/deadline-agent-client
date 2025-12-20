@@ -78,14 +78,14 @@ export default function Home() {
         </div>
 
         {/* Main content - Split layout */}
-        <div className="flex-1 grid grid-cols-[1fr,600px] gap-0 overflow-hidden">
+        <div className="flex-1 flex flex-row overflow-hidden">
           {/* Left: Task list */}
-          <div className="h-full border-r border-border overflow-y-auto">
+          <div className="w-1/2 border-r border-border overflow-y-auto">
             <TaskList projectId={selectedProjectId} />
           </div>
 
           {/* Right: Task details panel */}
-          <div className="h-full overflow-y-auto">
+          <div className="w-1/2 overflow-y-auto">
             <TaskDetailsPanel />
           </div>
         </div>
