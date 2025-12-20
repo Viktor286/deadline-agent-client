@@ -36,14 +36,14 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
 
   return (
     <Card>
-      <CardContent className="p-3">
+      <CardContent className="px-3">
         {/* Main row */}
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-3 ">
           {/* Expand/collapse button */}
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="text-muted-foreground hover:text-foreground mt-0.5"
+            className="flex items-center justify-center text-muted-foreground hover:text-foreground mt-0.5 border-gray-800 border-1 rounded h-16 w-8 hover:bg-gray-800"
             aria-label={isExpanded ? "Collapse" : "Expand"}
           >
             {isExpanded ? (
@@ -57,26 +57,26 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
           <Checkbox
             checked={isDone}
             onCheckedChange={handleToggleStatus}
-            className="mt-0.5"
+            className="mt-0.5 h-6 w-6"
           />
 
           {/* Content */}
           <div className="flex-1 min-w-0">
-            <div className="flex items-start gap-2 flex-wrap">
-              <h4
-                className={cn(
-                  "font-medium text-sm",
-                  isDone && "line-through text-muted-foreground",
-                )}
-              >
-                {subtask.title}
-              </h4>
+            <div className="space-y-1">
               <Badge
                 variant={SUBTASK_STATUS_COLORS[subtask.status]}
                 className="text-xs"
               >
                 {subtask.status.replace("_", " ")}
               </Badge>
+              <h3
+                className={cn(
+                  "font-medium text-lg",
+                  isDone && "line-through text-muted-foreground",
+                )}
+              >
+                {subtask.title}
+              </h3>
             </div>
 
             {/* Expanded content */}
