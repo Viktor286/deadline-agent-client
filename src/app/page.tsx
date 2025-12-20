@@ -1,20 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Plus } from 'lucide-react';
 import { TaskList } from '@/components/tasks/TaskList';
 import { TaskDetailsPanel } from '@/components/tasks/TaskDetailsPanel';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useTaskStore } from '@/store/useTaskStore';
-import { useSelectedProjectId, useProjects, useTaskActions, useProjectActions } from '@/store/selectors';
+import { useSelectedProjectId, useProjects, useProjectActions } from '@/store/selectors';
 
 export default function Home() {
-  const [taskTitle, setTaskTitle] = useState('');
   const [isHydrated, setIsHydrated] = useState(false);
   const selectedProjectId = useSelectedProjectId();
   const projects = useProjects();
-  const { addTask } = useTaskActions();
+
   const { addProject } = useProjectActions();
 
   // Rehydrate persisted state on mount
@@ -28,30 +24,9 @@ export default function Home() {
     if (isHydrated && projects.length === 0) {
       addProject('Default Project', 'Your first project', 'hsl(var(--chart-1))');
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isHydrated, projects.length]);
+  }, [isHydrated, projects.length, addProject]);
 
-  const handleAddTask = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmedTitle = taskTitle.trim();
 
-    if (!trimmedTitle || !selectedProjectId) {
-      return;
-    }
-
-    addTask({
-      title: trimmedTitle,
-      nodeLabel: 'M4',
-      priority: 'medium',
-      taskType: 'Feature',
-      scope: '',
-      projectId: selectedProjectId,
-      startedAt: Date.now(),
-      difficulty: 1,
-    });
-
-    setTaskTitle('');
-  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -59,33 +34,19 @@ export default function Home() {
         {/* Header */}
         <div className="border-b border-border p-4">
           <div className="max-w-7xl mx-auto">
-            <h1 className="text-2xl font-bold mb-4">Task Management</h1>
-
-            {/* Quick add task form */}
-            <form onSubmit={handleAddTask} className="flex gap-2">
-              <Input
-                value={taskTitle}
-                onChange={(e) => setTaskTitle(e.target.value)}
-                placeholder="Add a new task..."
-                className="flex-1"
-              />
-              <Button type="submit" size="default">
-                <Plus className="mr-2 h-4 w-4" />
-                Add Task
-              </Button>
-            </form>
+            <h1 className="text-2xl font-bold  text-center">Deadline</h1>
           </div>
         </div>
 
         {/* Main content - Split layout */}
         <div className="flex-1 flex flex-row overflow-hidden">
           {/* Left: Task list */}
-          <div className="w-1/2 border-r border-border overflow-y-auto">
+          <div className="w-1/3 border-r border-border overflow-y-auto">
             <TaskList projectId={selectedProjectId} />
           </div>
 
           {/* Right: Task details panel */}
-          <div className="w-1/2 overflow-y-auto">
+          <div className="w-2/3 overflow-y-auto">
             <TaskDetailsPanel />
           </div>
         </div>

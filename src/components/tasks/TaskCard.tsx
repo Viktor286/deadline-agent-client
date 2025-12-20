@@ -5,7 +5,8 @@ import { CSS } from '@dnd-kit/utilities';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { GripVertical } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { GripVertical, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Task } from '@/store/types';
 import { useTaskProgress, useTaskSubtaskCount } from '@/store/selectors';
@@ -15,9 +16,10 @@ interface TaskCardProps {
   task: Task;
   isSelected: boolean;
   onSelect: () => void;
+  onClose?: () => void;
 }
 
-export function TaskCard({ task, isSelected, onSelect }: TaskCardProps) {
+export function TaskCard({ task, isSelected, onSelect, onClose }: TaskCardProps) {
   const progress = useTaskProgress(task.id);
   const subtaskCount = useTaskSubtaskCount(task.id);
 
@@ -51,7 +53,7 @@ export function TaskCard({ task, isSelected, onSelect }: TaskCardProps) {
       aria-selected={isSelected}
       role="listitem"
     >
-      <CardContent className="flex items-start gap-3 py-4 px-4">
+      <CardContent className="flex items-start gap-3 py-4 px-4 relative">
         {/* Drag handle */}
         <button
           {...attributes}
@@ -97,6 +99,22 @@ export function TaskCard({ task, isSelected, onSelect }: TaskCardProps) {
             </div>
           )}
         </div>
+
+        {/* Close button - only shown when selected */}
+        {isSelected && onClose && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute top-2 right-2 h-7 w-7"
+            onClick={(e) => {
+              e.stopPropagation();
+              onClose();
+            }}
+            aria-label="Close task details"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        )}
       </CardContent>
     </Card>
   );

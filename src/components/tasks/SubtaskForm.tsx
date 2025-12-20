@@ -55,7 +55,7 @@ export function SubtaskForm({ taskId }: SubtaskFormProps) {
     return (
       <Button onClick={() => setIsOpen(true)} variant="outline" className="w-full">
         <Plus className="mr-2 h-4 w-4" />
-        Add Subtask
+        Add Subtask 2
       </Button>
     );
   }
@@ -104,7 +104,7 @@ export function SubtaskForm({ taskId }: SubtaskFormProps) {
 
           <div className="flex gap-2">
             <Button type="submit" className="flex-1">
-              Add Subtask
+              Add Subtask 1
             </Button>
             <Button
               type="button"

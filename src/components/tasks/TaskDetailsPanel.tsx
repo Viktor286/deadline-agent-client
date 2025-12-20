@@ -1,7 +1,5 @@
 'use client';
 
-import { X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
@@ -46,14 +44,6 @@ export function TaskDetailsPanel() {
   return (
     <div className="h-full bg-background">
       <div className="p-6 space-y-6">
-        {/* Task header with close button */}
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Task Details</h2>
-          <Button variant="ghost" size="icon" onClick={handleClose}>
-            <X className="h-5 w-5" />
-          </Button>
-        </div>
-
         {/* Task header */}
         <TaskHeader task={task} onClose={handleClose} />
 
