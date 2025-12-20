@@ -49,7 +49,6 @@ export function TaskList({ projectId }: TaskListProps) {
               task={task}
               isSelected={selectedTaskId === task.id}
               onSelect={() => selectTask(task.id)}
-              onClose={() => selectTask(null)}
             />
           ))}
         </SortableContext>

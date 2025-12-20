@@ -88,7 +88,6 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
                     : SUBTASK_STATUS_COLORS[subtask.status]
                 }
                 className={cn(
-                  "text-xs",
                   subtask.status === "planned" &&
                     "bg-planned/20 text-planned border-planned/30",
                   subtask.status === "in_progress" &&

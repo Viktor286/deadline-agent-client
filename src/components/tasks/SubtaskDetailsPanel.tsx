@@ -101,14 +101,6 @@ export function SubtaskDetailsPanel() {
             >
               <Trash2 className="h-5 w-5" />
             </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleClose}
-              aria-label="Close subtask details"
-            >
-              <X className="h-5 w-5" />
-            </Button>
           </div>
         </div>
 

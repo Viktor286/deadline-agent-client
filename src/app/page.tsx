@@ -23,7 +23,7 @@ export default function Home() {
   const [isHydrated, setIsHydrated] = useState(false);
   const selectedProjectId = useSelectedProjectId();
   const selectedTaskId = useSelectedTaskId();
-  const selectedSubtaskId = useSelectedSubtaskIdForTask(selectedTaskId ?? "");
+  const _selectedSubtaskId = useSelectedSubtaskIdForTask(selectedTaskId ?? "");
   const projects = useProjects();
 
   const { addProject } = useProjectActions();
@@ -61,9 +61,9 @@ export default function Home() {
         {/* Main content - Resizable three-column layout */}
         <div className="flex-1 overflow-hidden">
           <ResizablePanelGroup direction="horizontal">
-            {/* Column 1: Task list - always visible */}
+            {/* Column 1: Task list */}
             <ResizablePanel
-              defaultSize={20}
+              defaultSize={25}
               minSize={15}
               maxSize={40}
               id="task-list-panel"
@@ -75,38 +75,31 @@ export default function Home() {
 
             <ResizableHandle withHandle />
 
-            {/* Column 2: Task details - visible when task selected */}
-            {selectedTaskId && (
-              <>
-                <ResizablePanel
-                  defaultSize={selectedSubtaskId ? 40 : 80}
-                  minSize={30}
-                  maxSize={70}
-                  id="task-details-panel"
-                >
-                  <div className="h-full overflow-y-auto bg-bg-depth-2">
-                    <TaskDetailsPanel />
-                  </div>
-                </ResizablePanel>
+            {/* Column 2: Task details */}
+            <ResizablePanel
+              defaultSize={35}
+              minSize={25}
+              maxSize={50}
+              id="task-details-panel"
+            >
+              <div className="h-full overflow-y-auto bg-bg-depth-2">
+                <TaskDetailsPanel />
+              </div>
+            </ResizablePanel>
 
-                {/* Column 3: Subtask details - visible when subtask selected */}
-                {selectedSubtaskId && (
-                  <>
-                    <ResizableHandle withHandle />
-                    <ResizablePanel
-                      defaultSize={40}
-                      minSize={25}
-                      maxSize={60}
-                      id="subtask-details-panel"
-                    >
-                      <div className="h-full overflow-y-auto bg-bg-depth-3">
-                        <SubtaskDetailsPanel />
-                      </div>
-                    </ResizablePanel>
-                  </>
-                )}
-              </>
-            )}
+            <ResizableHandle withHandle />
+
+            {/* Column 3: Subtask details */}
+            <ResizablePanel
+              defaultSize={40}
+              minSize={25}
+              maxSize={60}
+              id="subtask-details-panel"
+            >
+              <div className="h-full overflow-y-auto bg-bg-depth-3">
+                <SubtaskDetailsPanel />
+              </div>
+            </ResizablePanel>
           </ResizablePanelGroup>
         </div>
 

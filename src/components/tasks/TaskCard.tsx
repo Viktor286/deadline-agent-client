@@ -86,12 +86,8 @@ export function TaskCard({
             <Badge variant={PRIORITY_COLORS[task.priority]}>
               {task.priority}
             </Badge>
-            <Badge variant="outline" className="text-xs">
-              {task.taskType}
-            </Badge>
-            <Badge variant="secondary" className="text-xs">
-              {task.nodeLabel}
-            </Badge>
+            <Badge variant="outline">{task.taskType}</Badge>
+            <Badge variant="secondary">{task.nodeLabel}</Badge>
           </div>
 
           {/* Title */}
@@ -116,21 +112,6 @@ export function TaskCard({
             </div>
           )}
         </div>
-        {/* Close button - only shown when selected */}
-        {isSelected && onClose && (
-          <Button
-            variant="ghost"
-            size="icon"
-            className="absolute top-0 right-2 h-7 w-7"
-            onClick={(e) => {
-              e.stopPropagation();
-              onClose();
-            }}
-            aria-label="Close task details"
-          >
-            <X className="h-4 w-4" />
-          </Button>
-        )}
       </CardContent>
     </Card>
   );
