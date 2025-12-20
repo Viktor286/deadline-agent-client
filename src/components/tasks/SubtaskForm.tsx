@@ -65,7 +65,7 @@ export function SubtaskForm({ taskId }: SubtaskFormProps) {
   }
 
   return (
-    <Card>
+    <Card className="py-[2px]">
       <CardContent className="p-4">
         <form onSubmit={handleSubmit} className="space-y-2">
           <div className="space-y-2">

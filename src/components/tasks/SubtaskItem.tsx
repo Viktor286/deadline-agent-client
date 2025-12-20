@@ -44,7 +44,12 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
   };
 
   return (
-    <Card className="py-2">
+    <Card
+      className={cn(
+        "py-2 transition-all hover:shadow-sm",
+        isSelected && "ring-2 ring-primary",
+      )}
+    >
       <CardContent className="px-4">
         {/* Main row */}
         <div className="flex items-center gap-3">
@@ -53,7 +58,7 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
             <Checkbox
               checked={isDone}
               onCheckedChange={handleToggleStatus}
-              className="h-6 w-6 data-[state=checked]:bg-done data-[state=checked]:border-done dark:data-[state=checked]:bg-done dark:data-[state=checked]:border-done"
+              className="h-6 w-6 data-[state=checked]:bg-done-check data-[state=checked]:border-done-check dark:data-[state=checked]:bg-done-check dark:data-[state=checked]:border-done-check"
             />
           </div>
 
@@ -61,7 +66,7 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
           <div
             className={cn(
               "flex-1 min-w-0 cursor-pointer px-4 py-4 rounded-md transition-colors hover:bg-accent/50",
-              isSelected && "bg-accent",
+              isSelected && "bg-accent/30",
             )}
             onClick={() => selectSubtask(subtask.taskId, subtask.id)}
             onKeyDown={(e) => {
@@ -100,7 +105,7 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
               <h3
                 className={cn(
                   "font-medium text-lg",
-                  isDone && "line-through text-muted-foreground",
+                  isDone && "line-through text-done-dark",
                 )}
               >
                 {subtask.title}

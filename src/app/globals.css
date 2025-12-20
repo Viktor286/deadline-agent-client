@@ -27,6 +27,8 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-progress: var(--progress);
   --color-done: var(--done);
+  --color-done-dark: var(--done-dark);
+  --color-done-check: var(--done-check);
   --color-planned: var(--planned);
   --color-on-hold: var(--on-hold);
   --color-accent: var(--accent);
@@ -67,6 +69,8 @@
   --accent-foreground: oklch(0.205 0 0);
   --progress: oklch(0.843 0.169 88.801);
   --done: oklch(0.65 0.25 145);
+  --done-dark: oklch(0.61 0.03 138.63);
+  --done-check: oklch(0.61 0.03 138.63);
   --planned: oklch(0.702 0.157 259.03);
   --on-hold: oklch(0.763 0.142 299.784);
   --destructive: oklch(0.577 0.245 27.325);
@@ -105,6 +109,8 @@
   --accent-foreground: oklch(0.985 0 0);
   --progress: oklch(0.843 0.169 88.801);
   --done: oklch(0.7 0.22 150);
+  --done-dark: oklch(0.61 0.03 138.63);
+  --done-check: oklch(0.766 0.115 139.547);
   --planned: oklch(0.702 0.157 259.03);
   --on-hold: oklch(0.763 0.142 299.784);
   --destructive: oklch(0.704 0.191 22.216);
@@ -138,7 +144,12 @@
   * {
     /* Firefox */
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 30%, transparent) transparent;
+    scrollbar-color: color-mix(
+        in oklab,
+        var(--muted-foreground) 30%,
+        transparent
+      )
+      transparent;
   }
 
   /* WebKit browsers (Chrome, Safari, Edge) */
