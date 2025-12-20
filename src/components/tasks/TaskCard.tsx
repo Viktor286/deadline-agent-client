@@ -102,7 +102,7 @@ export function TaskCard({
           {/* Progress bar + Subtask count */}
           {subtaskCount > 0 && (
             <div className="flex items-center gap-3">
-              <Progress value={progress} className="h-1.5 flex-1" />
+              <Progress value={progress} className="h-3 flex-1" />
               <span className="text-xs text-muted-foreground whitespace-nowrap">
                 {subtaskCount} subtask{subtaskCount !== 1 ? "s" : ""}
               </span>

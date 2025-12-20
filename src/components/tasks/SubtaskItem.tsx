@@ -49,12 +49,21 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
     <Card>
       <CardContent className="px-3">
         {/* Main row */}
-        <div className="flex items-start gap-3 ">
+        <div className="flex items-stretch gap-3">
+          {/* Checkbox */}
+          <div className="flex items-center justify-center px-1">
+            <Checkbox
+              checked={isDone}
+              onCheckedChange={handleToggleStatus}
+              className="h-6 w-6"
+            />
+          </div>
+
           {/* Expand/collapse button */}
           <button
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="flex items-center justify-center text-muted-foreground hover:text-foreground mt-0.5 border-gray-800 border-1 rounded h-16 w-8 hover:bg-gray-800"
+            className="flex items-center justify-center text-muted-foreground hover:text-foreground border-gray-800 border-1 rounded h-16 w-8 hover:bg-gray-800"
             aria-label={isExpanded ? "Collapse" : "Expand"}
           >
             {isExpanded ? (
@@ -63,13 +72,6 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
               <ChevronRight className="h-4 w-4" />
             )}
           </button>
-
-          {/* Checkbox */}
-          <Checkbox
-            checked={isDone}
-            onCheckedChange={handleToggleStatus}
-            className="mt-0.5 h-6 w-6"
-          />
 
           {/* Content */}
           <div className="flex-1 min-w-0">
@@ -122,7 +124,7 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
             variant="ghost"
             size="icon"
             onClick={handleDelete}
-            className="h-8 w-8 text-destructive hover:text-destructive/90"
+            className="h-8 w-8 text-destructive hover:text-destructive/90 self-start mt-1"
           >
             <Trash2 className="h-4 w-4" />
           </Button>
