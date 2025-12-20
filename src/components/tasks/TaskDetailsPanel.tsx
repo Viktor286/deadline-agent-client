@@ -38,7 +38,7 @@ export function TaskDetailsPanel() {
   };
 
   return (
-    <div className="h-full bg-background">
+    <div className="h-full">
       <div className="p-6 space-y-6">
         {/* Task header */}
         <TaskHeader task={task} onClose={handleClose} />

@@ -66,7 +66,7 @@ export default function Home() {
               maxSize={40}
               id="task-list-panel"
             >
-              <div className="h-full overflow-y-auto border-r border-border">
+              <div className="h-full overflow-y-auto border-r border-border bg-bg-depth-1">
                 <TaskList projectId={selectedProjectId} />
               </div>
             </ResizablePanel>
@@ -82,7 +82,7 @@ export default function Home() {
                   maxSize={70}
                   id="task-details-panel"
                 >
-                  <div className="h-full overflow-y-auto">
+                  <div className="h-full overflow-y-auto bg-bg-depth-2">
                     <TaskDetailsPanel />
                   </div>
                 </ResizablePanel>
@@ -97,7 +97,7 @@ export default function Home() {
                       maxSize={60}
                       id="subtask-details-panel"
                     >
-                      <div className="h-full overflow-y-auto">
+                      <div className="h-full overflow-y-auto bg-bg-depth-3">
                         <SubtaskDetailsPanel />
                       </div>
                     </ResizablePanel>

@@ -86,7 +86,7 @@ export function SubtaskDetailsPanel() {
   };
 
   return (
-    <div className="h-full bg-background">
+    <div className="h-full">
       <div className="p-6 space-y-6">
         {/* Header with actions */}
         <div className="flex items-start justify-between gap-4">
