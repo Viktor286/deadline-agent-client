@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronRight, Trash2 } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Copy, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,7 @@ interface SubtaskItemProps {
 
 export function SubtaskItem({ subtask }: SubtaskItemProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isCopied, setIsCopied] = useState(false);
   const { updateSubtask, deleteSubtask } = useSubtaskActions();
 
   const isDone = subtask.status === "done";
@@ -31,6 +32,16 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
   const handleDelete = () => {
     if (confirm("Delete this subtask?")) {
       deleteSubtask(subtask.id);
+    }
+  };
+
+  const handleCopyTitle = async () => {
+    try {
+      await navigator.clipboard.writeText(subtask.title);
+      setIsCopied(true);
+      setTimeout(() => setIsCopied(false), 2000);
+    } catch (error) {
+      console.error("Failed to copy:", error);
     }
   };
 
@@ -69,14 +80,28 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
               >
                 {subtask.status.replace("_", " ")}
               </Badge>
-              <h3
-                className={cn(
-                  "font-medium text-lg",
-                  isDone && "line-through text-muted-foreground",
-                )}
-              >
-                {subtask.title}
-              </h3>
+              <div className="flex items-center gap-2">
+                <h3
+                  className={cn(
+                    "font-medium text-lg flex-1",
+                    isDone && "line-through text-muted-foreground",
+                  )}
+                >
+                  {subtask.title}
+                </h3>
+                <button
+                  type="button"
+                  onClick={handleCopyTitle}
+                  className="text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label="Copy title"
+                >
+                  {isCopied ? (
+                    <Check className="h-4 w-4 text-green-500" />
+                  ) : (
+                    <Copy className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
             </div>
 
             {/* Expanded content */}
