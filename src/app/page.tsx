@@ -1,10 +1,14 @@
-'use client';
+"use client";
 
-import { useEffect, useState } from 'react';
-import { TaskList } from '@/components/tasks/TaskList';
-import { TaskDetailsPanel } from '@/components/tasks/TaskDetailsPanel';
-import { useTaskStore } from '@/store/useTaskStore';
-import { useSelectedProjectId, useProjects, useProjectActions } from '@/store/selectors';
+import { useEffect, useState } from "react";
+import { TaskDetailsPanel } from "@/components/tasks/TaskDetailsPanel";
+import { TaskList } from "@/components/tasks/TaskList";
+import {
+  useProjectActions,
+  useProjects,
+  useSelectedProjectId,
+} from "@/store/selectors";
+import { useTaskStore } from "@/store/useTaskStore";
 
 export default function Home() {
   const [isHydrated, setIsHydrated] = useState(false);
@@ -22,11 +26,13 @@ export default function Home() {
   // Initialize default project if none exists (after hydration)
   useEffect(() => {
     if (isHydrated && projects.length === 0) {
-      addProject('Default Project', 'Your first project', 'hsl(var(--chart-1))');
+      addProject(
+        "Default Project",
+        "Your first project",
+        "hsl(var(--chart-1))",
+      );
     }
   }, [isHydrated, projects.length, addProject]);
-
-
 
   return (
     <div className="min-h-screen bg-background">
@@ -55,11 +61,27 @@ export default function Home() {
         <div className="border-t border-border p-2 bg-muted/30">
           <div className="max-w-7xl mx-auto">
             <p className="text-xs text-muted-foreground text-center">
-              Keyboard shortcuts: <kbd className="px-1.5 py-0.5 text-xs bg-background border rounded">↑</kbd>/
-              <kbd className="px-1.5 py-0.5 text-xs bg-background border rounded">↓</kbd> or{' '}
-              <kbd className="px-1.5 py-0.5 text-xs bg-background border rounded">j</kbd>/
-              <kbd className="px-1.5 py-0.5 text-xs bg-background border rounded">k</kbd> to navigate •{' '}
-              <kbd className="px-1.5 py-0.5 text-xs bg-background border rounded">Esc</kbd> to deselect
+              Keyboard shortcuts:{" "}
+              <kbd className="px-1.5 py-0.5 text-xs bg-background border rounded">
+                ↑
+              </kbd>
+              /
+              <kbd className="px-1.5 py-0.5 text-xs bg-background border rounded">
+                ↓
+              </kbd>{" "}
+              or{" "}
+              <kbd className="px-1.5 py-0.5 text-xs bg-background border rounded">
+                j
+              </kbd>
+              /
+              <kbd className="px-1.5 py-0.5 text-xs bg-background border rounded">
+                k
+              </kbd>{" "}
+              to navigate •{" "}
+              <kbd className="px-1.5 py-0.5 text-xs bg-background border rounded">
+                Esc
+              </kbd>{" "}
+              to deselect
             </p>
           </div>
         </div>

@@ -1,7 +1,7 @@
-import { useTaskStore } from './useTaskStore';
-import { useShallow } from 'zustand/react/shallow';
-import type { Task, Subtask, Project } from './types';
-import { sortByPosition, calculateTaskProgress } from '@/lib/taskUtils';
+import { useShallow } from "zustand/react/shallow";
+import { calculateTaskProgress, sortByPosition } from "@/lib/taskUtils";
+import type { Project, Subtask, Task } from "./types";
+import { useTaskStore } from "./useTaskStore";
 
 // Task selectors
 export const useTask = (taskId: string | null): Task | undefined => {
@@ -19,7 +19,7 @@ export const useTasksByProject = (projectId: string | null): Task[] => {
         ? state.tasks.filter((t) => t.projectId === projectId)
         : state.tasks;
       return sortByPosition(filtered);
-    })
+    }),
   );
 };
 
@@ -36,12 +36,14 @@ export const useSubtasksByTask = (taskId: string): Subtask[] => {
     useShallow((state) => {
       const taskSubtasks = state.subtasks.filter((s) => s.taskId === taskId);
       return sortByPosition(taskSubtasks);
-    })
+    }),
   );
 };
 
 export const useSubtask = (subtaskId: string): Subtask | undefined => {
-  return useTaskStore((state) => state.subtasks.find((s) => s.id === subtaskId));
+  return useTaskStore((state) =>
+    state.subtasks.find((s) => s.id === subtaskId),
+  );
 };
 
 // Computed task values
@@ -53,7 +55,9 @@ export const useTaskProgress = (taskId: string): number => {
 };
 
 export const useTaskSubtaskCount = (taskId: string): number => {
-  return useTaskStore((state) => state.subtasks.filter((s) => s.taskId === taskId).length);
+  return useTaskStore(
+    (state) => state.subtasks.filter((s) => s.taskId === taskId).length,
+  );
 };
 
 // Project selectors
@@ -62,7 +66,9 @@ export const useProjects = (): Project[] => {
 };
 
 export const useProject = (projectId: string | null): Project | undefined => {
-  return useTaskStore((state) => state.projects.find((p) => p.id === projectId));
+  return useTaskStore((state) =>
+    state.projects.find((p) => p.id === projectId),
+  );
 };
 
 export const useSelectedProject = (): Project | undefined => {
@@ -89,7 +95,7 @@ export const useTaskActions = () => {
       updateTask: state.updateTask,
       deleteTask: state.deleteTask,
       reorderTask: state.reorderTask,
-    }))
+    })),
   );
 };
 
@@ -101,7 +107,7 @@ export const useSubtaskActions = () => {
       deleteSubtask: state.deleteSubtask,
       addSubtaskNote: state.addSubtaskNote,
       deleteSubtaskNote: state.deleteSubtaskNote,
-    }))
+    })),
   );
 };
 
@@ -111,7 +117,7 @@ export const useProjectActions = () => {
       addProject: state.addProject,
       updateProject: state.updateProject,
       deleteProject: state.deleteProject,
-    }))
+    })),
   );
 };
 
@@ -120,6 +126,6 @@ export const useUIActions = () => {
     useShallow((state) => ({
       selectTask: state.selectTask,
       selectProject: state.selectProject,
-    }))
+    })),
   );
 };

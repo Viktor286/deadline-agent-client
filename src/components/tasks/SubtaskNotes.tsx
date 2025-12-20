@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Send, Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
-import { Separator } from '@/components/ui/separator';
-import type { SubtaskNote } from '@/store/types';
-import { useSubtaskActions } from '@/store/selectors';
-import { formatDateTime } from '@/lib/taskUtils';
+import { Send, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
+import { formatDateTime } from "@/lib/taskUtils";
+import { useSubtaskActions } from "@/store/selectors";
+import type { SubtaskNote } from "@/store/types";
 
 interface SubtaskNotesProps {
   subtaskId: string;
@@ -15,7 +15,7 @@ interface SubtaskNotesProps {
 }
 
 export function SubtaskNotes({ subtaskId, notes }: SubtaskNotesProps) {
-  const [noteContent, setNoteContent] = useState('');
+  const [noteContent, setNoteContent] = useState("");
   const { addSubtaskNote, deleteSubtaskNote } = useSubtaskActions();
 
   const handleAddNote = (e: React.FormEvent) => {
@@ -27,11 +27,11 @@ export function SubtaskNotes({ subtaskId, notes }: SubtaskNotesProps) {
     }
 
     addSubtaskNote(subtaskId, trimmedContent);
-    setNoteContent('');
+    setNoteContent("");
   };
 
   const handleDeleteNote = (noteId: string) => {
-    if (confirm('Delete this note?')) {
+    if (confirm("Delete this note?")) {
       deleteSubtaskNote(subtaskId, noteId);
     }
   };
@@ -43,7 +43,9 @@ export function SubtaskNotes({ subtaskId, notes }: SubtaskNotesProps) {
       {/* Notes list */}
       {notes.length > 0 && (
         <div className="space-y-2">
-          <h5 className="text-xs font-semibold text-muted-foreground">Notes ({notes.length})</h5>
+          <h5 className="text-xs font-semibold text-muted-foreground">
+            Notes ({notes.length})
+          </h5>
           {notes.map((note) => (
             <div
               key={note.id}
@@ -73,7 +75,12 @@ export function SubtaskNotes({ subtaskId, notes }: SubtaskNotesProps) {
           placeholder="Add a note..."
           className="min-h-[60px] text-sm resize-none"
         />
-        <Button type="submit" size="sm" className="w-full" disabled={!noteContent.trim()}>
+        <Button
+          type="submit"
+          size="sm"
+          className="w-full"
+          disabled={!noteContent.trim()}
+        >
           <Send className="mr-2 h-3 w-3" />
           Add Note
         </Button>

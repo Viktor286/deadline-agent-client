@@ -1,14 +1,18 @@
-import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
-import { immer } from 'zustand/middleware/immer';
-import type { TaskStore } from './types';
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { immer } from "zustand/middleware/immer";
+import {
+  DEFAULT_PROJECT_COLORS,
+  POSITION_INCREMENT,
+  TASK_STORAGE_KEY,
+} from "@/lib/constants";
 import {
   generateId,
   generateTaskCode,
   getMaxPosition,
   getRandomColor,
-} from '@/lib/taskUtils';
-import { POSITION_INCREMENT, TASK_STORAGE_KEY, DEFAULT_PROJECT_COLORS } from '@/lib/constants';
+} from "@/lib/taskUtils";
+import type { TaskStore } from "./types";
 
 export const useTaskStore = create<TaskStore>()(
   persist(
@@ -71,7 +75,9 @@ export const useTaskStore = create<TaskStore>()(
       // Subtask CRUD operations
       addSubtask: (taskId, data) =>
         set((state) => {
-          const taskSubtasks = state.subtasks.filter((s) => s.taskId === taskId);
+          const taskSubtasks = state.subtasks.filter(
+            (s) => s.taskId === taskId,
+          );
           const maxPosition = getMaxPosition(taskSubtasks);
 
           state.subtasks.push({
@@ -104,7 +110,9 @@ export const useTaskStore = create<TaskStore>()(
 
       addSubtaskNote: (subtaskId, content) =>
         set((state) => {
-          const subtaskIndex = state.subtasks.findIndex((s) => s.id === subtaskId);
+          const subtaskIndex = state.subtasks.findIndex(
+            (s) => s.id === subtaskId,
+          );
           if (subtaskIndex !== -1) {
             state.subtasks[subtaskIndex].notes.push({
               id: generateId(),
@@ -117,11 +125,13 @@ export const useTaskStore = create<TaskStore>()(
 
       deleteSubtaskNote: (subtaskId, noteId) =>
         set((state) => {
-          const subtaskIndex = state.subtasks.findIndex((s) => s.id === subtaskId);
+          const subtaskIndex = state.subtasks.findIndex(
+            (s) => s.id === subtaskId,
+          );
           if (subtaskIndex !== -1) {
-            state.subtasks[subtaskIndex].notes = state.subtasks[subtaskIndex].notes.filter(
-              (n) => n.id !== noteId
-            );
+            state.subtasks[subtaskIndex].notes = state.subtasks[
+              subtaskIndex
+            ].notes.filter((n) => n.id !== noteId);
             state.subtasks[subtaskIndex].updatedAt = Date.now();
           }
         }),
@@ -183,7 +193,7 @@ export const useTaskStore = create<TaskStore>()(
       version: 1,
       onRehydrateStorage: () => (state, error) => {
         if (error) {
-          console.error('Failed to rehydrate task store:', error);
+          console.error("Failed to rehydrate task store:", error);
         } else if (state) {
           // Auto-select first project if none selected
           if (!state.selectedProjectId && state.projects.length > 0) {
@@ -191,6 +201,6 @@ export const useTaskStore = create<TaskStore>()(
           }
         }
       },
-    }
-  )
+    },
+  ),
 );

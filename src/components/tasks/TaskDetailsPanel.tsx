@@ -1,18 +1,22 @@
-'use client';
+"use client";
 
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
-import { TaskHeader } from './TaskHeader';
-import { SubtaskList } from './SubtaskList';
-import { useSelectedTask, useTaskActions, useUIActions } from '@/store/selectors';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from "react";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  useSelectedTask,
+  useTaskActions,
+  useUIActions,
+} from "@/store/selectors";
+import { SubtaskList } from "./SubtaskList";
+import { TaskHeader } from "./TaskHeader";
 
 export function TaskDetailsPanel() {
   const task = useSelectedTask();
   const { updateTask } = useTaskActions();
   const { selectTask } = useUIActions();
-  const [scope, setScope] = useState('');
+  const [scope, setScope] = useState("");
 
   // Sync scope with task
   useEffect(() => {

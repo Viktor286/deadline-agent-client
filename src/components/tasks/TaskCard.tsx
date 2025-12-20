@@ -1,16 +1,16 @@
-'use client';
+"use client";
 
-import { useSortable } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
-import { Button } from '@/components/ui/button';
-import { GripVertical, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import type { Task } from '@/store/types';
-import { useTaskProgress, useTaskSubtaskCount } from '@/store/selectors';
-import { PRIORITY_COLORS } from '@/lib/constants';
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { GripVertical, X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { PRIORITY_COLORS } from "@/lib/constants";
+import { cn } from "@/lib/utils";
+import { useTaskProgress, useTaskSubtaskCount } from "@/store/selectors";
+import type { Task } from "@/store/types";
 
 interface TaskCardProps {
   task: Task;
@@ -19,11 +19,23 @@ interface TaskCardProps {
   onClose?: () => void;
 }
 
-export function TaskCard({ task, isSelected, onSelect, onClose }: TaskCardProps) {
+export function TaskCard({
+  task,
+  isSelected,
+  onSelect,
+  onClose,
+}: TaskCardProps) {
   const progress = useTaskProgress(task.id);
   const subtaskCount = useTaskSubtaskCount(task.id);
 
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
     id: task.id,
   });
 
@@ -40,18 +52,17 @@ export function TaskCard({ task, isSelected, onSelect, onClose }: TaskCardProps)
       data-task-id={task.id}
       tabIndex={0}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
+        if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           onSelect();
         }
       }}
       className={cn(
-        'cursor-pointer transition-all hover:shadow-md',
-        isSelected && 'ring-2 ring-primary',
-        isDragging && 'opacity-50'
+        "cursor-pointer transition-all hover:shadow-md",
+        isSelected && "ring-2 ring-primary",
+        isDragging && "opacity-50",
       )}
       aria-selected={isSelected}
-      role="listitem"
     >
       <CardContent className="flex items-start gap-3 py-4 px-4 relative">
         {/* Drag handle */}
@@ -69,8 +80,12 @@ export function TaskCard({ task, isSelected, onSelect, onClose }: TaskCardProps)
         <div className="flex-1 min-w-0 space-y-3">
           {/* Header: Task code + Badges */}
           <div className="flex items-center gap-2 flex-wrap">
-            <code className="text-xs text-muted-foreground font-mono">{task.taskCode}</code>
-            <Badge variant={PRIORITY_COLORS[task.priority] as any}>{task.priority}</Badge>
+            <code className="text-xs text-muted-foreground font-mono">
+              {task.taskCode}
+            </code>
+            <Badge variant={PRIORITY_COLORS[task.priority] as any}>
+              {task.priority}
+            </Badge>
             <Badge variant="outline" className="text-xs">
               {task.taskType}
             </Badge>
@@ -80,14 +95,16 @@ export function TaskCard({ task, isSelected, onSelect, onClose }: TaskCardProps)
           </div>
 
           {/* Title */}
-          <h3 className="font-semibold text-base leading-tight line-clamp-2">{task.title}</h3>
+          <h3 className="font-semibold text-base leading-tight line-clamp-2">
+            {task.title}
+          </h3>
 
           {/* Progress bar + Subtask count */}
           {subtaskCount > 0 && (
             <div className="flex items-center gap-3">
               <Progress value={progress} className="h-1.5 flex-1" />
               <span className="text-xs text-muted-foreground whitespace-nowrap">
-                {subtaskCount} subtask{subtaskCount !== 1 ? 's' : ''}
+                {subtaskCount} subtask{subtaskCount !== 1 ? "s" : ""}
               </span>
             </div>
           )}

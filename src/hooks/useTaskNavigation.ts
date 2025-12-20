@@ -1,15 +1,17 @@
-import { useEffect, useCallback } from 'react';
-import { useShallow } from 'zustand/react/shallow';
-import { useTaskStore } from '@/store/useTaskStore';
-import { sortByPosition } from '@/lib/taskUtils';
+import { useCallback, useEffect } from "react";
+import { useShallow } from "zustand/react/shallow";
+import { sortByPosition } from "@/lib/taskUtils";
+import { useTaskStore } from "@/store/useTaskStore";
 
 export function useTaskNavigation() {
-  const tasks = useTaskStore(useShallow((state) => sortByPosition(state.tasks)));
+  const tasks = useTaskStore(
+    useShallow((state) => sortByPosition(state.tasks)),
+  );
   const selectedTaskId = useTaskStore((state) => state.selectedTaskId);
   const selectTask = useTaskStore((state) => state.selectTask);
 
   const navigateToTask = useCallback(
-    (direction: 'next' | 'prev') => {
+    (direction: "next" | "prev") => {
       if (tasks.length === 0) return;
 
       const currentIndex = selectedTaskId
@@ -21,7 +23,7 @@ export function useTaskNavigation() {
       if (currentIndex === -1) {
         // No task selected - select first task
         newIndex = 0;
-      } else if (direction === 'next') {
+      } else if (direction === "next") {
         // Move to next task (wrap to start if at end)
         newIndex = currentIndex + 1 >= tasks.length ? 0 : currentIndex + 1;
       } else {
@@ -33,11 +35,13 @@ export function useTaskNavigation() {
 
       // Scroll task into view
       setTimeout(() => {
-        const element = document.querySelector(`[data-task-id="${tasks[newIndex].id}"]`);
-        element?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const element = document.querySelector(
+          `[data-task-id="${tasks[newIndex].id}"]`,
+        );
+        element?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }, 0);
     },
-    [tasks, selectedTaskId, selectTask]
+    [tasks, selectedTaskId, selectTask],
   );
 
   const handleKeyDown = useCallback(
@@ -45,8 +49,8 @@ export function useTaskNavigation() {
       // Ignore if typing in input/textarea or if modifiers are pressed
       const target = event.target as HTMLElement;
       if (
-        target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
         target.isContentEditable ||
         event.ctrlKey ||
         event.metaKey ||
@@ -56,28 +60,28 @@ export function useTaskNavigation() {
       }
 
       switch (event.key) {
-        case 'ArrowDown':
-        case 'j':
+        case "ArrowDown":
+        case "j":
           event.preventDefault();
-          navigateToTask('next');
+          navigateToTask("next");
           break;
-        case 'ArrowUp':
-        case 'k':
+        case "ArrowUp":
+        case "k":
           event.preventDefault();
-          navigateToTask('prev');
+          navigateToTask("prev");
           break;
-        case 'Escape':
+        case "Escape":
           event.preventDefault();
           selectTask(null);
           break;
       }
     },
-    [navigateToTask, selectTask]
+    [navigateToTask, selectTask],
   );
 
   useEffect(() => {
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [handleKeyDown]);
 
   return {

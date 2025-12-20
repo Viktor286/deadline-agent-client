@@ -1,16 +1,16 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Trash2, ChevronDown, ChevronRight } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { cn } from '@/lib/utils';
-import type { Subtask } from '@/store/types';
-import { useSubtaskActions } from '@/store/selectors';
-import { SUBTASK_STATUS_COLORS } from '@/lib/constants';
-import { SubtaskNotes } from './SubtaskNotes';
+import { ChevronDown, ChevronRight, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { SUBTASK_STATUS_COLORS } from "@/lib/constants";
+import { cn } from "@/lib/utils";
+import { useSubtaskActions } from "@/store/selectors";
+import type { Subtask } from "@/store/types";
+import { SubtaskNotes } from "./SubtaskNotes";
 
 interface SubtaskItemProps {
   subtask: Subtask;
@@ -20,16 +20,16 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const { updateSubtask, deleteSubtask } = useSubtaskActions();
 
-  const isDone = subtask.status === 'done';
+  const isDone = subtask.status === "done";
 
   const handleToggleStatus = () => {
     updateSubtask(subtask.id, {
-      status: isDone ? 'planned' : 'done',
+      status: isDone ? "planned" : "done",
     });
   };
 
   const handleDelete = () => {
-    if (confirm('Delete this subtask?')) {
+    if (confirm("Delete this subtask?")) {
       deleteSubtask(subtask.id);
     }
   };
@@ -43,7 +43,7 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
           <button
             onClick={() => setIsExpanded(!isExpanded)}
             className="text-muted-foreground hover:text-foreground mt-0.5"
-            aria-label={isExpanded ? 'Collapse' : 'Expand'}
+            aria-label={isExpanded ? "Collapse" : "Expand"}
           >
             {isExpanded ? (
               <ChevronDown className="h-4 w-4" />
@@ -64,14 +64,17 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
             <div className="flex items-start gap-2 flex-wrap">
               <h4
                 className={cn(
-                  'font-medium text-sm',
-                  isDone && 'line-through text-muted-foreground'
+                  "font-medium text-sm",
+                  isDone && "line-through text-muted-foreground",
                 )}
               >
                 {subtask.title}
               </h4>
-              <Badge variant={SUBTASK_STATUS_COLORS[subtask.status] as any} className="text-xs">
-                {subtask.status.replace('_', ' ')}
+              <Badge
+                variant={SUBTASK_STATUS_COLORS[subtask.status] as any}
+                className="text-xs"
+              >
+                {subtask.status.replace("_", " ")}
               </Badge>
             </div>
 

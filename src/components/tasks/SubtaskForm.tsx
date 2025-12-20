@@ -1,22 +1,22 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Plus } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
+import { Plus } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Card, CardContent } from '@/components/ui/card';
-import type { SubtaskStatus } from '@/store/types';
-import { useSubtaskActions } from '@/store/selectors';
-import { SUBTASK_STATUSES } from '@/lib/constants';
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { SUBTASK_STATUSES } from "@/lib/constants";
+import { useSubtaskActions } from "@/store/selectors";
+import type { SubtaskStatus } from "@/store/types";
 
 interface SubtaskFormProps {
   taskId: string;
@@ -24,9 +24,9 @@ interface SubtaskFormProps {
 
 export function SubtaskForm({ taskId }: SubtaskFormProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [status, setStatus] = useState<SubtaskStatus>('planned');
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [status, setStatus] = useState<SubtaskStatus>("planned");
   const { addSubtask } = useSubtaskActions();
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -45,15 +45,19 @@ export function SubtaskForm({ taskId }: SubtaskFormProps) {
     });
 
     // Reset form
-    setTitle('');
-    setDescription('');
-    setStatus('planned');
+    setTitle("");
+    setDescription("");
+    setStatus("planned");
     setIsOpen(false);
   };
 
   if (!isOpen) {
     return (
-      <Button onClick={() => setIsOpen(true)} variant="outline" className="w-full">
+      <Button
+        onClick={() => setIsOpen(true)}
+        variant="outline"
+        className="w-full"
+      >
         <Plus className="mr-2 h-4 w-4" />
         Add Subtask 2
       </Button>
@@ -88,14 +92,17 @@ export function SubtaskForm({ taskId }: SubtaskFormProps) {
 
           <div className="space-y-2">
             <Label htmlFor="subtask-status">Status</Label>
-            <Select value={status} onValueChange={(value) => setStatus(value as SubtaskStatus)}>
+            <Select
+              value={status}
+              onValueChange={(value) => setStatus(value as SubtaskStatus)}
+            >
               <SelectTrigger id="subtask-status">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {SUBTASK_STATUSES.map((s) => (
                   <SelectItem key={s} value={s}>
-                    {s.replace('_', ' ')}
+                    {s.replace("_", " ")}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -111,9 +118,9 @@ export function SubtaskForm({ taskId }: SubtaskFormProps) {
               variant="outline"
               onClick={() => {
                 setIsOpen(false);
-                setTitle('');
-                setDescription('');
-                setStatus('planned');
+                setTitle("");
+                setDescription("");
+                setStatus("planned");
               }}
             >
               Cancel

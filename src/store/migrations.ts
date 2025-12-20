@@ -22,7 +22,10 @@ export const migrations = {
 };
 
 // Helper to run migrations
-export function runMigrations(persistedState: any, currentVersion: number): any {
+export function runMigrations(
+  persistedState: any,
+  currentVersion: number,
+): any {
   let state = persistedState;
   const persistedVersion = persistedState?.version ?? 0;
 

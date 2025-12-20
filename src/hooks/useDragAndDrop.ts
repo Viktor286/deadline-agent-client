@@ -1,11 +1,19 @@
-import { DragEndEvent, useSensor, useSensors, PointerSensor, KeyboardSensor } from '@dnd-kit/core';
-import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
-import { useShallow } from 'zustand/react/shallow';
-import { useTaskStore } from '@/store/useTaskStore';
-import { calculateNewPosition, sortByPosition } from '@/lib/taskUtils';
+import {
+  type DragEndEvent,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import { useShallow } from "zustand/react/shallow";
+import { calculateNewPosition, sortByPosition } from "@/lib/taskUtils";
+import { useTaskStore } from "@/store/useTaskStore";
 
 export function useDragAndDrop() {
-  const tasks = useTaskStore(useShallow((state) => sortByPosition(state.tasks)));
+  const tasks = useTaskStore(
+    useShallow((state) => sortByPosition(state.tasks)),
+  );
   const reorderTask = useTaskStore((state) => state.reorderTask);
 
   // Configure sensors for both mouse/touch and keyboard drag
@@ -17,7 +25,7 @@ export function useDragAndDrop() {
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
-    })
+    }),
   );
 
   const handleDragEnd = (event: DragEndEvent) => {

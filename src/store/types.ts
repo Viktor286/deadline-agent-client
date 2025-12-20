@@ -1,21 +1,21 @@
 // Type definitions for task management system
 
-export type NodeLabel = 'M4' | 'Air';
+export type NodeLabel = "M4" | "Air";
 
-export type Priority = 'high' | 'medium' | 'low';
+export type Priority = "high" | "medium" | "low";
 
 export type TaskType =
-  | 'Experiment'
-  | 'Feature'
-  | 'QA'
-  | 'Bugfix'
-  | 'Release'
-  | 'Incident'
-  | 'POC'
-  | 'Optimization'
-  | 'Refactor';
+  | "Experiment"
+  | "Feature"
+  | "QA"
+  | "Bugfix"
+  | "Release"
+  | "Incident"
+  | "POC"
+  | "Optimization"
+  | "Refactor";
 
-export type SubtaskStatus = 'planned' | 'in_progress' | 'done' | 'on_hold';
+export type SubtaskStatus = "planned" | "in_progress" | "done" | "on_hold";
 
 export interface SubtaskNote {
   id: string;
@@ -71,24 +71,41 @@ export interface TaskStore {
   selectedProjectId: string | null;
 
   // Task CRUD
-  addTask: (data: Omit<Task, 'id' | 'taskCode' | 'createdAt' | 'updatedAt' | 'position'>) => void;
-  updateTask: (id: string, data: Partial<Omit<Task, 'id' | 'taskCode' | 'createdAt'>>) => void;
+  addTask: (
+    data: Omit<
+      Task,
+      "id" | "taskCode" | "createdAt" | "updatedAt" | "position"
+    >,
+  ) => void;
+  updateTask: (
+    id: string,
+    data: Partial<Omit<Task, "id" | "taskCode" | "createdAt">>,
+  ) => void;
   deleteTask: (id: string) => void;
   reorderTask: (taskId: string, newPosition: number) => void;
 
   // Subtask CRUD
   addSubtask: (
     taskId: string,
-    data: Omit<Subtask, 'id' | 'taskId' | 'notes' | 'createdAt' | 'updatedAt' | 'position'>
+    data: Omit<
+      Subtask,
+      "id" | "taskId" | "notes" | "createdAt" | "updatedAt" | "position"
+    >,
   ) => void;
-  updateSubtask: (id: string, data: Partial<Omit<Subtask, 'id' | 'taskId' | 'createdAt'>>) => void;
+  updateSubtask: (
+    id: string,
+    data: Partial<Omit<Subtask, "id" | "taskId" | "createdAt">>,
+  ) => void;
   deleteSubtask: (id: string) => void;
   addSubtaskNote: (subtaskId: string, content: string) => void;
   deleteSubtaskNote: (subtaskId: string, noteId: string) => void;
 
   // Project CRUD
   addProject: (name: string, description: string, color: string) => void;
-  updateProject: (id: string, data: Partial<Omit<Project, 'id' | 'createdAt'>>) => void;
+  updateProject: (
+    id: string,
+    data: Partial<Omit<Project, "id" | "createdAt">>,
+  ) => void;
   deleteProject: (id: string) => void;
 
   // UI Actions

@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import { Trash2, Calendar, Target } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import type { Task } from '@/store/types';
-import { useTaskActions } from '@/store/selectors';
-import { PRIORITY_COLORS } from '@/lib/constants';
-import { formatDate } from '@/lib/taskUtils';
+import { Calendar, Target, Trash2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { PRIORITY_COLORS } from "@/lib/constants";
+import { formatDate } from "@/lib/taskUtils";
+import { useTaskActions } from "@/store/selectors";
+import type { Task } from "@/store/types";
 
 interface TaskHeaderProps {
   task: Task;
@@ -29,10 +29,19 @@ export function TaskHeader({ task, onClose }: TaskHeaderProps) {
       {/* Header row */}
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1 min-w-0">
-          <code className="text-xs text-muted-foreground font-mono">{task.taskCode}</code>
-          <h2 className="text-2xl font-bold mt-1 leading-tight">{task.title}</h2>
+          <code className="text-xs text-muted-foreground font-mono">
+            {task.taskCode}
+          </code>
+          <h2 className="text-2xl font-bold mt-1 leading-tight">
+            {task.title}
+          </h2>
         </div>
-        <Button variant="ghost" size="icon" onClick={handleDelete} className="text-destructive hover:text-destructive/90">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={handleDelete}
+          className="text-destructive hover:text-destructive/90"
+        >
           <Trash2 className="h-5 w-5" />
         </Button>
       </div>

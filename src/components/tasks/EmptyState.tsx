@@ -1,4 +1,4 @@
-import { FileQuestion } from 'lucide-react';
+import { FileQuestion } from "lucide-react";
 
 interface EmptyStateProps {
   title?: string;
@@ -6,8 +6,8 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({
-  title = 'No tasks yet',
-  description = 'Create your first task to get started',
+  title = "No tasks yet",
+  description = "Create your first task to get started",
 }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
