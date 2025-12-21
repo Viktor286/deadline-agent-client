@@ -1,0 +1,76 @@
+import { useRef, useCallback, useState, RefObject, useEffect } from 'react';
+
+export interface UseTerminalResizeReturn {
+  handleMouseDown: (e: React.MouseEvent) => void;
+  isResizing: boolean;
+}
+
+/**
+ * Hook for handling terminal resize via mouse drag
+ * @param wrapperRef - Reference to the terminal wrapper element
+ * @param minWidth - Minimum width in pixels (default: 200)
+ * @param minHeight - Minimum height in pixels (default: 100)
+ */
+export function useTerminalResize(
+  wrapperRef: RefObject<HTMLDivElement>,
+  minWidth = 200,
+  minHeight = 100
+): UseTerminalResizeReturn {
+  const [isResizing, setIsResizing] = useState(false);
+  const startPosRef = useRef({ x: 0, y: 0 });
+  const startSizeRef = useRef({ width: 0, height: 0 });
+
+  const handleMouseMove = useCallback((e: MouseEvent) => {
+    if (!wrapperRef.current) return;
+
+    const deltaX = e.clientX - startPosRef.current.x;
+    const deltaY = e.clientY - startPosRef.current.y;
+
+    const newWidth = Math.max(minWidth, startSizeRef.current.width + deltaX);
+    const newHeight = Math.max(minHeight, startSizeRef.current.height + deltaY);
+
+    // Use flex-basis to adjust size within flex layout
+    wrapperRef.current.style.flexBasis = `${newWidth}px`;
+    wrapperRef.current.style.minHeight = `${newHeight}px`;
+  }, [wrapperRef, minWidth, minHeight]);
+
+  const handleMouseUp = useCallback(() => {
+    setIsResizing(false);
+    document.removeEventListener('mousemove', handleMouseMove);
+    document.removeEventListener('mouseup', handleMouseUp);
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+  }, [handleMouseMove]);
+
+  const handleMouseDown = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!wrapperRef.current) return;
+
+    setIsResizing(true);
+
+    const rect = wrapperRef.current.getBoundingClientRect();
+    startPosRef.current = { x: e.clientX, y: e.clientY };
+    startSizeRef.current = { width: rect.width, height: rect.height };
+
+    // Set cursor for entire document during resize
+    document.body.style.cursor = 'nwse-resize';
+    document.body.style.userSelect = 'none';
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+  }, [wrapperRef, handleMouseMove, handleMouseUp]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    };
+  }, [handleMouseMove, handleMouseUp]);
+
+  return { handleMouseDown, isResizing };
+}
