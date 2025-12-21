@@ -2,6 +2,11 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { ClientMessage, ServerMessage } from '../types/messages';
 import { useDebugLogger } from './useDebugLogger';
 
+/**
+ * WebSocket hook with auto-reconnect
+ * @param url - WebSocket URL (e.g., "ws://localhost:3001/ws")
+ * @param onMessage - Callback for incoming messages
+ */
 export function useWebSocket(url: string, onMessage: (msg: ServerMessage) => void) {
   const [status, setStatus] = useState<string>("Connecting…");
   const wsRef = useRef<WebSocket | null>(null);
@@ -15,18 +20,13 @@ export function useWebSocket(url: string, onMessage: (msg: ServerMessage) => voi
     const connect = () => {
       if (isUnmounted) return;
 
-      // In development, connect directly to backend server
-      // In production, use same host with /ws path
-      const isDev = import.meta.env.DEV;
-      const wsUrl = isDev
-        ? 'ws://localhost:3001/ws'
-        : `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/ws`;
-      const ws = new WebSocket(wsUrl);
+      // Use the URL provided via props (makes module truly pluggable)
+      const ws = new WebSocket(url);
       wsRef.current = ws;
 
       ws.addEventListener("open", () => {
         setStatus("Connected");
-        logUI("ws.open", wsUrl);
+        logUI("ws.open", url);
         reconnectAttempts.current = 0; // Reset reconnect attempts on successful connection
       });
 
