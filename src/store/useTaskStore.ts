@@ -10,6 +10,7 @@ import {
   generateId,
   generateTaskCode,
   getMaxPosition,
+  getMinPosition,
   getRandomColor,
 } from "@/lib/taskUtils";
 import type { TaskStore } from "./types";
@@ -30,13 +31,13 @@ export const useTaskStore = create<TaskStore>()(
       addTask: (data) =>
         set((state) => {
           const taskCode = generateTaskCode(state.taskCodeCounter);
-          const maxPosition = getMaxPosition(state.tasks);
+          const minPosition = getMinPosition(state.tasks);
 
           state.tasks.push({
             ...data,
             id: generateId(),
             taskCode,
-            position: maxPosition + POSITION_INCREMENT,
+            position: minPosition - POSITION_INCREMENT,
             createdAt: Date.now(),
             updatedAt: Date.now(),
           });
@@ -81,14 +82,14 @@ export const useTaskStore = create<TaskStore>()(
           const taskSubtasks = state.subtasks.filter(
             (s) => s.taskId === taskId,
           );
-          const maxPosition = getMaxPosition(taskSubtasks);
+          const minPosition = getMinPosition(taskSubtasks);
 
           state.subtasks.push({
             ...data,
             id: generateId(),
             taskId,
             notes: [],
-            position: maxPosition + POSITION_INCREMENT,
+            position: minPosition - POSITION_INCREMENT,
             createdAt: Date.now(),
             updatedAt: Date.now(),
           });
@@ -117,6 +118,15 @@ export const useTaskStore = create<TaskStore>()(
             if (selectedId === id) {
               state.selectedSubtaskIdByTask[subtask.taskId] = null;
             }
+          }
+        }),
+
+      reorderSubtask: (subtaskId, newPosition) =>
+        set((state) => {
+          const subtaskIndex = state.subtasks.findIndex((s) => s.id === subtaskId);
+          if (subtaskIndex !== -1) {
+            state.subtasks[subtaskIndex].position = newPosition;
+            state.subtasks[subtaskIndex].updatedAt = Date.now();
           }
         }),
 

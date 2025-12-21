@@ -56,6 +56,12 @@ export const getMaxPosition = (items: { position: number }[]): number => {
   return Math.max(...items.map((item) => item.position));
 };
 
+// Get minimum position from array
+export const getMinPosition = (items: { position: number }[]): number => {
+  if (items.length === 0) return 0;
+  return Math.min(...items.map((item) => item.position));
+};
+
 // Generate task code from counter
 export const generateTaskCode = (counter: number): string => {
   return `TASK-${String(counter).padStart(3, "0")}`;

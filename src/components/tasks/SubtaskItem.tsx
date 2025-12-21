@@ -1,6 +1,8 @@
 "use client";
 
-import { Check, Copy } from "lucide-react";
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { Check, Copy, GripVertical } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -27,6 +29,22 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
 
   const isDone = subtask.status === "done";
 
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: subtask.id,
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+
   const handleToggleStatus = () => {
     updateSubtask(subtask.id, {
       status: isDone ? "planned" : "done",
@@ -45,14 +63,28 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
 
   return (
     <Card
+      ref={setNodeRef}
+      style={style}
       className={cn(
         "py-2 transition-all hover:shadow-sm",
-        isSelected && "ring-2 ring-primary bg-background",
+        isSelected && "ring-2 ring-primary bg-accent",
+        isDragging && "opacity-50",
       )}
     >
       <CardContent className="px-4">
         {/* Main row */}
         <div className="flex items-center gap-3">
+          {/* Drag handle */}
+          <button
+            {...attributes}
+            {...listeners}
+            className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground"
+            aria-label="Drag to reorder subtask"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <GripVertical className="h-4 w-4" />
+          </button>
+
           {/* Checkbox */}
           <div className="flex items-center justify-center">
             <Checkbox

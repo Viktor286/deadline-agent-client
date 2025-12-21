@@ -1,8 +1,14 @@
 "use client";
 
+import { closestCenter, DndContext } from "@dnd-kit/core";
+import {
+  SortableContext,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { calculateTaskProgress } from "@/lib/taskUtils";
+import { useSubtaskDragAndDrop } from "@/hooks/useSubtaskDragAndDrop";
+import { calculateTaskProgress, sortByPosition } from "@/lib/taskUtils";
 import { cn } from "@/lib/utils";
 import { useSubtasksByTask } from "@/store/selectors";
 import { SubtaskForm } from "./SubtaskForm";
@@ -14,8 +20,11 @@ interface SubtaskListProps {
 
 export function SubtaskList({ taskId }: SubtaskListProps) {
   const subtasks = useSubtasksByTask(taskId);
+  const sortedSubtasks = sortByPosition(subtasks);
   const progress = calculateTaskProgress(subtasks);
   const doneCount = subtasks.filter((s) => s.status === "done").length;
+
+  const { sensors, handleDragEnd, subtaskIds } = useSubtaskDragAndDrop(taskId);
 
   return (
     <div className="space-y-4">
@@ -48,9 +57,20 @@ export function SubtaskList({ taskId }: SubtaskListProps) {
       {/* Subtasks list */}
       {subtasks.length > 0 && (
         <div className="space-y-2">
-          {subtasks.map((subtask) => (
-            <SubtaskItem key={subtask.id} subtask={subtask} />
-          ))}
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext
+              items={subtaskIds}
+              strategy={verticalListSortingStrategy}
+            >
+              {sortedSubtasks.map((subtask) => (
+                <SubtaskItem key={subtask.id} subtask={subtask} />
+              ))}
+            </SortableContext>
+          </DndContext>
         </div>
       )}
     </div>

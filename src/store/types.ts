@@ -98,6 +98,7 @@ export interface TaskStore {
     data: Partial<Omit<Subtask, "id" | "taskId" | "createdAt">>,
   ) => void;
   deleteSubtask: (id: string) => void;
+  reorderSubtask: (subtaskId: string, newPosition: number) => void;
   addSubtaskNote: (subtaskId: string, content: string) => void;
   deleteSubtaskNote: (subtaskId: string, noteId: string) => void;
 
