@@ -51,8 +51,12 @@ export function TaskHeader({ task, onClose }: TaskHeaderProps) {
         <Badge variant={PRIORITY_COLORS[task.priority]}>
           {task.priority} priority
         </Badge>
-        <Badge variant="outline">{task.taskType}</Badge>
-        <Badge variant="secondary">{task.nodeLabel}</Badge>
+        <Badge variant="outline">
+          {task.taskType}
+        </Badge>
+        <Badge variant="secondary">
+          {task.nodeLabel}
+        </Badge>
       </div>
 
       {/* Metadata */}

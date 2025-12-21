@@ -66,7 +66,7 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
           <button
             type="button"
             className={cn(
-              "flex-1 min-w-0 cursor-pointer px-4 py-4 rounded-md transition-colors hover:bg-accent/50 text-left",
+              "flex-1 min-w-0 cursor-pointer px-2 py-2 rounded-md transition-colors hover:bg-accent/50 text-left",
               isSelected && "bg-accent/30",
             )}
             onClick={() => selectSubtask(subtask.taskId, subtask.id)}
