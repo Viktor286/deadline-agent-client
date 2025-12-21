@@ -22,6 +22,7 @@ import {
 } from "@/store/selectors";
 import type { SubtaskStatus } from "@/store/types";
 import { SubtaskNotes } from "./SubtaskNotes";
+import { DiagramContainer } from "./DiagramContainer";
 
 export function SubtaskDetailsPanel() {
   const subtask = useSelectedSubtask();
@@ -87,81 +88,58 @@ export function SubtaskDetailsPanel() {
 
   return (
     <div className="h-full">
-      <div className="p-6 space-y-6">
-        {/* Header with actions */}
-        <div className="flex items-start justify-between gap-4">
-          <h2 className="text-xl font-bold">Subtask Details</h2>
-          <div className="flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleDelete}
-              className="text-destructive hover:text-destructive/90 hover:bg-destructive/10"
-              aria-label="Delete subtask"
-            >
-              <Trash2 className="h-5 w-5" />
-            </Button>
-          </div>
-        </div>
-
-        {/* Editable title */}
-        <div className="space-y-2">
-          <Label htmlFor="subtask-title">Title</Label>
+      <div className="p-4 space-y-4">
+        {/* Header: Title + Delete */}
+        <div className="flex items-center gap-2">
           <Input
             id="subtask-title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             onBlur={handleTitleBlur}
             placeholder="Subtask title..."
+            className="text-lg font-semibold h-10"
           />
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleDelete}
+            className="text-destructive hover:text-destructive/90 hover:bg-destructive/10 shrink-0"
+            aria-label="Delete subtask"
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
         </div>
 
-        {/* Editable description */}
-        <div className="space-y-2">
-          <Label htmlFor="subtask-description">Description</Label>
+        {/* Description + Status Row */}
+        <div className="flex gap-2">
           <Textarea
             id="subtask-description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             onBlur={handleDescriptionBlur}
-            placeholder="Describe the subtask..."
-            className="min-h-[100px] resize-none"
+            placeholder="Description..."
+            className="min-h-[60px] h-[60px] py-2 resize-none flex-1"
           />
-        </div>
-
-        {/* Status selector */}
-        <div className="space-y-2">
-          <Label htmlFor="subtask-status">Status</Label>
-          <Select value={subtask.status} onValueChange={handleStatusChange}>
-            <SelectTrigger id="subtask-status">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {SUBTASK_STATUSES.map((status) => (
-                <SelectItem key={status} value={status}>
-                  {status.replace("_", " ")}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="w-1/3 shrink-0">
+            <Select value={subtask.status} onValueChange={handleStatusChange}>
+              <SelectTrigger id="subtask-status" className="h-10">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {SUBTASK_STATUSES.map((status) => (
+                  <SelectItem key={status} value={status}>
+                    {status.replace("_", " ")}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <Separator />
 
-        {/* Metadata */}
-        <div className="space-y-2 text-sm text-muted-foreground">
-          <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4" />
-            <span>Created {formatDateTime(subtask.createdAt)}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Clock className="h-4 w-4" />
-            <span>Updated {formatDateTime(subtask.updatedAt)}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span>Position: {subtask.position}</span>
-          </div>
-        </div>
+        {/* Diagram Area */}
+        <DiagramContainer />
 
         <Separator />
 
