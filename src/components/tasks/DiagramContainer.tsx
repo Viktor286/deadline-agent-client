@@ -4,7 +4,13 @@ import { Maximize2, Minimize2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import TerminalModule from "@/modules/terminal-module";
+import dynamic from "next/dynamic";
+
+// Dynamic import to avoid SSR issues with xterm.js
+const TerminalModule = dynamic(
+  () => import("@/modules/terminal-module").then((mod) => mod.TerminalModule),
+  { ssr: false }
+);
 
 interface DiagramContainerProps {
   children?: React.ReactNode;
