@@ -1,4 +1,4 @@
-import { useState, FormEvent } from 'react';
+import { type FormEvent, useState } from "react";
 
 interface TerminalState {
   sessionId: string;
@@ -8,7 +8,11 @@ interface TerminalState {
 
 interface SessionControlsProps {
   terminals: TerminalState[];
-  onCreateSession: (command: string, args?: string[], sessionName?: string) => void;
+  onCreateSession: (
+    command: string,
+    args?: string[],
+    sessionName?: string,
+  ) => void;
   onDestroySession: (sessionId: string) => void;
 }
 
@@ -24,37 +28,35 @@ interface SessionControlsProps {
 export function SessionControls({
   terminals,
   onCreateSession,
-  onDestroySession
+  onDestroySession,
 }: SessionControlsProps) {
-  const [command, setCommand] = useState('');
-  const [args, setArgs] = useState('');
-  const [sessionName, setSessionName] = useState('');
+  const [command, setCommand] = useState("opencode");
+  const [args, setArgs] = useState("");
+  const [sessionName, setSessionName] = useState("");
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
 
     if (!command.trim()) {
-      alert('Command is required');
+      alert("Command is required");
       return;
     }
 
-    const parsedArgs = args.trim() ? args.split(' ').filter(Boolean) : undefined;
+    const parsedArgs = args.trim()
+      ? args.split(" ").filter(Boolean)
+      : undefined;
     const finalSessionName = sessionName.trim() || undefined;
 
     onCreateSession(command.trim(), parsedArgs, finalSessionName);
 
     // Reset form
-    setCommand('');
-    setArgs('');
-    setSessionName('');
+    setCommand("");
+    setArgs("");
+    setSessionName("");
   };
 
   return (
     <div className="session-controls">
-      <div className="session-controls-header">
-        <h3>Session Management</h3>
-      </div>
-
       <form className="create-session-form" onSubmit={handleSubmit}>
         <div className="form-row">
           <input
@@ -87,10 +89,12 @@ export function SessionControls({
       <div className="active-sessions">
         <h4>Active Sessions ({terminals.length})</h4>
         {terminals.length === 0 ? (
-          <p className="no-sessions-message">No active sessions. Create one to get started.</p>
+          <p className="no-sessions-message">
+            No active sessions. Create one to get started.
+          </p>
         ) : (
           <ul className="sessions-list">
-            {terminals.map(terminal => (
+            {terminals.map((terminal) => (
               <li key={terminal.sessionId} className="session-item">
                 <div className="session-info">
                   <span className="session-id">{terminal.sessionId}</span>

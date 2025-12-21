@@ -72,24 +72,22 @@ export function DiagramContainer({
           <div className="min-w-[600px] min-h-[1000px] p-8 flex items-center justify-center bg-blue-950/20">
             {/* Interactive container */}
 
-            <div className="text-blue-400/50 italic text-sm w-[1200px] h-[1100px] border-2 border-amber-600">
-              <TerminalModule
-                wsUrl="ws://localhost:3001/ws"
-                onConnectionStatusChange={(status) => {
-                  console.log("Terminal connection status:", status);
-                }}
-                onSessionCreated={(sessionId, command, pid) => {
-                  console.log("Session created:", {
-                    sessionId,
-                    command,
-                    pid,
-                  });
-                }}
-                onSessionDestroyed={(sessionId, reason) => {
-                  console.log("Session destroyed:", { sessionId, reason });
-                }}
-              />
-            </div>
+            <TerminalModule
+              wsUrl="ws://localhost:3001/ws"
+              onConnectionStatusChange={(status) => {
+                console.log("Terminal connection status:", status);
+              }}
+              onSessionCreated={(sessionId, command, pid) => {
+                console.log("Session created:", {
+                  sessionId,
+                  command,
+                  pid,
+                });
+              }}
+              onSessionDestroyed={(sessionId, reason) => {
+                console.log("Session destroyed:", { sessionId, reason });
+              }}
+            />
           </div>
         </div>
       </div>

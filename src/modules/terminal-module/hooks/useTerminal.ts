@@ -1,17 +1,17 @@
-import { useEffect, useRef, useCallback } from 'react';
-import { Terminal } from '@xterm/xterm';
-import { FitAddon } from '@xterm/addon-fit';
-import '@xterm/xterm/css/xterm.css';
-import { useDebugLogger } from './useDebugLogger';
-import { extractTerminalText } from '../utils/terminalTextExtractor';
-import { normalizeRenderedText } from '../utils/textNormalizer';
+import { FitAddon } from "@xterm/addon-fit";
+import { Terminal } from "@xterm/xterm";
+import { useCallback, useEffect, useRef } from "react";
+import "@xterm/xterm/css/xterm.css";
+import { extractTerminalText } from "../utils/terminalTextExtractor";
+import { normalizeRenderedText } from "../utils/textNormalizer";
+import { useDebugLogger } from "./useDebugLogger";
 
 /**
  * Debounce utility - delays function execution until after a period of inactivity
  */
 function debounce<T extends (...args: any[]) => void>(
   func: T,
-  delay: number
+  delay: number,
 ): T & { cancel: () => void } {
   let timeoutId: number | undefined;
 
@@ -43,7 +43,7 @@ export interface TerminalHandle {
 export function useTerminal(
   containerRef: React.RefObject<HTMLDivElement>,
   terminalName: string,
-  onData: (data: string) => void
+  onData: (data: string) => void,
 ): TerminalHandle {
   const terminalRef = useRef<Terminal | null>(null);
   const fitAddonRef = useRef<FitAddon | null>(null);
@@ -58,17 +58,20 @@ export function useTerminal(
   }, [onData]);
 
   // Debounced rendered-text logging per terminal (logs only on change)
-  const scheduleRendered = useCallback((term: Terminal, name: string) => {
-    if (renderTimerRef.current) return;
-    renderTimerRef.current = window.setTimeout(() => {
-      renderTimerRef.current = 0;
-      const rendered = normalizeRenderedText(extractTerminalText(term));
-      if (rendered !== lastRenderedSnapshot.current) {
-        lastRenderedSnapshot.current = rendered;
-        logUI(name + ".rendered", rendered);
-      }
-    }, 30);
-  }, [logUI]);
+  const scheduleRendered = useCallback(
+    (term: Terminal, name: string) => {
+      if (renderTimerRef.current) return;
+      renderTimerRef.current = window.setTimeout(() => {
+        renderTimerRef.current = 0;
+        const rendered = normalizeRenderedText(extractTerminalText(term));
+        if (rendered !== lastRenderedSnapshot.current) {
+          lastRenderedSnapshot.current = rendered;
+          logUI(name + ".rendered", rendered);
+        }
+      }, 30);
+    },
+    [logUI],
+  );
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -76,11 +79,11 @@ export function useTerminal(
     // Terminal configuration
     const term = new Terminal({
       cursorBlink: true,
-      fontSize: 14,
+      fontSize: 11,
       fontFamily: 'Menlo, Monaco, "Courier New", monospace',
       theme: {
-        background: '#000000',
-        foreground: '#ffffff',
+        background: "#000000",
+        foreground: "#ffffff",
       },
     });
 
@@ -98,20 +101,21 @@ export function useTerminal(
       try {
         if (containerRef.current && fitAddonRef.current) {
           const rect = containerRef.current.getBoundingClientRect();
+          console.log("@@ rect", rect);
           // Skip fit if container has no dimensions (hidden/collapsed)
           if (rect.width > 0 && rect.height > 0) {
             fitAddonRef.current.fit();
             logUI("terminal.resize.fit", {
               terminal: terminalName,
               width: rect.width,
-              height: rect.height
+              height: rect.height,
             });
           }
         }
       } catch (e) {
-        console.warn('Failed to fit terminal on resize:', e);
+        console.warn("Failed to fit terminal on resize:", e);
       }
-    }, 100);
+    }, 200);
 
     // ResizeObserver to automatically fit terminal when container size changes
     // This catches ALL resize sources: window, flex layout, CSS changes, JS manipulation
@@ -145,23 +149,26 @@ export function useTerminal(
     };
   }, [containerRef, terminalName, logUI, scheduleRendered]);
 
-  const write = useCallback((data: string) => {
-    if (terminalRef.current) {
-      logUI(terminalName + '.write', data);
-      terminalRef.current.write(data, () => {
-        if (terminalRef.current) {
-          scheduleRendered(terminalRef.current, terminalName);
-        }
-      });
-    }
-  }, [terminalName, logUI, scheduleRendered]);
+  const write = useCallback(
+    (data: string) => {
+      if (terminalRef.current) {
+        logUI(terminalName + ".write", data);
+        terminalRef.current.write(data, () => {
+          if (terminalRef.current) {
+            scheduleRendered(terminalRef.current, terminalName);
+          }
+        });
+      }
+    },
+    [terminalName, logUI, scheduleRendered],
+  );
 
   const fit = useCallback(() => {
     if (fitAddonRef.current) {
       try {
         fitAddonRef.current.fit();
       } catch (e) {
-        console.warn('Failed to manually fit terminal:', e);
+        console.warn("Failed to manually fit terminal:", e);
       }
     }
   }, []);

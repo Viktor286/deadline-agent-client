@@ -50,31 +50,32 @@
  * ```
  */
 
-// Main component export
-export { TerminalModule, type TerminalModuleProps } from './TerminalModule';
-export { TerminalModule as default } from './TerminalModule';
-
-// Hooks for advanced usage
-export { useSessionManager } from './hooks/useSessionManager';
-export { useWebSocket } from './hooks/useWebSocket';
-export { useTerminal, type TerminalHandle } from './hooks/useTerminal';
-export { useDebugLogger } from './hooks/useDebugLogger';
-export { useTerminalResize, type UseTerminalResizeReturn } from './hooks/useTerminalResize';
-
+export { ButtonRow } from "./components/ButtonRow";
+export { PromptArea } from "./components/PromptArea";
 // Components for custom composition
-export { Header } from './components/Header';
-export { SessionControls } from './components/SessionControls';
-export { PromptArea } from './components/PromptArea';
-export { Terminal } from './components/Terminal';
-export { TerminalsContainer } from './components/TerminalsContainer';
-export { ButtonRow } from './components/ButtonRow';
-
-// Utilities
-export { parseEscapeSequences } from './utils/escapeSequences';
-export { specialKeys } from './utils/specialKeys';
-
+export { SessionControls } from "./components/SessionControls";
+export { Terminal } from "./components/Terminal";
+export { TerminalsContainer } from "./components/TerminalsContainer";
+export { useDebugLogger } from "./hooks/useDebugLogger";
+// Hooks for advanced usage
+export { useSessionManager } from "./hooks/useSessionManager";
+export { type TerminalHandle, useTerminal } from "./hooks/useTerminal";
+export {
+  type UseTerminalResizeReturn,
+  useTerminalResize,
+} from "./hooks/useTerminalResize";
+export { useWebSocket } from "./hooks/useWebSocket";
+// Main component export
+export {
+  TerminalModule,
+  TerminalModule as default,
+  type TerminalModuleProps,
+} from "./TerminalModule";
 // Types
 export type {
   ClientMessage,
-  ServerMessage
-} from './types/messages';
+  ServerMessage,
+} from "./types/messages";
+// Utilities
+export { parseEscapeSequences } from "./utils/escapeSequences";
+export { specialKeys } from "./utils/specialKeys";

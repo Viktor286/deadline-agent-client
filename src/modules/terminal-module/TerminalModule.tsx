@@ -1,13 +1,12 @@
-import { useCallback } from 'react';
-import { Header } from './components/Header';
-import { PromptArea } from './components/PromptArea';
-import { SessionControls } from './components/SessionControls';
-import { TerminalsContainer } from './components/TerminalsContainer';
-import { useWebSocket } from './hooks/useWebSocket';
-import { useDebugLogger } from './hooks/useDebugLogger';
-import { useSessionManager } from './hooks/useSessionManager';
-import { parseEscapeSequences } from './utils/escapeSequences';
-import './styles/terminal-module.css';
+import { useCallback } from "react";
+import { PromptArea } from "./components/PromptArea";
+import { SessionControls } from "./components/SessionControls";
+import { TerminalsContainer } from "./components/TerminalsContainer";
+import { useDebugLogger } from "./hooks/useDebugLogger";
+import { useSessionManager } from "./hooks/useSessionManager";
+import { useWebSocket } from "./hooks/useWebSocket";
+import { parseEscapeSequences } from "./utils/escapeSequences";
+import "./styles/terminal-module.css";
 
 export interface TerminalModuleProps {
   /**
@@ -79,8 +78,8 @@ export function TerminalModule({
   showHeader = true,
   showSessionControls = true,
   showPromptArea = true,
-  className = '',
-  onConnectionStatusChange
+  className = "",
+  onConnectionStatusChange,
 }: TerminalModuleProps) {
   const { logUI } = useDebugLogger();
 
@@ -98,46 +97,54 @@ export function TerminalModule({
   /**
    * Create a new session
    */
-  const handleCreateSession = useCallback((
-    command: string,
-    args?: string[],
-    sessionName?: string
-  ) => {
-    send({ type: "create_session", command, args, sessionName });
-  }, [send]);
+  const handleCreateSession = useCallback(
+    (command: string, args?: string[], sessionName?: string) => {
+      send({ type: "create_session", command, args, sessionName });
+    },
+    [send],
+  );
 
   /**
    * Destroy an existing session
    */
-  const handleDestroySession = useCallback((sessionId: string) => {
-    send({ type: "destroy_session", sessionId });
-  }, [send]);
+  const handleDestroySession = useCallback(
+    (sessionId: string) => {
+      send({ type: "destroy_session", sessionId });
+    },
+    [send],
+  );
 
   /**
    * Handle terminal input (send to specific session)
    */
-  const handleTerminalData = useCallback((sessionId: string, data: string) => {
-    send({ type: "prompt", text: data, target: sessionId });
-  }, [send]);
+  const handleTerminalData = useCallback(
+    (sessionId: string, data: string) => {
+      send({ type: "prompt", text: data, target: sessionId });
+    },
+    [send],
+  );
 
   /**
    * Handle broadcast input from PromptArea
    * Parses escape sequences and optionally adds Enter key
    */
-  const handleBroadcastSend = useCallback((text: string, withEnter: boolean) => {
-    const parsed = parseEscapeSequences(text);
-    send({ type: "prompt", text: parsed });
-    if (withEnter) {
-      // Small delay to ensure text is processed before Enter
-      setTimeout(() => {
-        send({ type: "prompt", text: "\r" });
-      }, 100);
-    }
-  }, [send]);
+  const handleBroadcastSend = useCallback(
+    (text: string, withEnter: boolean) => {
+      const parsed = parseEscapeSequences(text);
+      send({ type: "prompt", text: parsed });
+      if (withEnter) {
+        // Small delay to ensure text is processed before Enter
+        setTimeout(() => {
+          send({ type: "prompt", text: "\r" });
+        }, 100);
+      }
+    },
+    [send],
+  );
 
   return (
     <div className={`terminal-module ${className}`}>
-      {showHeader && <Header status={status} />}
+      <div className="text-center text-sm text-gray-400">{status}</div>
 
       {showSessionControls && (
         <SessionControls

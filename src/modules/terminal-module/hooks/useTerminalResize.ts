@@ -29,9 +29,10 @@ export function useTerminalResize(
     const newWidth = Math.max(minWidth, startSizeRef.current.width + deltaX);
     const newHeight = Math.max(minHeight, startSizeRef.current.height + deltaY);
 
-    // Use flex-basis to adjust size within flex layout
-    wrapperRef.current.style.flexBasis = `${newWidth}px`;
-    wrapperRef.current.style.minHeight = `${newHeight}px`;
+    // Set explicit dimensions and remove flex sizing
+    wrapperRef.current.style.width = `${newWidth}px`;
+    wrapperRef.current.style.height = `${newHeight}px`;
+    wrapperRef.current.style.flex = 'none'; // Override flex: 1 from CSS
   }, [wrapperRef, minWidth, minHeight]);
 
   const handleMouseUp = useCallback(() => {
