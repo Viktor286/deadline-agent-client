@@ -4,6 +4,7 @@ import { Maximize2, Minimize2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import TerminalModule from "@/modules/terminal-module";
 
 interface DiagramContainerProps {
   children?: React.ReactNode;
@@ -64,10 +65,24 @@ export function DiagramContainer({
         <div className="absolute inset-0 overflow-auto custom-scrollbar">
           <div className="min-w-[600px] min-h-[1000px] p-8 flex items-center justify-center bg-blue-950/20">
             {/* Interactive container */}
+            <TerminalModule
+              wsUrl="ws://localhost:3001/ws"
+              onConnectionStatusChange={(status) => {
+                console.log("Terminal connection status:", status);
+              }}
+              onSessionCreated={(sessionId, command, pid) => {
+                console.log("Session created:", {
+                  sessionId,
+                  command,
+                  pid,
+                });
+              }}
+              onSessionDestroyed={(sessionId, reason) => {
+                console.log("Session destroyed:", { sessionId, reason });
+              }}
+            />
             {children || (
-              <div className="text-blue-400/50 italic text-sm w-[600px] h-[1000px] border-2 border-amber-600">
-                Diagram content will be rendered here...
-              </div>
+              <div className="text-blue-400/50 italic text-sm w-[600px] h-[1000px] border-2 border-amber-600"></div>
             )}
           </div>
         </div>

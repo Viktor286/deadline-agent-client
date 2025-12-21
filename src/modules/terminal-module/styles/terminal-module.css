@@ -1,0 +1,295 @@
+/**
+ * Terminal Module Styles
+ *
+ * Self-contained styles for the TerminalModule component.
+ * All styles are scoped to .terminal-module to avoid conflicts.
+ */
+
+.terminal-module {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #000;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #e5e7eb;
+}
+
+/* Header */
+.terminal-module header {
+  padding: 0.75rem 1rem;
+  background: #111827;
+  color: #e5e7eb;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #1f2937;
+}
+
+.terminal-module #status {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+/* Session Controls */
+.terminal-module .session-controls {
+  background: #1f2937;
+  border-bottom: 2px solid #374151;
+  padding: 1rem;
+}
+
+.terminal-module .session-controls-header {
+  margin-bottom: 0.75rem;
+}
+
+.terminal-module .session-controls-header h3 {
+  margin: 0;
+  color: #e5e7eb;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.terminal-module .create-session-form {
+  margin-bottom: 1rem;
+}
+
+.terminal-module .form-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.terminal-module .form-input {
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  border: 1px solid #374151;
+  background: #111827;
+  color: #e5e7eb;
+  font-size: 13px;
+  font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+  flex: 1;
+}
+
+.terminal-module .form-input:focus {
+  outline: none;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.5);
+}
+
+.terminal-module .form-input::placeholder {
+  color: #6b7280;
+}
+
+.terminal-module .btn {
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid;
+  font-weight: 500;
+}
+
+.terminal-module .btn-create {
+  background: #2563eb;
+  color: white;
+  border-color: #1d4ed8;
+  white-space: nowrap;
+}
+
+.terminal-module .btn-create:hover {
+  background: #1d4ed8;
+}
+
+.terminal-module .btn-destroy {
+  background: #dc2626;
+  color: white;
+  border-color: #b91c1c;
+  padding: 0.25rem 0.75rem;
+  font-size: 12px;
+}
+
+.terminal-module .btn-destroy:hover {
+  background: #b91c1c;
+}
+
+.terminal-module .active-sessions h4 {
+  margin: 0 0 0.5rem 0;
+  color: #9ca3af;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.terminal-module .no-sessions-message {
+  margin: 0;
+  padding: 1rem;
+  background: #111827;
+  border-radius: 4px;
+  border: 1px dashed #374151;
+  color: #6b7280;
+  font-size: 13px;
+  text-align: center;
+}
+
+.terminal-module .sessions-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.terminal-module .session-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  background: #111827;
+  border-radius: 4px;
+  border: 1px solid #374151;
+}
+
+.terminal-module .session-info {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex: 1;
+}
+
+.terminal-module .session-id {
+  font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+  color: #60a5fa;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.terminal-module .session-command {
+  font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+  color: #e5e7eb;
+  font-size: 13px;
+}
+
+.terminal-module .session-pid {
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+/* Prompt Area */
+.terminal-module #prompt-area {
+  background: #1f2937;
+  border-bottom: 2px solid #374151;
+  padding: 1rem;
+}
+
+.terminal-module .button-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding: 0.5rem;
+  background: #111827;
+  border-radius: 4px;
+  border: 1px solid #374151;
+}
+
+.terminal-module .special-key-btn {
+  padding: 0.4rem 0.75rem;
+  border-radius: 3px;
+  border: 1px solid #4b5563;
+  background: #374151;
+  color: #e5e7eb;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+  min-width: 40px;
+}
+
+.terminal-module .special-key-btn:hover {
+  background: #4b5563;
+}
+
+.terminal-module .send-immediate {
+  border-color: #2563eb;
+  border-width: 2px;
+}
+
+.terminal-module .action-btn {
+  padding: 0.5rem 1rem;
+  border-radius: 3px;
+  border: 1px solid #4b5563;
+  background: #374151;
+  color: #e5e7eb;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin-left: auto;
+}
+
+.terminal-module .action-btn:hover {
+  background: #4b5563;
+}
+
+.terminal-module #prompt-input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  border: 1px solid #374151;
+  background: #111827;
+  color: #e5e7eb;
+  font-size: 14px;
+  font-family: 'Menlo, Monaco, "Courier New", monospace';
+  resize: vertical;
+  min-height: 60px;
+  box-sizing: border-box;
+}
+
+.terminal-module #prompt-input:focus {
+  outline: none;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.5);
+}
+
+/* Terminals Container */
+.terminal-module #terminals-container {
+  flex: 1;
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  overflow: hidden;
+}
+
+.terminal-module .terminal-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.terminal-module .terminal-label {
+  padding: 0.5rem;
+  background: #1f2937;
+  color: #9ca3af;
+  font-size: 12px;
+  text-align: center;
+  border-radius: 4px 4px 0 0;
+  border: 1px solid #374151;
+  border-bottom: none;
+}
+
+.terminal-module .terminal {
+  flex: 1;
+  overflow: hidden;
+  border: 1px solid #374151;
+  border-radius: 0 0 4px 4px;
+}
+
+.terminal-module .no-terminals {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #6b7280;
+  font-size: 14px;
+}
