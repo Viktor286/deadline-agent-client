@@ -47,7 +47,7 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
     <Card
       className={cn(
         "py-2 transition-all hover:shadow-sm",
-        isSelected && "ring-2 ring-primary",
+        isSelected && "ring-2 ring-primary bg-background",
       )}
     >
       <CardContent className="px-4">
@@ -67,7 +67,6 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
             type="button"
             className={cn(
               "flex-1 min-w-0 cursor-pointer px-2 py-2 rounded-md transition-colors hover:bg-accent/50 text-left",
-              isSelected && "bg-accent/30",
             )}
             onClick={() => selectSubtask(subtask.taskId, subtask.id)}
             onKeyDown={(e) => {

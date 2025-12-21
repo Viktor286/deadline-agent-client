@@ -59,7 +59,7 @@ export function TaskCard({
       }}
       className={cn(
         "cursor-pointer transition-all hover:shadow-md",
-        isSelected && "ring-2 ring-primary",
+        isSelected && "ring-2 ring-primary bg-background",
         isDragging && "opacity-50",
       )}
       aria-selected={isSelected}
