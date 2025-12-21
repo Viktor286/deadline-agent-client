@@ -27,6 +27,7 @@ export function SubtaskList({ taskId }: SubtaskListProps) {
           </h3>
           {subtasks.length > 0 && (
             <Badge
+              size="sm"
               variant="outline"
               className={cn(
                 progress === 100

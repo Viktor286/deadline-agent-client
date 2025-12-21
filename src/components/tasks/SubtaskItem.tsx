@@ -78,6 +78,7 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
           >
             <div className="space-y-1">
               <Badge
+                size="sm"
                 variant={
                   subtask.status === "in_progress" ||
                   subtask.status === "done" ||
