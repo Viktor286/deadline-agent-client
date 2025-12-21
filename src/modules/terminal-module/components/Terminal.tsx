@@ -1,23 +1,39 @@
 import { useRef, forwardRef, useImperativeHandle } from 'react';
 import { useTerminal, TerminalHandle } from '../hooks/useTerminal';
+import { useTerminalResize } from '../hooks/useTerminalResize';
 
 interface TerminalProps {
   name: string;
   label: string;
   onData: (data: string) => void;
+  resizable?: boolean;
+  minWidth?: number;
+  minHeight?: number;
 }
 
 export const Terminal = forwardRef<TerminalHandle, TerminalProps>(
-  ({ name, label, onData }, ref) => {
+  ({ name, label, onData, resizable = true, minWidth = 200, minHeight = 100 }, ref) => {
     const containerRef = useRef<HTMLDivElement>(null);
+    const wrapperRef = useRef<HTMLDivElement>(null);
     const terminalHandle = useTerminal(containerRef, name, onData);
+    const { handleMouseDown, isResizing } = useTerminalResize(wrapperRef, minWidth, minHeight);
 
     useImperativeHandle(ref, () => terminalHandle, [terminalHandle]);
 
     return (
-      <div className="terminal-wrapper">
+      <div
+        className={`terminal-wrapper ${isResizing ? 'resizing' : ''}`}
+        ref={wrapperRef}
+      >
         <div className="terminal-label">{label}</div>
         <div className="terminal" ref={containerRef}></div>
+        {resizable && (
+          <div
+            className="terminal-resize-handle"
+            onMouseDown={handleMouseDown}
+            title="Drag to resize"
+          />
+        )}
       </div>
     );
   }

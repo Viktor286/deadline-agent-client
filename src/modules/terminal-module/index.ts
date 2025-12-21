@@ -59,6 +59,7 @@ export { useSessionManager } from './hooks/useSessionManager';
 export { useWebSocket } from './hooks/useWebSocket';
 export { useTerminal, type TerminalHandle } from './hooks/useTerminal';
 export { useDebugLogger } from './hooks/useDebugLogger';
+export { useTerminalResize, type UseTerminalResizeReturn } from './hooks/useTerminalResize';
 
 // Components for custom composition
 export { Header } from './components/Header';

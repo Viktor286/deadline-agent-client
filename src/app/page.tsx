@@ -51,7 +51,7 @@ export default function Home() {
         {/* Header */}
         <div className="border-b border-border p-4">
           <div className="relative flex items-center justify-center">
-            <h1 className="text-2xl font-bold">Deadline</h1>
+            <h1 className="text-2xl font-bold">🎃 Deadline</h1>
             <div className="absolute right-0">
               <ExportImportMenu />
             </div>
