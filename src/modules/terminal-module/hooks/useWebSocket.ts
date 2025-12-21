@@ -1,13 +1,16 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { ClientMessage, ServerMessage } from '../types/messages';
-import { useDebugLogger } from './useDebugLogger';
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ClientMessage, ServerMessage } from "../types/messages";
+import { useDebugLogger } from "./useDebugLogger";
 
 /**
  * WebSocket hook with auto-reconnect
  * @param url - WebSocket URL (e.g., "ws://localhost:3001/ws")
  * @param onMessage - Callback for incoming messages
  */
-export function useWebSocket(url: string, onMessage: (msg: ServerMessage) => void) {
+export function useWebSocket(
+  url: string,
+  onMessage: (msg: ServerMessage) => void,
+) {
   const [status, setStatus] = useState<string>("Connecting…");
   const wsRef = useRef<WebSocket | null>(null);
   const { logUI } = useDebugLogger();
@@ -36,7 +39,7 @@ export function useWebSocket(url: string, onMessage: (msg: ServerMessage) => voi
 
         // Attempt to reconnect with exponential backoff
         if (!isUnmounted && reconnectAttempts.current < 5) {
-          const delay = Math.min(1000 * Math.pow(2, reconnectAttempts.current), 5000);
+          const delay = Math.min(1000 * 2 ** reconnectAttempts.current, 5000);
           reconnectAttempts.current++;
           setStatus(`Reconnecting (${reconnectAttempts.current}/5)...`);
           reconnectTimeoutRef.current = window.setTimeout(connect, delay);
@@ -70,12 +73,15 @@ export function useWebSocket(url: string, onMessage: (msg: ServerMessage) => voi
     };
   }, [url, onMessage, logUI]);
 
-  const send = useCallback((message: ClientMessage) => {
-    if (wsRef.current?.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify(message));
-      logUI("ws.send", message);
-    }
-  }, [logUI]);
+  const send = useCallback(
+    (message: ClientMessage) => {
+      if (wsRef.current?.readyState === WebSocket.OPEN) {
+        wsRef.current.send(JSON.stringify(message));
+        logUI("ws.send", message);
+      }
+    },
+    [logUI],
+  );
 
   return { status, send, connected: status === "Connected" };
 }

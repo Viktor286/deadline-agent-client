@@ -123,7 +123,9 @@ export const useTaskStore = create<TaskStore>()(
 
       reorderSubtask: (subtaskId, newPosition) =>
         set((state) => {
-          const subtaskIndex = state.subtasks.findIndex((s) => s.id === subtaskId);
+          const subtaskIndex = state.subtasks.findIndex(
+            (s) => s.id === subtaskId,
+          );
           if (subtaskIndex !== -1) {
             state.subtasks[subtaskIndex].position = newPosition;
             state.subtasks[subtaskIndex].updatedAt = Date.now();

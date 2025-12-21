@@ -1,4 +1,5 @@
-const MASK_TIMESTAMPS = new URLSearchParams(location.search).get("maskTimestamps") !== "0";
+const MASK_TIMESTAMPS =
+  new URLSearchParams(location.search).get("maskTimestamps") !== "0";
 const MASK_UI = new URLSearchParams(location.search).get("maskUi") !== "0";
 
 export function normalizeRenderedText(text: string): string {
@@ -11,7 +12,10 @@ export function normalizeRenderedText(text: string): string {
   if (MASK_TIMESTAMPS) {
     // ISO-like timestamps and time-of-day tokens
     normalized = normalized
-      .replace(/\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?\b/g, "<ts>")
+      .replace(
+        /\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?Z?\b/g,
+        "<ts>",
+      )
       .replace(/\b\d{2}:\d{2}:\d{2}(?:\.\d+)?\b/g, "<ts>");
   }
   let rawLines = normalized.split("\n");
@@ -23,7 +27,9 @@ export function normalizeRenderedText(text: string): string {
       // Drop spinner/progress lines that update frequently
       if (
         brailleSpinner.test(line) &&
-        /(esc to cancel|Assessing|Thinking|Processing|Loading|Readiness)/i.test(line)
+        /(esc to cancel|Assessing|Thinking|Processing|Loading|Readiness)/i.test(
+          line,
+        )
       ) {
         return false;
       }

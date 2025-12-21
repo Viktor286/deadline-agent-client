@@ -6,12 +6,17 @@ interface ButtonConfig {
 
 interface ButtonRowProps {
   buttons: ButtonConfig[];
-  type: 'send-immediate' | 'insert-sequence';
+  type: "send-immediate" | "insert-sequence";
   onSendImmediate?: (escapeSeq: string) => void;
   onInsertSequence?: (sequence: string) => void;
 }
 
-export function ButtonRow({ buttons, type, onSendImmediate, onInsertSequence }: ButtonRowProps) {
+export function ButtonRow({
+  buttons,
+  type,
+  onSendImmediate,
+  onInsertSequence,
+}: ButtonRowProps) {
   return (
     <div className="button-row">
       {buttons.map((btn) => (
@@ -21,9 +26,13 @@ export function ButtonRow({ buttons, type, onSendImmediate, onInsertSequence }: 
           className={`special-key-btn ${type}`}
           data-key={btn.key}
           onClick={() => {
-            if (type === 'send-immediate' && onSendImmediate && btn.sequence) {
+            if (type === "send-immediate" && onSendImmediate && btn.sequence) {
               onSendImmediate(btn.sequence);
-            } else if (type === 'insert-sequence' && onInsertSequence && btn.sequence) {
+            } else if (
+              type === "insert-sequence" &&
+              onInsertSequence &&
+              btn.sequence
+            ) {
               onInsertSequence(btn.sequence);
             }
           }}

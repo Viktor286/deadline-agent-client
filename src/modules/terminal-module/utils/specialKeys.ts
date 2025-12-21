@@ -5,5 +5,5 @@ export const specialKeys: Record<string, string> = {
   down: "\x1b[B",
   left: "\x1b[D",
   right: "\x1b[C",
-  enter: "\r"
+  enter: "\r",
 };

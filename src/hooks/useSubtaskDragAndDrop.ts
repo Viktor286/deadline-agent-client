@@ -12,8 +12,8 @@ import { useTaskStore } from "@/store/useTaskStore";
 
 export function useSubtaskDragAndDrop(taskId: string) {
   const subtasks = useTaskStore(
-    useShallow((state) => 
-      sortByPosition(state.subtasks.filter(s => s.taskId === taskId))
+    useShallow((state) =>
+      sortByPosition(state.subtasks.filter((s) => s.taskId === taskId)),
     ),
   );
   const reorderSubtask = useTaskStore((state) => state.reorderSubtask);

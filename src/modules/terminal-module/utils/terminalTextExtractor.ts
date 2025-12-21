@@ -1,4 +1,4 @@
-import { Terminal } from '@xterm/xterm';
+import type { Terminal } from "@xterm/xterm";
 
 // Extract rendered text from an xterm.js Terminal buffer
 export function extractTerminalText(term: Terminal): string {

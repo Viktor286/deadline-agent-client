@@ -1,4 +1,10 @@
-import { useRef, useCallback, useState, RefObject, useEffect } from 'react';
+import {
+  type RefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 export interface UseTerminalResizeReturn {
   handleMouseDown: (e: React.MouseEvent) => void;
@@ -14,62 +20,71 @@ export interface UseTerminalResizeReturn {
 export function useTerminalResize(
   wrapperRef: RefObject<HTMLDivElement>,
   minWidth = 200,
-  minHeight = 100
+  minHeight = 100,
 ): UseTerminalResizeReturn {
   const [isResizing, setIsResizing] = useState(false);
   const startPosRef = useRef({ x: 0, y: 0 });
   const startSizeRef = useRef({ width: 0, height: 0 });
 
-  const handleMouseMove = useCallback((e: MouseEvent) => {
-    if (!wrapperRef.current) return;
+  const handleMouseMove = useCallback(
+    (e: MouseEvent) => {
+      if (!wrapperRef.current) return;
 
-    const deltaX = e.clientX - startPosRef.current.x;
-    const deltaY = e.clientY - startPosRef.current.y;
+      const deltaX = e.clientX - startPosRef.current.x;
+      const deltaY = e.clientY - startPosRef.current.y;
 
-    const newWidth = Math.max(minWidth, startSizeRef.current.width + deltaX);
-    const newHeight = Math.max(minHeight, startSizeRef.current.height + deltaY);
+      const newWidth = Math.max(minWidth, startSizeRef.current.width + deltaX);
+      const newHeight = Math.max(
+        minHeight,
+        startSizeRef.current.height + deltaY,
+      );
 
-    // Set explicit dimensions and remove flex sizing
-    wrapperRef.current.style.width = `${newWidth}px`;
-    wrapperRef.current.style.height = `${newHeight}px`;
-    wrapperRef.current.style.flex = 'none'; // Override flex: 1 from CSS
-  }, [wrapperRef, minWidth, minHeight]);
+      // Set explicit dimensions and remove flex sizing
+      wrapperRef.current.style.width = `${newWidth}px`;
+      wrapperRef.current.style.height = `${newHeight}px`;
+      wrapperRef.current.style.flex = "none"; // Override flex: 1 from CSS
+    },
+    [wrapperRef, minWidth, minHeight],
+  );
 
   const handleMouseUp = useCallback(() => {
     setIsResizing(false);
-    document.removeEventListener('mousemove', handleMouseMove);
-    document.removeEventListener('mouseup', handleMouseUp);
-    document.body.style.cursor = '';
-    document.body.style.userSelect = '';
+    document.removeEventListener("mousemove", handleMouseMove);
+    document.removeEventListener("mouseup", handleMouseUp);
+    document.body.style.cursor = "";
+    document.body.style.userSelect = "";
   }, [handleMouseMove]);
 
-  const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleMouseDown = useCallback(
+    (e: React.MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
 
-    if (!wrapperRef.current) return;
+      if (!wrapperRef.current) return;
 
-    setIsResizing(true);
+      setIsResizing(true);
 
-    const rect = wrapperRef.current.getBoundingClientRect();
-    startPosRef.current = { x: e.clientX, y: e.clientY };
-    startSizeRef.current = { width: rect.width, height: rect.height };
+      const rect = wrapperRef.current.getBoundingClientRect();
+      startPosRef.current = { x: e.clientX, y: e.clientY };
+      startSizeRef.current = { width: rect.width, height: rect.height };
 
-    // Set cursor for entire document during resize
-    document.body.style.cursor = 'nwse-resize';
-    document.body.style.userSelect = 'none';
+      // Set cursor for entire document during resize
+      document.body.style.cursor = "nwse-resize";
+      document.body.style.userSelect = "none";
 
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
-  }, [wrapperRef, handleMouseMove, handleMouseUp]);
+      document.addEventListener("mousemove", handleMouseMove);
+      document.addEventListener("mouseup", handleMouseUp);
+    },
+    [wrapperRef, handleMouseMove, handleMouseUp],
+  );
 
   // Cleanup on unmount
   useEffect(() => {
     return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-      document.body.style.cursor = '';
-      document.body.style.userSelect = '';
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseup", handleMouseUp);
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
     };
   }, [handleMouseMove, handleMouseUp]);
 

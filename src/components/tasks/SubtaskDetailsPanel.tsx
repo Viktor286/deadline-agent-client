@@ -21,8 +21,8 @@ import {
   useUIActions,
 } from "@/store/selectors";
 import type { SubtaskStatus } from "@/store/types";
-import { SubtaskNotes } from "./SubtaskNotes";
 import { DiagramContainer } from "./DiagramContainer";
+import { SubtaskNotes } from "./SubtaskNotes";
 
 export function SubtaskDetailsPanel() {
   const subtask = useSelectedSubtask();

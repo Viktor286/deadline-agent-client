@@ -1,5 +1,5 @@
-import { Terminal } from './Terminal';
-import { TerminalHandle } from '../hooks/useTerminal';
+import type { TerminalHandle } from "../hooks/useTerminal";
+import { Terminal } from "./Terminal";
 
 interface TerminalState {
   sessionId: string;
@@ -16,11 +16,11 @@ interface TerminalsContainerProps {
 export function TerminalsContainer({
   terminals,
   onTerminalData,
-  onTerminalRef
+  onTerminalRef,
 }: TerminalsContainerProps) {
   return (
     <div id="terminals-container">
-      {terminals.map(terminal => (
+      {terminals.map((terminal) => (
         <Terminal
           key={terminal.sessionId}
           name={terminal.sessionId}
