@@ -20,7 +20,6 @@ interface SubtaskListProps {
 
 export function SubtaskList({ taskId }: SubtaskListProps) {
   const subtasks = useSubtasksByTask(taskId);
-  const sortedSubtasks = sortByPosition(subtasks);
   const progress = calculateTaskProgress(subtasks);
   const doneCount = subtasks.filter((s) => s.status === "done").length;
 
@@ -66,7 +65,7 @@ export function SubtaskList({ taskId }: SubtaskListProps) {
               items={subtaskIds}
               strategy={verticalListSortingStrategy}
             >
-              {sortedSubtasks.map((subtask) => (
+              {subtasks.map((subtask) => (
                 <SubtaskItem key={subtask.id} subtask={subtask} />
               ))}
             </SortableContext>

@@ -41,7 +41,7 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
   });
 
   const style = {
-    transform: CSS.Transform.toString(transform),
+    transform: CSS.Translate.toString(transform),
     transition,
   };
 
@@ -66,9 +66,9 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
       ref={setNodeRef}
       style={style}
       className={cn(
-        "py-2 transition-all hover:shadow-sm",
-        isSelected && "ring-2 ring-primary bg-accent",
-        isDragging && "opacity-50",
+        "py-2 transition-all hover:shadow-sm will-change-transform",
+        isSelected && "ring-2 ring-primary bg-background",
+        isDragging && "opacity-50 z-50",
       )}
     >
       <CardContent className="px-4">

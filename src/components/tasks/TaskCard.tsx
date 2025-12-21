@@ -40,7 +40,7 @@ export function TaskCard({
   });
 
   const style = {
-    transform: CSS.Transform.toString(transform),
+    transform: CSS.Translate.toString(transform),
     transition,
   };
 
@@ -58,9 +58,9 @@ export function TaskCard({
         }
       }}
       className={cn(
-        "cursor-pointer transition-all hover:shadow-md",
+        "cursor-pointer transition-all hover:shadow-md will-change-transform",
         isSelected && "ring-2 ring-primary bg-background",
-        isDragging && "opacity-50",
+        isDragging && "opacity-50 z-50",
       )}
       aria-selected={isSelected}
     >
