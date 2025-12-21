@@ -22,7 +22,7 @@ export function useSubtaskDragAndDrop(taskId: string) {
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 8, // 8px movement required to start drag
+        distance: 3, // Reduced from 8px for faster start
       },
     }),
     useSensor(KeyboardSensor, {

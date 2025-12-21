@@ -20,7 +20,7 @@ export function useDragAndDrop() {
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 8, // 8px movement required to start drag (prevents accidental drags)
+        distance: 3, // Reduced from 8px for faster start
       },
     }),
     useSensor(KeyboardSensor, {

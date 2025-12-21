@@ -41,7 +41,7 @@ export function TaskCard({
 
   const style = {
     transform: CSS.Translate.toString(transform),
-    transition,
+    transition: isDragging ? "none" : transition,
   };
 
   return (
