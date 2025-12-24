@@ -1,18 +1,18 @@
-import { FitAddon } from "@xterm/addon-fit";
-import { Terminal } from "@xterm/xterm";
-import { useCallback, useEffect, useRef } from "react";
-import "@xterm/xterm/css/xterm.css";
-import type { ClientMessage } from "../types/messages";
-import { extractTerminalText } from "../utils/terminalTextExtractor";
-import { normalizeRenderedText } from "../utils/textNormalizer";
-import { useDebugLogger } from "./useDebugLogger";
+import { useEffect, useRef, useCallback } from 'react';
+import { Terminal } from '@xterm/xterm';
+import { FitAddon } from '@xterm/addon-fit';
+import '@xterm/xterm/css/xterm.css';
+import { useDebugLogger } from './useDebugLogger';
+import { extractTerminalText } from '../utils/terminalTextExtractor';
+import { normalizeRenderedText } from '../utils/textNormalizer';
+import type { ClientMessage } from '../types/messages';
 
 /**
  * Debounce utility - delays function execution until after a period of inactivity
  */
 function debounce<T extends (...args: any[]) => void>(
   func: T,
-  delay: number,
+  delay: number
 ): T & { cancel: () => void } {
   let timeoutId: number | undefined;
 
@@ -45,7 +45,7 @@ export function useTerminal(
   containerRef: React.RefObject<HTMLDivElement>,
   terminalName: string,
   onData: (data: string) => void,
-  send?: (message: ClientMessage) => void,
+  send?: (message: ClientMessage) => void
 ): TerminalHandle {
   const terminalRef = useRef<Terminal | null>(null);
   const fitAddonRef = useRef<FitAddon | null>(null);
@@ -53,6 +53,7 @@ export function useTerminal(
   const lastRenderedSnapshot = useRef<string>("");
   const renderTimerRef = useRef<number>(0);
   const onDataRef = useRef(onData);
+  const lastDimensionsRef = useRef<{ width: number; height: number }>({ width: 0, height: 0 });
 
   // Keep onDataRef in sync with latest onData callback
   useEffect(() => {
@@ -60,20 +61,17 @@ export function useTerminal(
   }, [onData]);
 
   // Debounced rendered-text logging per terminal (logs only on change)
-  const scheduleRendered = useCallback(
-    (term: Terminal, name: string) => {
-      if (renderTimerRef.current) return;
-      renderTimerRef.current = window.setTimeout(() => {
-        renderTimerRef.current = 0;
-        const rendered = normalizeRenderedText(extractTerminalText(term));
-        if (rendered !== lastRenderedSnapshot.current) {
-          lastRenderedSnapshot.current = rendered;
-          logUI(name + ".rendered", rendered);
-        }
-      }, 30);
-    },
-    [logUI],
-  );
+  const scheduleRendered = useCallback((term: Terminal, name: string) => {
+    if (renderTimerRef.current) return;
+    renderTimerRef.current = window.setTimeout(() => {
+      renderTimerRef.current = 0;
+      const rendered = normalizeRenderedText(extractTerminalText(term));
+      if (rendered !== lastRenderedSnapshot.current) {
+        lastRenderedSnapshot.current = rendered;
+        logUI(name + ".rendered", rendered);
+      }
+    }, 30);
+  }, [logUI]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -84,8 +82,8 @@ export function useTerminal(
       fontSize: 14,
       fontFamily: 'Menlo, Monaco, "Courier New", monospace',
       theme: {
-        background: "#000000",
-        foreground: "#ffffff",
+        background: '#000000',
+        foreground: '#ffffff',
       },
     });
 
@@ -96,47 +94,79 @@ export function useTerminal(
     terminalRef.current = term;
     fitAddonRef.current = fitAddon;
 
+    // Initialize dimensions tracking with current container size
+    const initialRect = containerRef.current.getBoundingClientRect();
+    lastDimensionsRef.current = {
+      width: Math.floor(initialRect.width),
+      height: Math.floor(initialRect.height)
+    };
+
     logUI("terminal.open", { terminal: terminalName });
 
     // Debounced fit function with dimension validation
     const debouncedFit = debounce(() => {
       try {
-        if (
-          containerRef.current &&
-          fitAddonRef.current &&
-          terminalRef.current
-        ) {
+        if (containerRef.current && fitAddonRef.current && terminalRef.current) {
           const rect = containerRef.current.getBoundingClientRect();
+          const currentWidth = Math.floor(rect.width);
+          const currentHeight = Math.floor(rect.height);
+
           // Skip fit if container has no dimensions (hidden/collapsed)
-          if (rect.width > 0 && rect.height > 0) {
-            fitAddonRef.current.fit();
+          if (currentWidth <= 0 || currentHeight <= 0) {
+            return;
+          }
 
-            // Send resize message to server to notify PTY process
-            if (send) {
-              const cols = terminalRef.current.cols;
-              const rows = terminalRef.current.rows;
-              send({
-                type: "resize",
-                sessionId: terminalName,
-                cols,
-                rows,
-              });
-              logUI("terminal.resize.notify", {
-                terminal: terminalName,
-                cols,
-                rows,
-              });
-            }
+          // Prevent feedback loop: only fit if dimensions actually changed
+          const lastWidth = lastDimensionsRef.current.width;
+          const lastHeight = lastDimensionsRef.current.height;
 
-            logUI("terminal.resize.fit", {
+          const widthDelta = Math.abs(currentWidth - lastWidth);
+          const heightDelta = Math.abs(currentHeight - lastHeight);
+
+          // Debug logging
+          console.log(`[${terminalName}] Resize check:`, {
+            current: { width: currentWidth, height: currentHeight },
+            last: { width: lastWidth, height: lastHeight },
+            delta: { width: widthDelta, height: heightDelta }
+          });
+
+          // Allow 2px threshold to prevent tiny fluctuations from causing re-fits
+          if (widthDelta < 2 && heightDelta < 2) {
+            console.log(`[${terminalName}] Skipping fit - delta too small`);
+            return;
+          }
+
+          // Update tracked dimensions
+          lastDimensionsRef.current = { width: currentWidth, height: currentHeight };
+          console.log(`[${terminalName}] Fitting terminal with new dimensions`);
+
+          fitAddonRef.current.fit();
+
+          // Send resize message to server to notify PTY process
+          if (send) {
+            const cols = terminalRef.current.cols;
+            const rows = terminalRef.current.rows;
+            send({
+              type: "resize",
+              sessionId: terminalName,
+              cols,
+              rows
+            });
+            logUI("terminal.resize.notify", {
               terminal: terminalName,
-              width: rect.width,
-              height: rect.height,
+              cols,
+              rows
             });
           }
+
+          logUI("terminal.resize.fit", {
+            terminal: terminalName,
+            width: currentWidth,
+            height: currentHeight
+          });
         }
       } catch (e) {
-        console.warn("Failed to fit terminal on resize:", e);
+        console.warn('Failed to fit terminal on resize:', e);
       }
     }, 100);
 
@@ -172,19 +202,16 @@ export function useTerminal(
     };
   }, [containerRef, terminalName, logUI, scheduleRendered]);
 
-  const write = useCallback(
-    (data: string) => {
-      if (terminalRef.current) {
-        logUI(terminalName + ".write", data);
-        terminalRef.current.write(data, () => {
-          if (terminalRef.current) {
-            scheduleRendered(terminalRef.current, terminalName);
-          }
-        });
-      }
-    },
-    [terminalName, logUI, scheduleRendered],
-  );
+  const write = useCallback((data: string) => {
+    if (terminalRef.current) {
+      logUI(terminalName + '.write', data);
+      terminalRef.current.write(data, () => {
+        if (terminalRef.current) {
+          scheduleRendered(terminalRef.current, terminalName);
+        }
+      });
+    }
+  }, [terminalName, logUI, scheduleRendered]);
 
   const fit = useCallback(() => {
     if (fitAddonRef.current && terminalRef.current) {
@@ -199,11 +226,11 @@ export function useTerminal(
             type: "resize",
             sessionId: terminalName,
             cols,
-            rows,
+            rows
           });
         }
       } catch (e) {
-        console.warn("Failed to manually fit terminal:", e);
+        console.warn('Failed to manually fit terminal:', e);
       }
     }
   }, [send, terminalName]);
