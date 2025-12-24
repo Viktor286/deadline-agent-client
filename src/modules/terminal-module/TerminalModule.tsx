@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { Header } from "./components/Header";
 import { PromptArea } from "./components/PromptArea";
 import { SessionControls } from "./components/SessionControls";
 import { TerminalsContainer } from "./components/TerminalsContainer";
@@ -160,6 +161,7 @@ export function TerminalModule({
         terminals={terminals}
         onTerminalData={handleTerminalData}
         onTerminalRef={setTerminalRef}
+        send={send}
       />
     </div>
   );

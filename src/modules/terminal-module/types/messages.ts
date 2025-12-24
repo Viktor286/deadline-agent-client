@@ -8,7 +8,8 @@ export type ClientMessage =
       sessionName?: string;
     }
   | { type: "destroy_session"; sessionId: string }
-  | { type: "list_sessions" };
+  | { type: "list_sessions" }
+  | { type: "resize"; sessionId: string; cols: number; rows: number };
 
 export type ServerMessage =
   | { type: "info"; text: string }

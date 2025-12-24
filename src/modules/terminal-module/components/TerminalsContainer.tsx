@@ -1,4 +1,5 @@
 import type { TerminalHandle } from "../hooks/useTerminal";
+import type { ClientMessage } from "../types/messages";
 import { Terminal } from "./Terminal";
 
 interface TerminalState {
@@ -11,12 +12,14 @@ interface TerminalsContainerProps {
   terminals: TerminalState[];
   onTerminalData: (sessionId: string, data: string) => void;
   onTerminalRef: (sessionId: string, handle: TerminalHandle | null) => void;
+  send?: (message: ClientMessage) => void;
 }
 
 export function TerminalsContainer({
   terminals,
   onTerminalData,
   onTerminalRef,
+  send,
 }: TerminalsContainerProps) {
   return (
     <div id="terminals-container">
@@ -26,6 +29,7 @@ export function TerminalsContainer({
           name={terminal.sessionId}
           label={`${terminal.command} (${terminal.sessionId})`}
           onData={(data) => onTerminalData(terminal.sessionId, data)}
+          send={send}
           ref={(handle) => onTerminalRef(terminal.sessionId, handle)}
         />
       ))}

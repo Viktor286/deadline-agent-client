@@ -52,7 +52,7 @@ export default function Home() {
         <div className="border-b border-border p-4">
           <div className="relative flex items-center justify-center">
             <h1 className="text-2xl">
-              <span className="text-3xl font-bold">⊘</span> Deadline
+              <span className="text-3xl font-bold">⊘</span> Deadline Agent
             </h1>
             <div className="absolute right-0">
               <ExportImportMenu />

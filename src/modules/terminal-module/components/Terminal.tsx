@@ -1,11 +1,13 @@
 import { forwardRef, useImperativeHandle, useRef } from "react";
 import { type TerminalHandle, useTerminal } from "../hooks/useTerminal";
 import { useTerminalResize } from "../hooks/useTerminalResize";
+import type { ClientMessage } from "../types/messages";
 
 interface TerminalProps {
   name: string;
   label: string;
   onData: (data: string) => void;
+  send?: (message: ClientMessage) => void;
   resizable?: boolean;
   minWidth?: number;
   minHeight?: number;
@@ -17,15 +19,16 @@ export const Terminal = forwardRef<TerminalHandle, TerminalProps>(
       name,
       label,
       onData,
+      send,
       resizable = true,
-      minWidth = 1000,
-      minHeight = 1200,
+      minWidth = 200,
+      minHeight = 100,
     },
     ref,
   ) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const wrapperRef = useRef<HTMLDivElement>(null);
-    const terminalHandle = useTerminal(containerRef, name, onData);
+    const terminalHandle = useTerminal(containerRef, name, onData, send);
     const { handleMouseDown, isResizing } = useTerminalResize(
       wrapperRef,
       minWidth,

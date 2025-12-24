@@ -2,6 +2,7 @@ import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
 import { useCallback, useEffect, useRef } from "react";
 import "@xterm/xterm/css/xterm.css";
+import type { ClientMessage } from "../types/messages";
 import { extractTerminalText } from "../utils/terminalTextExtractor";
 import { normalizeRenderedText } from "../utils/textNormalizer";
 import { useDebugLogger } from "./useDebugLogger";
@@ -44,6 +45,7 @@ export function useTerminal(
   containerRef: React.RefObject<HTMLDivElement>,
   terminalName: string,
   onData: (data: string) => void,
+  send?: (message: ClientMessage) => void,
 ): TerminalHandle {
   const terminalRef = useRef<Terminal | null>(null);
   const fitAddonRef = useRef<FitAddon | null>(null);
@@ -79,7 +81,7 @@ export function useTerminal(
     // Terminal configuration
     const term = new Terminal({
       cursorBlink: true,
-      fontSize: 11,
+      fontSize: 14,
       fontFamily: 'Menlo, Monaco, "Courier New", monospace',
       theme: {
         background: "#000000",
@@ -99,12 +101,33 @@ export function useTerminal(
     // Debounced fit function with dimension validation
     const debouncedFit = debounce(() => {
       try {
-        if (containerRef.current && fitAddonRef.current) {
+        if (
+          containerRef.current &&
+          fitAddonRef.current &&
+          terminalRef.current
+        ) {
           const rect = containerRef.current.getBoundingClientRect();
-          console.log("@@ rect", rect);
           // Skip fit if container has no dimensions (hidden/collapsed)
           if (rect.width > 0 && rect.height > 0) {
             fitAddonRef.current.fit();
+
+            // Send resize message to server to notify PTY process
+            if (send) {
+              const cols = terminalRef.current.cols;
+              const rows = terminalRef.current.rows;
+              send({
+                type: "resize",
+                sessionId: terminalName,
+                cols,
+                rows,
+              });
+              logUI("terminal.resize.notify", {
+                terminal: terminalName,
+                cols,
+                rows,
+              });
+            }
+
             logUI("terminal.resize.fit", {
               terminal: terminalName,
               width: rect.width,
@@ -115,7 +138,7 @@ export function useTerminal(
       } catch (e) {
         console.warn("Failed to fit terminal on resize:", e);
       }
-    }, 200);
+    }, 100);
 
     // ResizeObserver to automatically fit terminal when container size changes
     // This catches ALL resize sources: window, flex layout, CSS changes, JS manipulation
@@ -164,14 +187,26 @@ export function useTerminal(
   );
 
   const fit = useCallback(() => {
-    if (fitAddonRef.current) {
+    if (fitAddonRef.current && terminalRef.current) {
       try {
         fitAddonRef.current.fit();
+
+        // Send resize message to server to notify PTY process
+        if (send) {
+          const cols = terminalRef.current.cols;
+          const rows = terminalRef.current.rows;
+          send({
+            type: "resize",
+            sessionId: terminalName,
+            cols,
+            rows,
+          });
+        }
       } catch (e) {
         console.warn("Failed to manually fit terminal:", e);
       }
     }
-  }, []);
+  }, [send, terminalName]);
 
   return { write, terminal: terminalRef.current, fit };
 }
