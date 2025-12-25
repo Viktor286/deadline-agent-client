@@ -1,6 +1,7 @@
 import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
 import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
 import type { ClientMessage, ServerMessage } from "../types/messages";
 import { extractTerminalText } from "../utils/terminalTextExtractor";
 import { normalizeRenderedText } from "../utils/textNormalizer";
@@ -34,6 +35,13 @@ function debounce<T extends (...args: unknown[]) => void>(
 }
 
 /**
+ * Serializable metadata for terminals (persisted in localStorage)
+ */
+export interface TerminalMetadata {
+  customDimensions?: { width: number; height: number };
+}
+
+/**
  * Persistent terminal instance that survives React component lifecycle
  */
 export interface PersistentTerminal {
@@ -58,7 +66,9 @@ export interface PersistentTerminal {
 export interface TerminalStore {
   // State
   terminals: Map<string, PersistentTerminal>;
+  terminalMetadata: Record<string, TerminalMetadata>; // Persisted
   wsConnection: WebSocket | null;
+  wsUrl: string | null;
   connectionStatus: string;
   reconnectAttempts: number;
   reconnectTimeoutRef: number;
@@ -94,15 +104,19 @@ export interface TerminalStore {
  * Global terminal store
  * Manages persistent xterm instances independently of React lifecycle
  */
-export const useTerminalStore = create<TerminalStore>()((set, get) => ({
-  // Initial state
-  terminals: new Map(),
-  wsConnection: null,
-  connectionStatus: "Disconnected",
-  reconnectAttempts: 0,
-  reconnectTimeoutRef: 0,
+export const useTerminalStore = create<TerminalStore>()(
+  persist(
+    (set, get) => ({
+      // Initial state
+      terminals: new Map(),
+      terminalMetadata: {},
+      wsConnection: null,
+      wsUrl: null,
+      connectionStatus: "Disconnected",
+      reconnectAttempts: 0,
+      reconnectTimeoutRef: 0,
 
-  // Debug logger (checks URL param)
+      // Debug logger (checks URL param)
   logUI: (event: string, data?: unknown) => {
     const DEBUG_PARAM = new URLSearchParams(location.search).get("debug");
     const DEBUG_MODE =
@@ -144,6 +158,7 @@ export const useTerminalStore = create<TerminalStore>()((set, get) => ({
    */
   createTerminal: (sessionId: string, command: string, pid: number) => {
     const state = get();
+    get().logUI("terminal.create_call", { sessionId, command, pid });
 
     // Don't create if already exists
     if (state.terminals.has(sessionId)) {
@@ -171,6 +186,9 @@ export const useTerminalStore = create<TerminalStore>()((set, get) => ({
       get().sendMessage({ type: "prompt", text: data, target: sessionId });
     });
 
+    // Check for persisted metadata
+    const metadata = get().terminalMetadata[sessionId];
+
     // Create persistent terminal object
     const persistentTerminal: PersistentTerminal = {
       sessionId,
@@ -181,6 +199,7 @@ export const useTerminalStore = create<TerminalStore>()((set, get) => ({
       isAttached: false,
       containerRef: null,
       lastDimensions: { width: 0, height: 0 },
+      customDimensions: metadata?.customDimensions,
       resizeObserver: null,
       debouncedFit: null,
       renderTimerRef: 0,
@@ -455,39 +474,10 @@ export const useTerminalStore = create<TerminalStore>()((set, get) => ({
       return;
     }
 
-    // DEBUG: Check for non-string data or other issues
-    if (typeof data !== "string") {
-      get().logUI(`${sessionId}.error.non_string`, { type: typeof data, data });
-      try {
-        data = JSON.stringify(data);
-      } catch (e) {
-        data = String(data);
-      }
-    }
-
     // Defensive check: don't write to disposed terminals
-    // xterm terminal doesn't have a public 'isDisposed' property, 
-    // but we can check if it has been cleaned up.
     try {
       get().logUI(`${sessionId}.write`, data.length > 100 ? data.substring(0, 100) + "..." : data);
-      
-      terminal.terminal.write(data, () => {
-        const currentPt = get().terminals.get(sessionId);
-        if (!currentPt) return;
-
-        try {
-          // Trigger render snapshot
-          const text = extractTerminalText(currentPt.terminal);
-          const rendered = normalizeRenderedText(text);
-          
-          if (rendered !== currentPt.lastRenderedSnapshot) {
-            currentPt.lastRenderedSnapshot = rendered;
-            get().logUI(`${sessionId}.rendered`, rendered);
-          }
-        } catch (e) {
-          console.error(`[${sessionId}] Error in write callback:`, e);
-        }
-      });
+      terminal.terminal.write(data);
     } catch (e) {
       console.error(`[${sessionId}] Failed to write to terminal:`, e);
     }
@@ -527,14 +517,27 @@ export const useTerminalStore = create<TerminalStore>()((set, get) => ({
   setTerminalDimensions: (sessionId, dimensions) => {
     const state = get();
     const terminal = state.terminals.get(sessionId);
-    if (!terminal) return;
 
-    const newTerminals = new Map(state.terminals);
-    newTerminals.set(sessionId, {
-      ...terminal,
-      customDimensions: dimensions,
-    });
-    set({ terminals: newTerminals });
+    // Update persistent metadata
+    const newMetadata = {
+      ...state.terminalMetadata,
+      [sessionId]: {
+        ...state.terminalMetadata[sessionId],
+        customDimensions: dimensions,
+      },
+    };
+
+    if (terminal) {
+      const newTerminals = new Map(state.terminals);
+      newTerminals.set(sessionId, {
+        ...terminal,
+        customDimensions: dimensions,
+      });
+      set({ terminals: newTerminals, terminalMetadata: newMetadata });
+    } else {
+      set({ terminalMetadata: newMetadata });
+    }
+
     get().logUI("terminal.dimensions.saved", { sessionId, ...dimensions });
   },
 
@@ -548,13 +551,19 @@ export const useTerminalStore = create<TerminalStore>()((set, get) => ({
   initWebSocket: (url: string) => {
     const state = get();
 
-    // Don't create new connection if already connected
+    // 1. If we are already connected or connecting to THIS url, do nothing
     if (
       state.wsConnection &&
-      state.wsConnection.readyState === WebSocket.OPEN
+      state.wsUrl === url &&
+      (state.wsConnection.readyState === WebSocket.OPEN ||
+        state.wsConnection.readyState === WebSocket.CONNECTING)
     ) {
-      console.warn("WebSocket already connected");
       return;
+    }
+
+    // 2. If url changed, close old connection
+    if (state.wsUrl !== url && state.wsConnection) {
+      state.wsConnection.close();
     }
 
     // Clean up any previous reconnection attempts
@@ -563,46 +572,53 @@ export const useTerminalStore = create<TerminalStore>()((set, get) => ({
       set({ reconnectTimeoutRef: 0 });
     }
 
-    // Close existing connection if any
-    if (state.wsConnection) {
-      state.wsConnection.close();
-    }
-
-    const isUnmounted = false;
-
     const connect = () => {
-      if (isUnmounted) return;
-
       const ws = new WebSocket(url);
 
+      // Set immediately to prevent race conditions from other components calling initWebSocket
+      set({
+        wsConnection: ws,
+        wsUrl: url,
+        connectionStatus: "Connecting...",
+      });
+
       ws.addEventListener("open", () => {
-        set({
-          wsConnection: ws,
-          connectionStatus: "Connected",
-          reconnectAttempts: 0,
-        });
-        get().logUI("ws.open", url);
+        // Double check we are still the current connection
+        if (get().wsConnection === ws) {
+          set({
+            connectionStatus: "Connected",
+            reconnectAttempts: 0,
+          });
+          get().logUI("ws.open", url);
+
+          // REQUEST SESSIONS ON CONNECT
+          // This allows us to recover sessions after a page reload
+          get().sendMessage({ type: "list_sessions" });
+        }
       });
 
       ws.addEventListener("close", () => {
-        set({
-          wsConnection: null,
-          connectionStatus: "Disconnected",
-        });
-        get().logUI("ws.close");
-
-        // Attempt reconnect with exponential backoff
-        const attempts = get().reconnectAttempts;
-        if (!isUnmounted && attempts < 5) {
-          const delay = Math.min(1000 * 2 ** attempts, 5000);
-
+        // Only trigger reconnect if this is still the active connection
+        if (get().wsConnection === ws) {
           set({
-            reconnectAttempts: attempts + 1,
-            connectionStatus: `Reconnecting (${attempts + 1}/5)...`,
+            wsConnection: null,
+            connectionStatus: "Disconnected",
           });
+          get().logUI("ws.close");
 
-          const timeoutId = window.setTimeout(() => connect(), delay);
-          set({ reconnectTimeoutRef: timeoutId });
+          // Attempt reconnect with exponential backoff
+          const attempts = get().reconnectAttempts;
+          if (attempts < 5) {
+            const delay = Math.min(1000 * 2 ** attempts, 5000);
+
+            set({
+              reconnectAttempts: attempts + 1,
+              connectionStatus: `Reconnecting (${attempts + 1}/5)...`,
+            });
+
+            const timeoutId = window.setTimeout(() => connect(), delay);
+            set({ reconnectTimeoutRef: timeoutId });
+          }
         }
       });
 
@@ -689,14 +705,18 @@ export const useTerminalStore = create<TerminalStore>()((set, get) => ({
       }
 
       case "session_list": {
+        get().logUI("session_list.received", { count: msg.sessions.length, sessions: msg.sessions });
         // Recreate terminals from server session list
         msg.sessions.forEach((session) => {
           if (!get().terminals.has(session.sessionId)) {
+            get().logUI("session_list.recreating", { sessionId: session.sessionId });
             get().createTerminal(
               session.sessionId,
               session.command,
               session.pid,
             );
+          } else {
+            get().logUI("session_list.exists", { sessionId: session.sessionId });
           }
         });
         break;
@@ -725,4 +745,15 @@ export const useTerminalStore = create<TerminalStore>()((set, get) => ({
       }
     }
   },
-}));
+}),
+    {
+      name: "terminal-storage",
+      storage: createJSONStorage(() => localStorage),
+      // ONLY persist terminalMetadata. 
+      // terminals Map contains non-serializable objects (xterm instances)
+      partialize: (state) => ({
+        terminalMetadata: state.terminalMetadata,
+      }),
+    },
+  ),
+);
