@@ -6,13 +6,13 @@ export function extractTerminalText(term: Terminal): string {
   try {
     const buffer = term.buffer.active;
     const lines: string[] = [];
-    
+
     // For interactive apps, we primarily care about the visible area
     // buffer.baseY is the top of the viewport
     // term.rows is the height of the viewport
     const start = buffer.baseY;
     const end = start + term.rows;
-    
+
     for (let i = start; i < end; i++) {
       const line = buffer.getLine(i);
       if (!line) continue;

@@ -22,7 +22,7 @@ export function TaskCard({
   task,
   isSelected,
   onSelect,
-  onClose,
+  onClose: _onClose,
 }: TaskCardProps) {
   const progress = useTaskProgress(task.id);
   const subtaskCount = useTaskSubtaskCount(task.id);

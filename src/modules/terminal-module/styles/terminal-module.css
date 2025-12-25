@@ -49,6 +49,48 @@
   font-weight: 600;
 }
 
+/* Session Presets */
+.terminal-module .session-presets {
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #374151;
+}
+
+.terminal-module .presets-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #9ca3af;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.terminal-module .presets-buttons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.terminal-module .btn-preset {
+  background: #374151;
+  color: #e5e7eb;
+  border-color: #4b5563;
+  font-family: "Menlo", "Monaco", "Courier New", monospace;
+  font-size: 12px;
+  padding: 0.5rem 1rem;
+}
+
+.terminal-module .btn-preset:hover {
+  background: #4b5563;
+  border-color: #60a5fa;
+}
+
+.terminal-module .btn-preset:active {
+  background: #1f2937;
+  transform: scale(0.98);
+}
+
 .terminal-module .create-session-form {
   margin-bottom: 1rem;
 }

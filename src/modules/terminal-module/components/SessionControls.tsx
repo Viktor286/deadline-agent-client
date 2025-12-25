@@ -16,6 +16,40 @@ interface SessionControlsProps {
   onDestroySession: (sessionId: string) => void;
 }
 
+interface SessionPreset {
+  id: string;
+  label: string;
+  command: string;
+  args: string[];
+  sessionName?: string;
+  theme?: string; // xterm theme (future use)
+  targetFolder?: string; // target folder path (future use)
+}
+
+const SESSION_PRESETS: SessionPreset[] = [
+  {
+    id: "claude",
+    label: "Claude",
+    command: "claude",
+    args: ["--debug", "--verbose"],
+    sessionName: "claude-debug",
+  },
+  {
+    id: "gemini",
+    label: "Gemini",
+    command: "gemini",
+    args: ["--debug"],
+    sessionName: "gemini-debug",
+  },
+  {
+    id: "opencode",
+    label: "OpenCode",
+    command: "opencode",
+    args: ["--log-level=DEBUG"],
+    sessionName: "opencode-debug",
+  },
+];
+
 /**
  * Session Controls Component
  *
@@ -55,8 +89,31 @@ export function SessionControls({
     setSessionName("");
   };
 
+  const handlePresetClick = (preset: SessionPreset) => {
+    onCreateSession(preset.command, preset.args, preset.sessionName);
+  };
+
   return (
     <div className="session-controls">
+      {/* Preset Buttons */}
+      <div className="session-presets">
+        <div className="presets-label">Quick Presets:</div>
+        <div className="presets-buttons">
+          {SESSION_PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => handlePresetClick(preset)}
+              className="btn btn-preset"
+              title={`${preset.command} ${preset.args.join(" ")}`}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Manual Session Form */}
       <form className="create-session-form" onSubmit={handleSubmit}>
         <div className="form-row">
           <input

@@ -22,7 +22,7 @@ export function Terminal({
 
   // Get custom dimensions from store for persistence
   const customDimensions = useTerminalStore(
-    useShallow((state) => state.terminals.get(sessionId)?.customDimensions)
+    useShallow((state) => state.terminals.get(sessionId)?.customDimensions),
   );
 
   useTerminal(containerRef as React.RefObject<HTMLDivElement>, sessionId);
