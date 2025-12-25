@@ -17,6 +17,7 @@ import { SUBTASK_STATUSES } from "@/lib/constants";
 import {
   useSelectedSubtask,
   useSubtaskActions,
+  useSubtasksByTask,
   useUIActions,
 } from "@/store/selectors";
 import type { SubtaskStatus } from "@/store/types";
@@ -27,6 +28,9 @@ export function SubtaskDetailsPanel() {
   const subtask = useSelectedSubtask();
   const { updateSubtask, deleteSubtask } = useSubtaskActions();
   const { selectSubtask } = useUIActions();
+
+  // Get all subtasks for the current task to render all TerminalModules
+  const allSubtasks = useSubtasksByTask(subtask?.taskId ?? "");
 
   // Local state for editable fields
   const [title, setTitle] = useState("");
@@ -137,8 +141,17 @@ export function SubtaskDetailsPanel() {
 
         <Separator />
 
-        {/* Diagram Area */}
-        <DiagramContainer />
+        {/* Diagram Area - Render all subtasks' TerminalModules, show only selected */}
+        {allSubtasks.map((st) => (
+          <div
+            key={st.id}
+            style={{
+              display: st.id === subtask.id ? "block" : "none",
+            }}
+          >
+            <DiagramContainer subtaskId={st.id} />
+          </div>
+        ))}
 
         <Separator />
 

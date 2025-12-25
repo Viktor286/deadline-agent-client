@@ -14,6 +14,11 @@ export interface TerminalModuleProps {
   wsUrl: string;
 
   /**
+   * Subtask ID for terminal isolation - each subtask gets its own set of terminals
+   */
+  subtaskId: string;
+
+  /**
    * Optional: Show/hide header with connection status
    * @default true
    */
@@ -74,34 +79,32 @@ export interface TerminalModuleProps {
  */
 export function TerminalModule({
   wsUrl,
+  subtaskId,
   showHeader: _showHeader = true,
   showSessionControls = true,
   showPromptArea = true,
   className = "",
   onConnectionStatusChange,
 }: TerminalModuleProps) {
-  const { initWebSocket, closeWebSocket, sendMessage, connectionStatus } =
-    useTerminalStore(
-      useShallow((state) => ({
-        initWebSocket: state.initWebSocket,
-        closeWebSocket: state.closeWebSocket,
-        sendMessage: state.sendMessage,
-        connectionStatus: state.connectionStatus,
-      })),
-    );
-
-  const terminalsArray = useTerminalStore(
-    useShallow((state) => Array.from(state.terminals.values())),
+  const { initWebSocket, sendMessage, connectionStatus } = useTerminalStore(
+    useShallow((state) => ({
+      initWebSocket: state.initWebSocket,
+      sendMessage: state.sendMessage,
+      connectionStatus: state.connectionStatus,
+    })),
   );
 
-  // Initialize WebSocket connection
+  // Get terminals filtered by this subtask
+  const terminalsArray = useTerminalStore(
+    useShallow((state) => state.getTerminalsForSubtask(subtaskId)),
+  );
+
+  // Initialize WebSocket connection (shared across all TerminalModule instances)
+  // initWebSocket is idempotent - safe to call from multiple instances
   useEffect(() => {
     initWebSocket(wsUrl);
-
-    return () => {
-      closeWebSocket();
-    };
-  }, [wsUrl, initWebSocket, closeWebSocket]);
+    // No cleanup - WebSocket is shared and should stay alive
+  }, [wsUrl, initWebSocket]);
 
   // Notify parent component of status changes
   useEffect(() => {
@@ -112,12 +115,22 @@ export function TerminalModule({
 
   /**
    * Create a new session
+   * Namespaces sessionName with subtaskId to ensure isolation
    */
   const handleCreateSession = useCallback(
     (command: string, args?: string[], sessionName?: string) => {
-      sendMessage({ type: "create_session", command, args, sessionName });
+      // Namespace the sessionName with subtaskId
+      const namespacedSessionName = sessionName
+        ? `${subtaskId}:${sessionName}`
+        : undefined;
+      sendMessage({
+        type: "create_session",
+        command,
+        args,
+        sessionName: namespacedSessionName,
+      });
     },
-    [sendMessage],
+    [sendMessage, subtaskId],
   );
 
   /**

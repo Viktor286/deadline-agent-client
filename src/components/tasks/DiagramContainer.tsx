@@ -13,13 +13,15 @@ const TerminalModule = dynamic(
 );
 
 interface DiagramContainerProps {
+  subtaskId: string;
   children?: React.ReactNode;
   className?: string;
   initialHeight?: number;
 }
 
 export function DiagramContainer({
-  children,
+  subtaskId,
+  children: _children,
   className,
   initialHeight = 1200,
 }: DiagramContainerProps) {
@@ -74,6 +76,7 @@ export function DiagramContainer({
 
             <TerminalModule
               wsUrl="ws://localhost:3001/ws"
+              subtaskId={subtaskId}
               onConnectionStatusChange={(status) => {
                 console.log("Terminal connection status:", status);
               }}

@@ -62,6 +62,9 @@ export interface TerminalStore {
   reconnectAttempts: number;
   reconnectTimeoutRef: number;
 
+  // Selectors
+  getTerminalsForSubtask: (subtaskId: string) => PersistentTerminal[];
+
   // Terminal lifecycle
   createTerminal: (sessionId: string, command: string, pid: number) => void;
   destroyTerminal: (sessionId: string) => void;
@@ -108,6 +111,22 @@ export const useTerminalStore = create<TerminalStore>()((set, get) => ({
 
     if (data !== undefined) console.log(prefix + event, data);
     else console.log(prefix + event);
+  },
+
+  // ============================================
+  // SELECTORS
+  // ============================================
+
+  /**
+   * Get all terminals for a specific subtask
+   * Filters by sessionId prefix: "${subtaskId}:"
+   */
+  getTerminalsForSubtask: (subtaskId: string) => {
+    const state = get();
+    const prefix = `${subtaskId}:`;
+    return Array.from(state.terminals.values()).filter((terminal) =>
+      terminal.sessionId.startsWith(prefix),
+    );
   },
 
   // ============================================
