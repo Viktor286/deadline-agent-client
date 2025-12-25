@@ -1,4 +1,12 @@
 import { type FormEvent, useState } from "react";
+import {
+  DRACULA,
+  GITHUB_DARK,
+  MONOKAI_PRO,
+  NORD,
+  SOLARIZED_DARK,
+  TOKYO_NIGHT,
+} from "../themes";
 import type { TerminalTheme } from "../types/messages";
 
 interface TerminalState {
@@ -29,6 +37,15 @@ interface SessionPreset {
   cwd?: string; // target folder path
 }
 
+const THEME_OPTIONS: Record<string, TerminalTheme> = {
+  "Tokyo Night": TOKYO_NIGHT,
+  "GitHub Dark": GITHUB_DARK,
+  Dracula: DRACULA,
+  "Monokai Pro": MONOKAI_PRO,
+  Nord: NORD,
+  "Solarized Dark": SOLARIZED_DARK,
+};
+
 const SESSION_PRESETS: SessionPreset[] = [
   {
     id: "claude",
@@ -37,27 +54,7 @@ const SESSION_PRESETS: SessionPreset[] = [
     args: ["--debug", "--verbose"],
     sessionName: "claude-debug",
     cwd: "/Users/viktor286/Dev/Projects/test",
-    theme: {
-      background: "#1a1b26",
-      foreground: "#c0caf5",
-      cursor: "#c0caf5",
-      black: "#15161e",
-      red: "#f7768e",
-      green: "#9ece6a",
-      yellow: "#e0af68",
-      blue: "#7aa2f7",
-      magenta: "#bb9af7",
-      cyan: "#7dcfff",
-      white: "#a9b1d6",
-      brightBlack: "#414868",
-      brightRed: "#f7768e",
-      brightGreen: "#9ece6a",
-      brightYellow: "#e0af68",
-      brightBlue: "#7aa2f7",
-      brightMagenta: "#bb9af7",
-      brightCyan: "#7dcfff",
-      brightWhite: "#c0caf5",
-    },
+    theme: TOKYO_NIGHT,
   },
   {
     id: "gemini",
@@ -66,27 +63,7 @@ const SESSION_PRESETS: SessionPreset[] = [
     args: ["--debug"],
     sessionName: "gemini-debug",
     cwd: "/Users/viktor286/Dev/Projects/test",
-    theme: {
-      background: "#0d1117",
-      foreground: "#c9d1d9",
-      cursor: "#58a6ff",
-      black: "#484f58",
-      red: "#ff7b72",
-      green: "#3fb950",
-      yellow: "#d29922",
-      blue: "#58a6ff",
-      magenta: "#bc8cff",
-      cyan: "#39c5cf",
-      white: "#b1bac4",
-      brightBlack: "#6e7681",
-      brightRed: "#ffa198",
-      brightGreen: "#56d364",
-      brightYellow: "#e3b341",
-      brightBlue: "#79c0ff",
-      brightMagenta: "#d2a8ff",
-      brightCyan: "#56d4dd",
-      brightWhite: "#f0f6fc",
-    },
+    theme: GITHUB_DARK,
   },
   {
     id: "opencode",
@@ -95,27 +72,7 @@ const SESSION_PRESETS: SessionPreset[] = [
     args: ["--log-level=DEBUG"],
     sessionName: "opencode-debug",
     cwd: "/Users/viktor286/Dev/Projects/test",
-    theme: {
-      background: "#282a36",
-      foreground: "#f8f8f2",
-      cursor: "#f8f8f2",
-      black: "#21222c",
-      red: "#ff5555",
-      green: "#50fa7b",
-      yellow: "#f1fa8c",
-      blue: "#bd93f9",
-      magenta: "#ff79c6",
-      cyan: "#8be9fd",
-      white: "#f8f8f2",
-      brightBlack: "#6272a4",
-      brightRed: "#ff6e6e",
-      brightGreen: "#69ff94",
-      brightYellow: "#ffffa5",
-      brightBlue: "#d6acff",
-      brightMagenta: "#ff92df",
-      brightCyan: "#a4ffff",
-      brightWhite: "#ffffff",
-    },
+    theme: DRACULA,
   },
 ];
 
@@ -136,6 +93,7 @@ export function SessionControls({
   const [command, setCommand] = useState("opencode");
   const [args, setArgs] = useState("");
   const [sessionName, setSessionName] = useState("");
+  const [themeOverride, setThemeOverride] = useState<string>("default");
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -159,12 +117,16 @@ export function SessionControls({
   };
 
   const handlePresetClick = (preset: SessionPreset) => {
+    // Use theme override if selected, otherwise use preset's default theme
+    const selectedTheme =
+      themeOverride === "default" ? preset.theme : THEME_OPTIONS[themeOverride];
+
     onCreateSession(
       preset.command,
       preset.args,
       preset.sessionName,
       preset.cwd,
-      preset.theme,
+      selectedTheme,
     );
   };
 
@@ -172,7 +134,27 @@ export function SessionControls({
     <div className="session-controls">
       {/* Preset Buttons */}
       <div className="session-presets">
-        <div className="presets-label">Quick Presets:</div>
+        <div className="presets-header">
+          <div className="presets-label">Quick Presets:</div>
+          <div className="theme-selector">
+            <label htmlFor="theme-override" className="theme-label">
+              Theme:
+            </label>
+            <select
+              id="theme-override"
+              value={themeOverride}
+              onChange={(e) => setThemeOverride(e.target.value)}
+              className="theme-select"
+            >
+              <option value="default">Default (per preset)</option>
+              {Object.keys(THEME_OPTIONS).map((themeName) => (
+                <option key={themeName} value={themeName}>
+                  {themeName}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
         <div className="presets-buttons">
           {SESSION_PRESETS.map((preset) => (
             <button
