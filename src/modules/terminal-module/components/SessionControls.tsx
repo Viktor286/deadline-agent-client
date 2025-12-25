@@ -102,6 +102,7 @@ export function SessionControls({
                   <span className="session-pid">PID: {terminal.pid}</span>
                 </div>
                 <button
+                  type="button"
                   onClick={() => onDestroySession(terminal.sessionId)}
                   className="btn btn-destroy"
                   title={`Destroy ${terminal.sessionId}`}

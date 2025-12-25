@@ -36,15 +36,13 @@
  *
  * @example
  * ```tsx
- * // Expert usage - use hooks directly for custom UI
- * import { useSessionManager, useWebSocket } from './terminal-module';
+ * // Expert usage - use store directly for custom UI
+ * import { useTerminalStore } from './terminal-module';
  *
  * function CustomTerminalApp() {
- *   const { logUI } = useDebugLogger();
- *   const { terminals, handleMessage, setTerminalRef } = useSessionManager(logUI);
- *   const { status, send } = useWebSocket("ws://localhost:3001/ws", handleMessage);
+ *   const { terminals, connectionStatus, sendMessage } = useTerminalStore();
  *
- *   // Build your own UI with these hooks
+ *   // Build your own UI with the store
  *   return <YourCustomUI />;
  * }
  * ```
@@ -58,13 +56,13 @@ export { Terminal } from "./components/Terminal";
 export { TerminalsContainer } from "./components/TerminalsContainer";
 export { useDebugLogger } from "./hooks/useDebugLogger";
 // Hooks for advanced usage
-export { useSessionManager } from "./hooks/useSessionManager";
-export { type TerminalHandle, useTerminal } from "./hooks/useTerminal";
+export { useTerminal } from "./hooks/useTerminal";
 export {
   type UseTerminalResizeReturn,
   useTerminalResize,
 } from "./hooks/useTerminalResize";
-export { useWebSocket } from "./hooks/useWebSocket";
+// Store for advanced usage
+export { useTerminalStore } from "./store/useTerminalStore";
 // Main component export
 export {
   TerminalModule,

@@ -239,7 +239,7 @@
   background: #111827;
   color: #e5e7eb;
   font-size: 14px;
-  font-family: 'Menlo, Monaco, "Courier New", monospace';
+  font-family: Menlo, Monaco, "Courier New", monospace;
   resize: vertical;
   min-height: 60px;
   box-sizing: border-box;

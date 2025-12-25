@@ -13,7 +13,7 @@ export function extractTerminalText(term: Terminal): string {
       lines.push(line.translateToString(true));
     }
     return lines.join("\n");
-  } catch (e) {
+  } catch (_e) {
     return "";
   }
 }

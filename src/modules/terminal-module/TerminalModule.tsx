@@ -1,11 +1,9 @@
-import { useCallback } from "react";
-import { Header } from "./components/Header";
+import { useCallback, useEffect } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { PromptArea } from "./components/PromptArea";
 import { SessionControls } from "./components/SessionControls";
 import { TerminalsContainer } from "./components/TerminalsContainer";
-import { useDebugLogger } from "./hooks/useDebugLogger";
-import { useSessionManager } from "./hooks/useSessionManager";
-import { useWebSocket } from "./hooks/useWebSocket";
+import { useTerminalStore } from "./store/useTerminalStore";
 import { parseEscapeSequences } from "./utils/escapeSequences";
 import "./styles/terminal-module.css";
 
@@ -76,33 +74,50 @@ export interface TerminalModuleProps {
  */
 export function TerminalModule({
   wsUrl,
-  showHeader = true,
+  showHeader: _showHeader = true,
   showSessionControls = true,
   showPromptArea = true,
   className = "",
   onConnectionStatusChange,
 }: TerminalModuleProps) {
-  const { logUI } = useDebugLogger();
+  const { initWebSocket, closeWebSocket, sendMessage, connectionStatus } =
+    useTerminalStore(
+      useShallow((state) => ({
+        initWebSocket: state.initWebSocket,
+        closeWebSocket: state.closeWebSocket,
+        sendMessage: state.sendMessage,
+        connectionStatus: state.connectionStatus,
+      })),
+    );
 
-  // Session state management (handles state and message routing)
-  const { terminals, handleMessage, setTerminalRef } = useSessionManager(logUI);
+  const terminalsArray = useTerminalStore(
+    useShallow((state) => Array.from(state.terminals.values())),
+  );
 
-  // WebSocket communication (handles network layer)
-  const { status, send } = useWebSocket(wsUrl, handleMessage);
+  // Initialize WebSocket connection
+  useEffect(() => {
+    initWebSocket(wsUrl);
+
+    return () => {
+      closeWebSocket();
+    };
+  }, [wsUrl, initWebSocket, closeWebSocket]);
 
   // Notify parent component of status changes
-  if (onConnectionStatusChange) {
-    onConnectionStatusChange(status);
-  }
+  useEffect(() => {
+    if (onConnectionStatusChange) {
+      onConnectionStatusChange(connectionStatus);
+    }
+  }, [connectionStatus, onConnectionStatusChange]);
 
   /**
    * Create a new session
    */
   const handleCreateSession = useCallback(
     (command: string, args?: string[], sessionName?: string) => {
-      send({ type: "create_session", command, args, sessionName });
+      sendMessage({ type: "create_session", command, args, sessionName });
     },
-    [send],
+    [sendMessage],
   );
 
   /**
@@ -110,19 +125,9 @@ export function TerminalModule({
    */
   const handleDestroySession = useCallback(
     (sessionId: string) => {
-      send({ type: "destroy_session", sessionId });
+      sendMessage({ type: "destroy_session", sessionId });
     },
-    [send],
-  );
-
-  /**
-   * Handle terminal input (send to specific session)
-   */
-  const handleTerminalData = useCallback(
-    (sessionId: string, data: string) => {
-      send({ type: "prompt", text: data, target: sessionId });
-    },
-    [send],
+    [sendMessage],
   );
 
   /**
@@ -132,24 +137,26 @@ export function TerminalModule({
   const handleBroadcastSend = useCallback(
     (text: string, withEnter: boolean) => {
       const parsed = parseEscapeSequences(text);
-      send({ type: "prompt", text: parsed });
+      sendMessage({ type: "prompt", text: parsed });
       if (withEnter) {
         // Small delay to ensure text is processed before Enter
         setTimeout(() => {
-          send({ type: "prompt", text: "\r" });
+          sendMessage({ type: "prompt", text: "\r" });
         }, 100);
       }
     },
-    [send],
+    [sendMessage],
   );
 
   return (
     <div className={`terminal-module ${className}`}>
-      <div className="text-center text-sm text-gray-400">{status}</div>
+      <div className="text-center text-sm text-gray-400">
+        {connectionStatus}
+      </div>
 
       {showSessionControls && (
         <SessionControls
-          terminals={terminals}
+          terminals={terminalsArray}
           onCreateSession={handleCreateSession}
           onDestroySession={handleDestroySession}
         />
@@ -157,12 +164,7 @@ export function TerminalModule({
 
       {showPromptArea && <PromptArea onSend={handleBroadcastSend} />}
 
-      <TerminalsContainer
-        terminals={terminals}
-        onTerminalData={handleTerminalData}
-        onTerminalRef={setTerminalRef}
-        send={send}
-      />
+      <TerminalsContainer />
     </div>
   );
 }

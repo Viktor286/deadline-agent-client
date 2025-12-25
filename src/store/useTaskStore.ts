@@ -9,7 +9,6 @@ import {
 import {
   generateId,
   generateTaskCode,
-  getMaxPosition,
   getMinPosition,
   getRandomColor,
 } from "@/lib/taskUtils";

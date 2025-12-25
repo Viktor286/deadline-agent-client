@@ -9,11 +9,11 @@ export function useDebugLogger() {
   const SHOW_LOG_TIMESTAMP = DEBUG_MODE === "all";
 
   const logUI = useCallback(
-    (event: string, data?: any) => {
+    (event: string, data?: unknown) => {
       if (DEBUG_MODE === "off") return;
       if (DEBUG_MODE === "rendered" && !event.endsWith(".rendered")) return;
       const prefix = SHOW_LOG_TIMESTAMP
-        ? "[UI " + new Date().toISOString() + "] "
+        ? `[UI ${new Date().toISOString()}] `
         : "[UI] ";
       if (data !== undefined) console.log(prefix + event, data);
       else console.log(prefix + event);

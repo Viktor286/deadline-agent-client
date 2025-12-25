@@ -1,10 +1,9 @@
 "use client";
 
-import { Calendar, Clock, Trash2, X } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -82,7 +81,7 @@ export function SubtaskDetailsPanel() {
     updateSubtask(subtask.id, { status });
   };
 
-  const formatDateTime = (timestamp: number): string => {
+  const _formatDateTime = (timestamp: number): string => {
     return new Date(timestamp).toLocaleString();
   };
 

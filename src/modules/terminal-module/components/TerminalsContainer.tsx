@@ -1,37 +1,16 @@
-import type { TerminalHandle } from "../hooks/useTerminal";
-import type { ClientMessage } from "../types/messages";
+import { useShallow } from "zustand/react/shallow";
+import { useTerminalStore } from "../store/useTerminalStore";
 import { Terminal } from "./Terminal";
 
-interface TerminalState {
-  sessionId: string;
-  command: string;
-  pid: number;
-}
+export function TerminalsContainer() {
+  const terminals = useTerminalStore(
+    useShallow((state) => Array.from(state.terminals.values())),
+  );
 
-interface TerminalsContainerProps {
-  terminals: TerminalState[];
-  onTerminalData: (sessionId: string, data: string) => void;
-  onTerminalRef: (sessionId: string, handle: TerminalHandle | null) => void;
-  send?: (message: ClientMessage) => void;
-}
-
-export function TerminalsContainer({
-  terminals,
-  onTerminalData,
-  onTerminalRef,
-  send,
-}: TerminalsContainerProps) {
   return (
     <div id="terminals-container">
       {terminals.map((terminal) => (
-        <Terminal
-          key={terminal.sessionId}
-          name={terminal.sessionId}
-          label={`${terminal.command} (${terminal.sessionId})`}
-          onData={(data) => onTerminalData(terminal.sessionId, data)}
-          send={send}
-          ref={(handle) => onTerminalRef(terminal.sessionId, handle)}
-        />
+        <Terminal key={terminal.sessionId} sessionId={terminal.sessionId} />
       ))}
 
       {terminals.length === 0 && (
