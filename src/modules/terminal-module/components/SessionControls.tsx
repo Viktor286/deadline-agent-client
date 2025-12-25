@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from "react";
+import type { TerminalTheme } from "../types/messages";
 
 interface TerminalState {
   sessionId: string;
@@ -12,6 +13,8 @@ interface SessionControlsProps {
     command: string,
     args?: string[],
     sessionName?: string,
+    cwd?: string,
+    theme?: TerminalTheme,
   ) => void;
   onDestroySession: (sessionId: string) => void;
 }
@@ -22,8 +25,8 @@ interface SessionPreset {
   command: string;
   args: string[];
   sessionName?: string;
-  theme?: string; // xterm theme (future use)
-  targetFolder?: string; // target folder path (future use)
+  theme?: TerminalTheme;
+  cwd?: string; // target folder path
 }
 
 const SESSION_PRESETS: SessionPreset[] = [
@@ -33,6 +36,28 @@ const SESSION_PRESETS: SessionPreset[] = [
     command: "claude",
     args: ["--debug", "--verbose"],
     sessionName: "claude-debug",
+    cwd: "/Users/viktor286/Dev/Projects/test",
+    theme: {
+      background: "#1a1b26",
+      foreground: "#c0caf5",
+      cursor: "#c0caf5",
+      black: "#15161e",
+      red: "#f7768e",
+      green: "#9ece6a",
+      yellow: "#e0af68",
+      blue: "#7aa2f7",
+      magenta: "#bb9af7",
+      cyan: "#7dcfff",
+      white: "#a9b1d6",
+      brightBlack: "#414868",
+      brightRed: "#f7768e",
+      brightGreen: "#9ece6a",
+      brightYellow: "#e0af68",
+      brightBlue: "#7aa2f7",
+      brightMagenta: "#bb9af7",
+      brightCyan: "#7dcfff",
+      brightWhite: "#c0caf5",
+    },
   },
   {
     id: "gemini",
@@ -40,6 +65,28 @@ const SESSION_PRESETS: SessionPreset[] = [
     command: "gemini",
     args: ["--debug"],
     sessionName: "gemini-debug",
+    cwd: "/Users/viktor286/Dev/Projects/test",
+    theme: {
+      background: "#0d1117",
+      foreground: "#c9d1d9",
+      cursor: "#58a6ff",
+      black: "#484f58",
+      red: "#ff7b72",
+      green: "#3fb950",
+      yellow: "#d29922",
+      blue: "#58a6ff",
+      magenta: "#bc8cff",
+      cyan: "#39c5cf",
+      white: "#b1bac4",
+      brightBlack: "#6e7681",
+      brightRed: "#ffa198",
+      brightGreen: "#56d364",
+      brightYellow: "#e3b341",
+      brightBlue: "#79c0ff",
+      brightMagenta: "#d2a8ff",
+      brightCyan: "#56d4dd",
+      brightWhite: "#f0f6fc",
+    },
   },
   {
     id: "opencode",
@@ -47,6 +94,28 @@ const SESSION_PRESETS: SessionPreset[] = [
     command: "opencode",
     args: ["--log-level=DEBUG"],
     sessionName: "opencode-debug",
+    cwd: "/Users/viktor286/Dev/Projects/test",
+    theme: {
+      background: "#282a36",
+      foreground: "#f8f8f2",
+      cursor: "#f8f8f2",
+      black: "#21222c",
+      red: "#ff5555",
+      green: "#50fa7b",
+      yellow: "#f1fa8c",
+      blue: "#bd93f9",
+      magenta: "#ff79c6",
+      cyan: "#8be9fd",
+      white: "#f8f8f2",
+      brightBlack: "#6272a4",
+      brightRed: "#ff6e6e",
+      brightGreen: "#69ff94",
+      brightYellow: "#ffffa5",
+      brightBlue: "#d6acff",
+      brightMagenta: "#ff92df",
+      brightCyan: "#a4ffff",
+      brightWhite: "#ffffff",
+    },
   },
 ];
 
@@ -90,7 +159,13 @@ export function SessionControls({
   };
 
   const handlePresetClick = (preset: SessionPreset) => {
-    onCreateSession(preset.command, preset.args, preset.sessionName);
+    onCreateSession(
+      preset.command,
+      preset.args,
+      preset.sessionName,
+      preset.cwd,
+      preset.theme,
+    );
   };
 
   return (

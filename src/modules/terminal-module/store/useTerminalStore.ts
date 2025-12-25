@@ -2,7 +2,11 @@ import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { ClientMessage, ServerMessage } from "../types/messages";
+import type {
+  ClientMessage,
+  ServerMessage,
+  TerminalTheme,
+} from "../types/messages";
 import { extractTerminalText } from "../utils/terminalTextExtractor";
 import { normalizeRenderedText } from "../utils/textNormalizer";
 
@@ -67,6 +71,7 @@ export interface TerminalStore {
   // State
   terminals: Map<string, PersistentTerminal>;
   terminalMetadata: Record<string, TerminalMetadata>; // Persisted
+  pendingThemes: Map<string, TerminalTheme>; // Themes waiting to be applied
   wsConnection: WebSocket | null;
   wsUrl: string | null;
   connectionStatus: string;
@@ -110,6 +115,7 @@ export const useTerminalStore = create<TerminalStore>()(
       // Initial state
       terminals: new Map(),
       terminalMetadata: {},
+      pendingThemes: new Map(),
       wsConnection: null,
       wsUrl: null,
       connectionStatus: "Disconnected",
@@ -170,16 +176,28 @@ export const useTerminalStore = create<TerminalStore>()(
           return;
         }
 
-        // Create xterm instance
+        // Check for pending theme
+        const pendingTheme = state.pendingThemes.get(sessionId);
+
+        // Create xterm instance with theme
         const term = new Terminal({
           cursorBlink: true,
           fontSize: 14,
           fontFamily: 'Menlo, Monaco, "Courier New", monospace',
-          theme: {
+          theme: pendingTheme || {
             background: "#000000",
             foreground: "#ffffff",
           },
         });
+
+        // Remove theme from pending after use
+        if (pendingTheme) {
+          set((state) => {
+            const newPendingThemes = new Map(state.pendingThemes);
+            newPendingThemes.delete(sessionId);
+            return { pendingThemes: newPendingThemes };
+          });
+        }
 
         const fitAddon = new FitAddon();
         term.loadAddon(fitAddon);
@@ -681,6 +699,16 @@ export const useTerminalStore = create<TerminalStore>()(
       sendMessage: (msg: ClientMessage) => {
         const ws = get().wsConnection;
         if (ws && ws.readyState === WebSocket.OPEN) {
+          // If creating a session with a theme, store it for later use
+          if (msg.type === "create_session" && msg.theme && msg.sessionName) {
+            const { sessionName, theme } = msg;
+            set((state) => {
+              const newPendingThemes = new Map(state.pendingThemes);
+              newPendingThemes.set(sessionName, theme);
+              return { pendingThemes: newPendingThemes };
+            });
+          }
+
           ws.send(JSON.stringify(msg));
           get().logUI("ws.send", msg);
         } else {

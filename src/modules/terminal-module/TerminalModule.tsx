@@ -4,6 +4,7 @@ import { PromptArea } from "./components/PromptArea";
 import { SessionControls } from "./components/SessionControls";
 import { TerminalsContainer } from "./components/TerminalsContainer";
 import { useTerminalStore } from "./store/useTerminalStore";
+import type { TerminalTheme } from "./types/messages";
 import { parseEscapeSequences } from "./utils/escapeSequences";
 import "./styles/terminal-module.css";
 
@@ -118,7 +119,13 @@ export function TerminalModule({
    * Namespaces sessionName with subtaskId to ensure isolation
    */
   const handleCreateSession = useCallback(
-    (command: string, args?: string[], sessionName?: string) => {
+    (
+      command: string,
+      args?: string[],
+      sessionName?: string,
+      cwd?: string,
+      theme?: TerminalTheme,
+    ) => {
       // ALWAYS namespace with subtaskId, even if sessionName is empty
       // This ensures auto-generated IDs are also namespaced
       const baseName = sessionName?.trim() || "";
@@ -130,6 +137,8 @@ export function TerminalModule({
         command,
         args,
         sessionName: namespacedSessionName,
+        cwd,
+        theme,
       });
     },
     [sendMessage, subtaskId],
