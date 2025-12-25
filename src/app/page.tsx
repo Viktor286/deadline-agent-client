@@ -65,9 +65,9 @@ export default function Home() {
           <ResizablePanelGroup direction="horizontal">
             {/* Column 1: Task list */}
             <ResizablePanel
-              defaultSize={25}
-              minSize={15}
-              maxSize={40}
+              defaultSize={15}
+              minSize={10}
+              maxSize={30}
               id="task-list-panel"
             >
               <div className="h-full overflow-y-auto border-r border-border bg-bg-depth-1">
@@ -79,9 +79,9 @@ export default function Home() {
 
             {/* Column 2: Task details */}
             <ResizablePanel
-              defaultSize={35}
-              minSize={25}
-              maxSize={50}
+              defaultSize={23}
+              minSize={15}
+              maxSize={40}
               id="task-details-panel"
             >
               <div className="h-full overflow-y-auto bg-bg-depth-2">
@@ -93,9 +93,9 @@ export default function Home() {
 
             {/* Column 3: Subtask details */}
             <ResizablePanel
-              defaultSize={40}
-              minSize={25}
-              maxSize={60}
+              defaultSize={62}
+              minSize={30}
+              maxSize={80}
               id="subtask-details-panel"
             >
               <div className="h-full overflow-y-auto bg-bg-depth-3">
