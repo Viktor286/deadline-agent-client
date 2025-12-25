@@ -2,9 +2,14 @@ import { useShallow } from "zustand/react/shallow";
 import { useTerminalStore } from "../store/useTerminalStore";
 import { Terminal } from "./Terminal";
 
-export function TerminalsContainer() {
+interface TerminalsContainerProps {
+  subtaskId: string;
+}
+
+export function TerminalsContainer({ subtaskId }: TerminalsContainerProps) {
+  // Filter terminals by this subtask only
   const terminals = useTerminalStore(
-    useShallow((state) => Array.from(state.terminals.values())),
+    useShallow((state) => state.getTerminalsForSubtask(subtaskId)),
   );
 
   return (

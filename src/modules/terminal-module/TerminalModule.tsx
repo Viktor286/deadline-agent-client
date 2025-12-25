@@ -94,8 +94,8 @@ export function TerminalModule({
     })),
   );
 
-  // Get terminals filtered by this subtask
-  const terminalsArray = useTerminalStore(
+  // Get terminals filtered for this subtask (subscribes to store changes)
+  const terminalsForThisSubtask = useTerminalStore(
     useShallow((state) => state.getTerminalsForSubtask(subtaskId)),
   );
 
@@ -171,7 +171,7 @@ export function TerminalModule({
 
       {showSessionControls && (
         <SessionControls
-          terminals={terminalsArray}
+          terminals={terminalsForThisSubtask}
           onCreateSession={handleCreateSession}
           onDestroySession={handleDestroySession}
         />
@@ -179,7 +179,7 @@ export function TerminalModule({
 
       {showPromptArea && <PromptArea onSend={handleBroadcastSend} />}
 
-      <TerminalsContainer />
+      <TerminalsContainer subtaskId={subtaskId} />
     </div>
   );
 }
