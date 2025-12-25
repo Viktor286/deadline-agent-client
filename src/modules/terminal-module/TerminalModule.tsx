@@ -147,20 +147,32 @@ export function TerminalModule({
 
   /**
    * Handle broadcast input from PromptArea
-   * Parses escape sequences and optionally adds Enter key
+   * Broadcasts to all terminals in THIS subtask only
    */
   const handleBroadcastSend = useCallback(
     (text: string, withEnter: boolean) => {
       const parsed = parseEscapeSequences(text);
-      sendMessage({ type: "prompt", text: parsed });
-      if (withEnter) {
-        // Small delay to ensure text is processed before Enter
-        setTimeout(() => {
-          sendMessage({ type: "prompt", text: "\r" });
-        }, 100);
-      }
+
+      // Get terminals for this subtask and send to each
+      terminalsForThisSubtask.forEach((terminal) => {
+        sendMessage({
+          type: "prompt",
+          text: parsed,
+          target: terminal.sessionId,
+        });
+        if (withEnter) {
+          // Small delay to ensure text is processed before Enter
+          setTimeout(() => {
+            sendMessage({
+              type: "prompt",
+              text: "\r",
+              target: terminal.sessionId,
+            });
+          }, 100);
+        }
+      });
     },
-    [sendMessage],
+    [sendMessage, terminalsForThisSubtask],
   );
 
   return (
