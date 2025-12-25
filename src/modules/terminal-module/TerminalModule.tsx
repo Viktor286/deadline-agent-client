@@ -119,10 +119,12 @@ export function TerminalModule({
    */
   const handleCreateSession = useCallback(
     (command: string, args?: string[], sessionName?: string) => {
-      // Namespace the sessionName with subtaskId
-      const namespacedSessionName = sessionName
-        ? `${subtaskId}:${sessionName}`
-        : undefined;
+      // ALWAYS namespace with subtaskId, even if sessionName is empty
+      // This ensures auto-generated IDs are also namespaced
+      const baseName = sessionName?.trim() || "";
+      const namespacedSessionName = baseName
+        ? `${subtaskId}:${baseName}`
+        : `${subtaskId}:`;
       sendMessage({
         type: "create_session",
         command,
