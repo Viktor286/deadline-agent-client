@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useTerminalStore } from "../store/useTerminalStore";
 
 export interface UseTerminalResizeReturn {
   handleMouseDown: (e: React.MouseEvent) => void;
@@ -14,17 +15,20 @@ export interface UseTerminalResizeReturn {
 /**
  * Hook for handling terminal resize via mouse drag
  * @param wrapperRef - Reference to the terminal wrapper element
+ * @param sessionId - Session ID for persistence
  * @param minWidth - Minimum width in pixels (default: 200)
  * @param minHeight - Minimum height in pixels (default: 100)
  */
 export function useTerminalResize(
   wrapperRef: RefObject<HTMLDivElement>,
+  sessionId: string,
   minWidth = 200,
   minHeight = 100,
 ): UseTerminalResizeReturn {
   const [isResizing, setIsResizing] = useState(false);
   const startPosRef = useRef({ x: 0, y: 0 });
   const startSizeRef = useRef({ width: 0, height: 0 });
+  const { setTerminalDimensions } = useTerminalStore();
 
   const handleMouseMove = useCallback(
     (e: MouseEvent) => {
@@ -53,7 +57,16 @@ export function useTerminalResize(
     document.removeEventListener("mouseup", handleMouseUp);
     document.body.style.cursor = "";
     document.body.style.userSelect = "";
-  }, [handleMouseMove]);
+
+    // Persist dimensions to store
+    if (wrapperRef.current) {
+      const rect = wrapperRef.current.getBoundingClientRect();
+      setTerminalDimensions(sessionId, {
+        width: Math.floor(rect.width),
+        height: Math.floor(rect.height),
+      });
+    }
+  }, [handleMouseMove, sessionId, setTerminalDimensions, wrapperRef]);
 
   const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {

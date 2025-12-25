@@ -45,6 +45,7 @@ export interface PersistentTerminal {
   isAttached: boolean;
   containerRef: HTMLDivElement | null;
   lastDimensions: { width: number; height: number };
+  customDimensions?: { width: number; height: number };
   resizeObserver: ResizeObserver | null;
   debouncedFit: ((() => void) & { cancel: () => void }) | null;
   renderTimerRef: number;
@@ -74,6 +75,10 @@ export interface TerminalStore {
   // Terminal operations
   writeToTerminal: (sessionId: string, data: string) => void;
   resizeTerminal: (sessionId: string) => void;
+  setTerminalDimensions: (
+    sessionId: string,
+    dimensions: { width: number; height: number },
+  ) => void;
 
   // WebSocket
   initWebSocket: (url: string) => void;
@@ -255,29 +260,44 @@ export const useTerminalStore = create<TerminalStore>()((set, get) => ({
    * Called when React component mounts
    */
   attachTerminal: (sessionId: string, container: HTMLDivElement) => {
-    const state = get();
-    const terminal = state.terminals.get(sessionId);
+    let terminal = get().terminals.get(sessionId);
 
     if (!terminal) {
       console.warn(`Terminal ${sessionId} not found for attachment`);
       return;
     }
 
-    // Detach from previous container if needed
-    if (terminal.isAttached && terminal.containerRef) {
+    // If already attached to a different container, detach first
+    if (terminal.isAttached && terminal.containerRef !== container) {
       get().detachTerminal(sessionId);
-      // Re-fetch terminal after detach
-      const updatedState = get();
-      const refreshedTerminal = updatedState.terminals.get(sessionId);
-      if (!refreshedTerminal) return;
-
-      // Use refreshed terminal for attachment
-      Object.assign(terminal, refreshedTerminal);
+      // Re-fetch terminal after detach to get the latest state
+      terminal = get().terminals.get(sessionId);
+      if (!terminal) return;
+    } else if (terminal.isAttached && terminal.containerRef === container) {
+      // Already attached to this container, nothing to do
+      return;
     }
 
     // Attach to new container
-    terminal.terminal.open(container);
-    terminal.fitAddon.fit();
+    try {
+      terminal.terminal.open(container);
+      terminal.fitAddon.fit();
+
+      // IMPORTANT: Send initial dimensions to server immediately upon attachment
+      // This ensures even new sessions start with correct cols/rows
+      const cols = terminal.terminal.cols;
+      const rows = terminal.terminal.rows;
+      get().sendMessage({
+        type: "resize",
+        sessionId,
+        cols,
+        rows,
+      });
+      get().logUI("terminal.resize.initial", { sessionId, cols, rows });
+    } catch (e) {
+      console.error(`[${sessionId}] Failed to open terminal in container:`, e);
+      return;
+    }
 
     // Initialize dimensions tracking
     const initialRect = container.getBoundingClientRect();
@@ -313,24 +333,15 @@ export const useTerminalStore = create<TerminalStore>()((set, get) => ({
         const widthDelta = Math.abs(currentWidth - lastWidth);
         const heightDelta = Math.abs(currentHeight - lastHeight);
 
-        console.log(`[${sessionId}] Resize check:`, {
-          current: { width: currentWidth, height: currentHeight },
-          last: { width: lastWidth, height: lastHeight },
-          delta: { width: widthDelta, height: heightDelta },
-        });
-
         if (widthDelta < 2 && heightDelta < 2) {
-          console.log(`[${sessionId}] Skipping fit - delta too small`);
           return;
         }
 
         // Update tracked dimensions (HOT PATH - mutable for performance)
-        // This is intentionally mutable to avoid re-renders on every resize
         currentTerminal.lastDimensions = {
           width: currentWidth,
           height: currentHeight,
         };
-        console.log(`[${sessionId}] Fitting terminal with new dimensions`);
 
         currentTerminal.fitAddon.fit();
 
@@ -368,7 +379,8 @@ export const useTerminalStore = create<TerminalStore>()((set, get) => ({
 
     resizeObserver.observe(container);
 
-    // Create updated terminal object with new state (IMMUTABLE UPDATE)
+    // Update terminals map immutably to trigger re-renders
+    const newTerminals = new Map(get().terminals);
     const updatedTerminal: PersistentTerminal = {
       ...terminal,
       containerRef: container,
@@ -377,11 +389,14 @@ export const useTerminalStore = create<TerminalStore>()((set, get) => ({
       resizeObserver,
       debouncedFit,
     };
-
-    // Update terminals map immutably to trigger re-renders
-    const newTerminals = new Map(state.terminals);
     newTerminals.set(sessionId, updatedTerminal);
     set({ terminals: newTerminals });
+
+    // Force an initial fit and sync with server
+    // We do this after a small delay to ensure the DOM has updated
+    setTimeout(() => {
+      updatedTerminal.debouncedFit?.();
+    }, 50);
 
     get().logUI("terminal.attached", { sessionId });
   },
@@ -440,20 +455,42 @@ export const useTerminalStore = create<TerminalStore>()((set, get) => ({
       return;
     }
 
-    get().logUI(`${sessionId}.write`, data);
-    terminal.terminal.write(data, () => {
-      const currentTerminal = get().terminals.get(sessionId);
-      if (currentTerminal) {
-        // Trigger render snapshot
-        const rendered = normalizeRenderedText(
-          extractTerminalText(currentTerminal.terminal),
-        );
-        if (rendered !== currentTerminal.lastRenderedSnapshot) {
-          currentTerminal.lastRenderedSnapshot = rendered;
-          get().logUI(`${sessionId}.rendered`, rendered);
-        }
+    // DEBUG: Check for non-string data or other issues
+    if (typeof data !== "string") {
+      get().logUI(`${sessionId}.error.non_string`, { type: typeof data, data });
+      try {
+        data = JSON.stringify(data);
+      } catch (e) {
+        data = String(data);
       }
-    });
+    }
+
+    // Defensive check: don't write to disposed terminals
+    // xterm terminal doesn't have a public 'isDisposed' property, 
+    // but we can check if it has been cleaned up.
+    try {
+      get().logUI(`${sessionId}.write`, data.length > 100 ? data.substring(0, 100) + "..." : data);
+      
+      terminal.terminal.write(data, () => {
+        const currentPt = get().terminals.get(sessionId);
+        if (!currentPt) return;
+
+        try {
+          // Trigger render snapshot
+          const text = extractTerminalText(currentPt.terminal);
+          const rendered = normalizeRenderedText(text);
+          
+          if (rendered !== currentPt.lastRenderedSnapshot) {
+            currentPt.lastRenderedSnapshot = rendered;
+            get().logUI(`${sessionId}.rendered`, rendered);
+          }
+        } catch (e) {
+          console.error(`[${sessionId}] Error in write callback:`, e);
+        }
+      });
+    } catch (e) {
+      console.error(`[${sessionId}] Failed to write to terminal:`, e);
+    }
   },
 
   /**
@@ -482,6 +519,23 @@ export const useTerminalStore = create<TerminalStore>()((set, get) => ({
     } catch (e) {
       console.warn("Failed to manually resize terminal:", e);
     }
+  },
+
+  /**
+   * Set custom dimensions for a terminal
+   */
+  setTerminalDimensions: (sessionId, dimensions) => {
+    const state = get();
+    const terminal = state.terminals.get(sessionId);
+    if (!terminal) return;
+
+    const newTerminals = new Map(state.terminals);
+    newTerminals.set(sessionId, {
+      ...terminal,
+      customDimensions: dimensions,
+    });
+    set({ terminals: newTerminals });
+    get().logUI("terminal.dimensions.saved", { sessionId, ...dimensions });
   },
 
   // ============================================
