@@ -1,5 +1,7 @@
 import { useShallow } from "zustand/react/shallow";
+import { useCallback } from "react";
 import { calculateTaskProgress, sortByPosition } from "@/lib/taskUtils";
+import { useTerminalStore } from "@/modules/terminal-module/store/useTerminalStore";
 import type { Project, Subtask, Task } from "./types";
 import { useTaskStore } from "./useTaskStore";
 
@@ -107,7 +109,7 @@ export const useSelectedProjectId = (): string | null => {
 
 // Action selectors (stable references using useShallow)
 export const useTaskActions = () => {
-  return useTaskStore(
+  const store = useTaskStore(
     useShallow((state) => ({
       addTask: state.addTask,
       updateTask: state.updateTask,
@@ -115,10 +117,37 @@ export const useTaskActions = () => {
       reorderTask: state.reorderTask,
     })),
   );
+
+  const deleteTask = useCallback(
+    (taskId: string) => {
+      // 1. Find all subtasks for this task to clean up their sessions
+      const subtasks = useTaskStore
+        .getState()
+        .subtasks.filter((s) => s.taskId === taskId);
+
+      // 2. Destroy sessions for each subtask
+      const terminalStore = useTerminalStore.getState();
+      subtasks.forEach((subtask) => {
+        const sessions = terminalStore.getTerminalsForSubtask(subtask.id);
+        sessions.forEach((session) => {
+          terminalStore.sendMessage({
+            type: "destroy_session",
+            sessionId: session.sessionId,
+          });
+        });
+      });
+
+      // 3. Delete task from store
+      store.deleteTask(taskId);
+    },
+    [store.deleteTask],
+  );
+
+  return { ...store, deleteTask };
 };
 
 export const useSubtaskActions = () => {
-  return useTaskStore(
+  const store = useTaskStore(
     useShallow((state) => ({
       addSubtask: state.addSubtask,
       updateSubtask: state.updateSubtask,
@@ -127,6 +156,26 @@ export const useSubtaskActions = () => {
       deleteSubtaskNote: state.deleteSubtaskNote,
     })),
   );
+
+  const deleteSubtask = useCallback(
+    (subtaskId: string) => {
+      // 1. Destroy sessions for this subtask
+      const terminalStore = useTerminalStore.getState();
+      const sessions = terminalStore.getTerminalsForSubtask(subtaskId);
+      sessions.forEach((session) => {
+        terminalStore.sendMessage({
+          type: "destroy_session",
+          sessionId: session.sessionId,
+        });
+      });
+
+      // 2. Delete subtask from store
+      store.deleteSubtask(subtaskId);
+    },
+    [store.deleteSubtask],
+  );
+
+  return { ...store, deleteSubtask };
 };
 
 export const useProjectActions = () => {
