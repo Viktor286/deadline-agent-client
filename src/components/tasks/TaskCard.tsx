@@ -49,6 +49,7 @@ export function TaskCard({
       style={style}
       onClick={onSelect}
       data-task-id={task.id}
+      data-testid="task-card"
       tabIndex={0}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {

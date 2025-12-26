@@ -110,7 +110,7 @@ export function SubtaskForm({ taskId }: SubtaskFormProps) {
           </div>
 
           <div className="flex gap-2">
-            <Button type="submit" className="flex-1">
+            <Button data-testid="submit-subtask" type="submit" className="flex-1">
               Add Subtask
             </Button>
             <Button

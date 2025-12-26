@@ -65,6 +65,7 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
     <Card
       ref={setNodeRef}
       style={style}
+      data-testid="subtask-item"
       className={cn(
         "py-2 transition-all hover:shadow-sm will-change-transform",
         isSelected && "ring-2 ring-primary bg-background",
@@ -133,6 +134,7 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
                 {subtask.status.replace("_", " ")}
               </Badge>
               <h3
+                data-testid="subtask-title"
                 className={cn(
                   "font-medium text-lg",
                   isDone && "line-through text-done-dark",

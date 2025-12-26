@@ -195,7 +195,7 @@ export function TerminalModule({
   );
 
   return (
-    <div className={`terminal-module ${className}`}>
+    <div className={`terminal-module ${className}`} data-testid="terminal-container">
       <div className="text-center text-sm text-gray-400">
         {connectionStatus}
       </div>

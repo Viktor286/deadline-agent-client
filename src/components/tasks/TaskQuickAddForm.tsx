@@ -44,12 +44,13 @@ export function TaskQuickAddForm({
   return (
     <form onSubmit={handleAddTask} className={className}>
       <Input
+        data-testid="quick-add-title"
         value={taskTitle}
         onChange={(e) => setTaskTitle(e.target.value)}
         placeholder={placeholder}
         className="flex-1"
       />
-      <Button type="submit" size="default">
+      <Button data-testid="quick-add-submit" type="submit" size="default">
         <Plus className="mr-2 h-4 w-4" />
         Add Task
       </Button>

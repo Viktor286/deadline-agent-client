@@ -21,6 +21,7 @@ function Progress({
     >
       <ProgressPrimitive.Indicator
         data-slot="progress-indicator"
+        data-value={value}
         className={cn(
           "h-full w-full flex-1 transition-all",
           value === 100 ? "bg-done" : "bg-progress",
