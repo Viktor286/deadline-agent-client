@@ -10,6 +10,20 @@ import type {
 import { extractTerminalText } from "../utils/terminalTextExtractor";
 import { normalizeRenderedText } from "../utils/textNormalizer";
 
+/*
+ * ARCHITECTURE NOTE:
+ * This store manages the entire lifecycle of terminal sessions, WebSocket connections,
+ * and DOM mounting.
+ * 
+ * Future Refactoring Roadmap:
+ * 1. Slice: createConnectionSlice (WebSocket, reconnect logic, message handling)
+ * 2. Slice: createTerminalSlice (Map management, create/destroy actions)
+ * 3. Slice: createMountSlice (attach/detach logic, resize observation)
+ * 
+ * Current implementation uses a single store for simplicity and guaranteed consistency
+ * during complex mounting operations.
+ */
+
 /**
  * Debounce utility - delays function execution until after a period of inactivity
  */
@@ -77,9 +91,11 @@ export interface TerminalStore {
   connectionStatus: string;
   reconnectAttempts: number;
   reconnectTimeoutRef: number;
+  hiddenPoolRef: HTMLDivElement | null; // Ref to the hidden DOM pool
 
   // Selectors
   getTerminalsForSubtask: (subtaskId: string) => PersistentTerminal[];
+  getActiveSubtaskIds: () => string[];
 
   // Terminal lifecycle
   createTerminal: (
@@ -126,6 +142,7 @@ export const useTerminalStore = create<TerminalStore>()(
       connectionStatus: "Disconnected",
       reconnectAttempts: 0,
       reconnectTimeoutRef: 0,
+      hiddenPoolRef: null,
 
       // Debug logger (checks URL param)
       logUI: (event: string, data?: unknown) => {
@@ -352,11 +369,10 @@ export const useTerminalStore = create<TerminalStore>()(
                terminal?.terminal.open(container);
             }
             
-            // Wake-up sequence
+            // Immediate wake-up sequence
             try {
-              // @ts-ignore
+              // Now that it is in the DOM, we can fit and refresh
               if (typeof terminal.terminal.clearTextureAtlas === 'function') {
-                // @ts-ignore
                 terminal.terminal.clearTextureAtlas();
               }
 
@@ -510,6 +526,11 @@ export const useTerminalStore = create<TerminalStore>()(
         // Cancel debounced fit
         if (terminal.debouncedFit) {
           terminal.debouncedFit.cancel();
+        }
+
+        // Move DOM element to hidden pool if available
+        if (state.hiddenPoolRef && terminal.terminal.element) {
+          state.hiddenPoolRef.appendChild(terminal.terminal.element);
         }
 
         // Create updated terminal object with detached state (IMMUTABLE UPDATE)

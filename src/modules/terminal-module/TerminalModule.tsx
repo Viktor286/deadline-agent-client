@@ -2,6 +2,7 @@ import { useCallback, useEffect } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { PromptArea } from "./components/PromptArea";
 import { SessionControls } from "./components/SessionControls";
+import { TerminalHiddenPool } from "./components/TerminalHiddenPool";
 import { TerminalsContainer } from "./components/TerminalsContainer";
 import { useTerminalStore } from "./store/useTerminalStore";
 import type { TerminalTheme } from "./types/messages";
@@ -208,6 +209,9 @@ export function TerminalModule({
       {showPromptArea && <PromptArea onSend={handleBroadcastSend} />}
 
       <TerminalsContainer subtaskId={subtaskId} />
+      
+      {/* Hidden pool for keeping inactive terminals attached to DOM */}
+      <TerminalHiddenPool />
     </div>
   );
 }
