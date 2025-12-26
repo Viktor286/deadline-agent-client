@@ -63,6 +63,7 @@ export function SubtaskItem({ subtask }: SubtaskItemProps) {
       ref={setNodeRef}
       style={style}
       data-testid="subtask-item"
+      aria-selected={isSelected}
       className={cn(
         "py-2 transition-all hover:shadow-sm will-change-transform",
         isSelected && "ring-2 ring-primary bg-background",

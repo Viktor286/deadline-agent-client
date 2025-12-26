@@ -15,7 +15,7 @@
     "test:e2e:debug": "playwright test --debug",
     "test:e2e:report": "playwright show-report",
     "test:e2e:single": "playwright test --ui -g 'should show progress'",
-    "test:e2e:spec": "test:e2e -- 02-subtask-management.spec.ts"
+    "test:e2e:spec": "playwright test --ui -- 07-notes-system.spec.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

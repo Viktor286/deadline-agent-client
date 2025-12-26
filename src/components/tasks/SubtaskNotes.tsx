@@ -49,10 +49,14 @@ export function SubtaskNotes({ subtaskId, notes }: SubtaskNotesProps) {
           {notes.map((note) => (
             <div
               key={note.id}
+              data-testid="note-item"
               className="bg-muted/50 rounded-md p-2 group relative"
             >
               <p className="text-sm whitespace-pre-wrap pr-8">{note.content}</p>
-              <p className="text-xs text-muted-foreground mt-1">
+              <p
+                className="text-xs text-muted-foreground mt-1"
+                data-testid="note-timestamp"
+              >
                 {formatDateTime(note.createdAt)}
               </p>
               <button
@@ -71,6 +75,7 @@ export function SubtaskNotes({ subtaskId, notes }: SubtaskNotesProps) {
       {/* Add note form */}
       <form onSubmit={handleAddNote} className="space-y-2">
         <Textarea
+          id="note-input"
           value={noteContent}
           onChange={(e) => setNoteContent(e.target.value)}
           placeholder="Add a note..."

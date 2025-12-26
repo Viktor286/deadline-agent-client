@@ -91,7 +91,7 @@ export function SubtaskDetailsPanel() {
         {/* Header: Title + Delete */}
         <div className="flex items-center gap-2">
           <Input
-            id="subtask-title"
+            id="subtask-edit-title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             onBlur={handleTitleBlur}

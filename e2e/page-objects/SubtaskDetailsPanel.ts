@@ -14,6 +14,7 @@ export class SubtaskDetailsPanel extends BasePage {
 
   // Notes locators
   readonly notesSection: Locator;
+  readonly notesList: Locator;
   readonly noteInput: Locator;
   readonly addNoteButton: Locator;
 
@@ -25,7 +26,7 @@ export class SubtaskDetailsPanel extends BasePage {
     super(page);
 
     // Subtask details
-    this.titleInput = page.locator("#subtask-title");
+    this.titleInput = page.locator("#subtask-edit-title");
     this.descriptionTextarea = page.locator("#subtask-description");
     this.statusSelect = page
       .locator('[id^="status-select"]')
@@ -36,6 +37,9 @@ export class SubtaskDetailsPanel extends BasePage {
     this.notesSection = page
       .locator('[data-testid="subtask-notes"]')
       .or(page.locator("text=Notes").locator(".."));
+    this.notesList = page.locator('[data-testid="notes-list"]').or(
+      page.locator('[data-testid="subtask-notes"]'),
+    );
     this.noteInput = page
       .locator("#note-input")
       .or(page.locator('textarea[placeholder*="note" i]'));
@@ -152,6 +156,16 @@ export class SubtaskDetailsPanel extends BasePage {
   }
 
   /**
+   * Delete the first note in the list
+   */
+  async deleteFirstNote() {
+    const firstNote = this.page.locator('[data-testid="note-item"]').first();
+    const deleteButton = firstNote.locator('[aria-label="Delete note"]');
+    await deleteButton.click();
+    await this.page.waitForTimeout(100);
+  }
+
+  /**
    * Get a note element by its content
    */
   getNoteByContent(content: string): Locator {
@@ -188,6 +202,20 @@ export class SubtaskDetailsPanel extends BasePage {
     }
 
     await this.page.waitForTimeout(500);
+  }
+
+  /**
+   * Send a command to the terminal
+   */
+  async sendTerminalCommand(command: string) {
+    await this.terminal.sendCommand(command);
+  }
+
+  /**
+   * Aliases for compatibility with tests
+   */
+  get subtaskTitleInput() {
+    return this.titleInput;
   }
 
   /**
