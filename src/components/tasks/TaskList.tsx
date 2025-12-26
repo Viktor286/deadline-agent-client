@@ -6,7 +6,6 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { useDragAndDrop } from "@/hooks/useDragAndDrop";
-import { useTaskNavigation } from "@/hooks/useTaskNavigation";
 import {
   useSelectedTaskId,
   useTasksByProject,
@@ -25,9 +24,6 @@ export function TaskList({ projectId }: TaskListProps) {
   const selectedTaskId = useSelectedTaskId();
   const { selectTask } = useUIActions();
   const { sensors, handleDragEnd, taskIds } = useDragAndDrop();
-
-  // Initialize keyboard navigation
-  useTaskNavigation();
 
   if (tasks.length === 0) {
     return <EmptyState />;

@@ -105,34 +105,6 @@ export default function Home() {
           </ResizablePanelGroup>
         </div>
 
-        {/* Footer hint */}
-        <div className="border-t border-border p-2 bg-muted/30">
-          <div className="max-w-7xl mx-auto">
-            <p className="text-xs text-muted-foreground text-center">
-              Keyboard shortcuts:{" "}
-              <kbd className="px-1.5 py-0.5 text-xs bg-background border rounded">
-                ↑
-              </kbd>
-              /
-              <kbd className="px-1.5 py-0.5 text-xs bg-background border rounded">
-                ↓
-              </kbd>{" "}
-              or{" "}
-              <kbd className="px-1.5 py-0.5 text-xs bg-background border rounded">
-                j
-              </kbd>
-              /
-              <kbd className="px-1.5 py-0.5 text-xs bg-background border rounded">
-                k
-              </kbd>{" "}
-              to navigate •{" "}
-              <kbd className="px-1.5 py-0.5 text-xs bg-background border rounded">
-                Esc
-              </kbd>{" "}
-              to deselect
-            </p>
-          </div>
-        </div>
       </div>
     </div>
   );
