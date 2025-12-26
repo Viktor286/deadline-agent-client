@@ -91,7 +91,10 @@ export function TaskCard({
           </div>
 
           {/* Title */}
-          <h3 className="font-semibold text-base leading-tight line-clamp-2">
+          <h3
+            data-testid="task-title"
+            className="font-semibold text-base leading-tight line-clamp-2"
+          >
             {task.title}
           </h3>
 

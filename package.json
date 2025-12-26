@@ -15,7 +15,8 @@
     "test:e2e:debug": "playwright test --debug",
     "test:e2e:report": "playwright show-report",
     "test:e2e:single": "playwright test --ui -g 'should show progress'",
-    "test:e2e:spec": "playwright test --ui -- 07-notes-system.spec.ts"
+    "test:eº2e:spec": "playwright test --ui -- 05-drag-drop.spec.ts",
+    "test:e2e:spec:head": "playwright test --ui -- 05-drag-drop.spec.ts --grep 'should reorder subtasks via drag and drop' --headed"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

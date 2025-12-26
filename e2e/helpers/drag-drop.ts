@@ -5,7 +5,7 @@ import type { Locator, Page } from "@playwright/test";
  * This is specifically designed to work with @dnd-kit
  *
  * @dnd-kit requires specific pointer events sequence:
- * 1. Mouse move to source center
+ * 1. Mouse move to source drag handle
  * 2. Mouse down
  * 3. Wait for activation delay (distance constraint)
  * 4. Move to target with smooth steps
@@ -16,41 +16,53 @@ export async function dragAndDrop(
   sourceLocator: Locator,
   targetLocator: Locator,
 ) {
-  // Get bounding boxes for both elements
-  const sourceBox = await sourceLocator.boundingBox();
-  const targetBox = await targetLocator.boundingBox();
+  // Find drag handles within the source and target elements
+  // The drag listeners are attached to the drag handle buttons, not the cards themselves
+  const sourceDragHandle = sourceLocator.locator(
+    '[aria-label*="Drag to reorder"]',
+  );
+  const targetDragHandle = targetLocator.locator(
+    '[aria-label*="Drag to reorder"]',
+  );
+
+  // Ensure elements are in view
+  await sourceDragHandle.scrollIntoViewIfNeeded();
+  await targetDragHandle.scrollIntoViewIfNeeded();
+
+  // Get bounding boxes for the drag handles
+  const sourceBox = await sourceDragHandle.boundingBox();
+  const targetBox = await targetDragHandle.boundingBox();
 
   if (!sourceBox || !targetBox) {
-    throw new Error("Source or target element not found or not visible");
+    throw new Error("Drag handles not found or not visible");
   }
 
-  // Calculate center points
+  // Calculate center points (target at top edge for better reordering)
   const sourceX = sourceBox.x + sourceBox.width / 2;
   const sourceY = sourceBox.y + sourceBox.height / 2;
   const targetX = targetBox.x + targetBox.width / 2;
-  const targetY = targetBox.y + targetBox.height / 2;
+  const targetY = targetBox.y + 5; // Near top edge
 
-  // Move to source element center
+  // Move to source drag handle center
   await page.mouse.move(sourceX, sourceY);
 
   // Press mouse button (start drag)
   await page.mouse.down();
 
   // Wait for @dnd-kit activation constraint
-  // By default, @dnd-kit requires 3px movement or 250ms delay
-  await page.waitForTimeout(100);
+  await page.waitForTimeout(200);
 
-  // Move to target with steps for smooth animation
-  await page.mouse.move(targetX, targetY, { steps: 10 });
+  // Move to target with more steps for smoother animation
+  await page.mouse.move(targetX, targetY, { steps: 20 });
 
-  // Small pause before releasing to ensure drag is registered
-  await page.waitForTimeout(50);
+  // Pause before releasing to ensure drag is registered
+  await page.waitForTimeout(200);
 
   // Release mouse button (end drag)
   await page.mouse.up();
 
   // Wait for any animations to complete
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(500);
 }
 
 /**
@@ -63,10 +75,14 @@ export async function dragByOffset(
   offsetX: number,
   offsetY: number,
 ) {
-  const sourceBox = await sourceLocator.boundingBox();
+  // Find drag handle within the source element
+  const sourceDragHandle = sourceLocator.locator(
+    '[aria-label*="Drag to reorder"]',
+  );
+  const sourceBox = await sourceDragHandle.boundingBox();
 
   if (!sourceBox) {
-    throw new Error("Source element not found or not visible");
+    throw new Error("Drag handle not found or not visible");
   }
 
   const sourceX = sourceBox.x + sourceBox.width / 2;
@@ -92,27 +108,49 @@ export async function dragAbove(
   sourceLocator: Locator,
   targetLocator: Locator,
 ) {
-  const sourceBox = await sourceLocator.boundingBox();
-  const targetBox = await targetLocator.boundingBox();
+  // First, ensure the elements are visible
+  await sourceLocator.waitFor({ state: "visible", timeout: 5000 });
+  await targetLocator.waitFor({ state: "visible", timeout: 5000 });
 
-  if (!sourceBox || !targetBox) {
-    throw new Error("Source or target element not found or not visible");
+  const sourceDragHandle = sourceLocator.locator(
+    '[aria-label*="Drag to reorder"]',
+  );
+  const targetDragHandle = targetLocator.locator(
+    '[aria-label*="Drag to reorder"]',
+  );
+
+  // Wait for drag handles to be visible
+  await sourceDragHandle.waitFor({ state: "visible", timeout: 5000 });
+  await targetDragHandle.waitFor({ state: "visible", timeout: 5000 });
+
+  // Scroll elements into view if needed
+  await sourceDragHandle.scrollIntoViewIfNeeded();
+  await targetDragHandle.scrollIntoViewIfNeeded();
+
+  // Try using Playwright's built-in drag method first
+  try {
+    // Get target position (top edge)
+    const targetBox = await targetDragHandle.boundingBox();
+    if (!targetBox) {
+      throw new Error("Target drag handle not found");
+    }
+
+    const targetX = targetBox.x + targetBox.width / 2;
+    const targetY = targetBox.y + 5; // Near top edge
+
+    // Use Playwright's hover + drag method
+    await sourceDragHandle.hover();
+    await page.waitForTimeout(100);
+
+    await sourceDragHandle.dragTo(targetDragHandle, {
+      targetPosition: { x: targetBox.width / 2, y: 5 },
+    });
+
+    await page.waitForTimeout(300);
+  } catch (error) {
+    console.error("Drag failed:", error);
+    throw error;
   }
-
-  const sourceX = sourceBox.x + sourceBox.width / 2;
-  const sourceY = sourceBox.y + sourceBox.height / 2;
-  const targetX = targetBox.x + targetBox.width / 2;
-  const targetY = targetBox.y + 5; // Position near the top of target
-
-  await page.mouse.move(sourceX, sourceY);
-  await page.mouse.down();
-  await page.waitForTimeout(100);
-
-  await page.mouse.move(targetX, targetY, { steps: 10 });
-  await page.waitForTimeout(50);
-
-  await page.mouse.up();
-  await page.waitForTimeout(300);
 }
 
 /**
@@ -123,11 +161,18 @@ export async function dragBelow(
   sourceLocator: Locator,
   targetLocator: Locator,
 ) {
-  const sourceBox = await sourceLocator.boundingBox();
-  const targetBox = await targetLocator.boundingBox();
+  const sourceDragHandle = sourceLocator.locator(
+    '[aria-label*="Drag to reorder"]',
+  );
+  const targetDragHandle = targetLocator.locator(
+    '[aria-label*="Drag to reorder"]',
+  );
+
+  const sourceBox = await sourceDragHandle.boundingBox();
+  const targetBox = await targetDragHandle.boundingBox();
 
   if (!sourceBox || !targetBox) {
-    throw new Error("Source or target element not found or not visible");
+    throw new Error("Drag handles not found or not visible");
   }
 
   const sourceX = sourceBox.x + sourceBox.width / 2;

@@ -32,7 +32,10 @@ export function TaskHeader({ task, onClose }: TaskHeaderProps) {
           <code className="text-xs text-muted-foreground font-mono">
             {task.taskCode}
           </code>
-          <h2 className="text-2xl font-bold mt-1 leading-tight">
+          <h2
+            data-testid="task-details-title"
+            className="text-2xl font-bold mt-1 leading-tight"
+          >
             {task.title}
           </h2>
         </div>

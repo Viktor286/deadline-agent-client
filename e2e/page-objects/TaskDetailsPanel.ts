@@ -25,8 +25,8 @@ export class TaskDetailsPanel extends BasePage {
   constructor(page: Page) {
     super(page);
 
-    // Task header (will be refined after adding data-testid)
-    this.taskTitleInput = page.locator("input[value]").first(); // Assuming title is in an input
+    // Task header - title is displayed as h2, not editable
+    this.taskTitleInput = page.locator('[data-testid="task-details-title"]');
     this.progressBar = page.locator('[role="progressbar"]').first();
     this.closeButton = page
       .locator("button", { hasText: "Close" })
@@ -126,6 +126,14 @@ export class TaskDetailsPanel extends BasePage {
     }
 
     return titles;
+  }
+
+  /**
+   * Get the task title text from the header
+   */
+  async getTaskTitle(): Promise<string> {
+    const title = await this.taskTitleInput.textContent();
+    return title?.trim() || "";
   }
 
   /**

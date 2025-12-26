@@ -99,12 +99,9 @@ export class TaskListPanel extends BasePage {
 
     for (let i = 0; i < count; i++) {
       const card = this.taskCards.nth(i);
-      const text = await card.textContent();
-
-      // Extract just the title (first line of text content)
-      // This is a simple approach - may need refinement based on actual structure
-      const title = text?.split("\n")[0]?.trim() || "";
-      titles.push(title);
+      const titleElement = card.locator('[data-testid="task-title"]');
+      const title = await titleElement.textContent();
+      titles.push(title?.trim() || "");
     }
 
     return titles;
