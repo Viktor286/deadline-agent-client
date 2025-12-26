@@ -87,11 +87,12 @@ export function TerminalModule({
   className = "",
   onConnectionStatusChange,
 }: TerminalModuleProps) {
-  const { initWebSocket, sendMessage, connectionStatus } = useTerminalStore(
+  const { initWebSocket, sendMessage, connectionStatus, refreshSessions } = useTerminalStore(
     useShallow((state) => ({
       initWebSocket: state.initWebSocket,
       sendMessage: state.sendMessage,
       connectionStatus: state.connectionStatus,
+      refreshSessions: state.refreshSessions,
     })),
   );
 
@@ -104,8 +105,14 @@ export function TerminalModule({
   // initWebSocket is idempotent - safe to call from multiple instances
   useEffect(() => {
     initWebSocket(wsUrl);
-    // No cleanup - WebSocket is shared and should stay alive
   }, [wsUrl, initWebSocket]);
+
+  // Ensure we are synced with server state whenever the subtask changes.
+  // This handles cases where the component stays mounted but the task changes,
+  // or when navigating back to a task where sessions might exist on the server.
+  useEffect(() => {
+    refreshSessions();
+  }, [subtaskId, refreshSessions]);
 
   // Notify parent component of status changes
   useEffect(() => {

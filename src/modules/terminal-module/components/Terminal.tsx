@@ -1,3 +1,4 @@
+import { RefreshCw } from "lucide-react";
 import { useRef } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useTerminal } from "../hooks/useTerminal";
@@ -25,6 +26,13 @@ export function Terminal({
     useShallow((state) => state.terminals.get(sessionId)?.customDimensions),
   );
 
+  const { resizeTerminal, terminals } = useTerminalStore(
+    useShallow((state) => ({
+      resizeTerminal: state.resizeTerminal,
+      terminals: state.terminals,
+    })),
+  );
+
   useTerminal(containerRef as React.RefObject<HTMLDivElement>, sessionId);
 
   const { handleMouseDown, isResizing } = useTerminalResize(
@@ -33,6 +41,14 @@ export function Terminal({
     minWidth,
     minHeight,
   );
+
+  const handleManualRefresh = () => {
+    resizeTerminal(sessionId);
+    const term = terminals.get(sessionId);
+    if (term) {
+      term.terminal.refresh(0, term.terminal.rows - 1);
+    }
+  };
 
   // Apply custom dimensions if they exist, otherwise use minWidth/minHeight as initial size
   const style = {
@@ -47,7 +63,19 @@ export function Terminal({
       ref={wrapperRef}
       style={style}
     >
-      <div className="terminal-label">{sessionId}</div>
+      <div className="terminal-header flex items-center justify-between px-2 bg-muted/50 border-b">
+        <div className="terminal-label text-[10px] font-mono opacity-70">
+          {sessionId}
+        </div>
+        <button
+          type="button"
+          onClick={handleManualRefresh}
+          className="p-1 hover:bg-muted rounded transition-colors"
+          title="Force refresh & resize"
+        >
+          <RefreshCw className="h-3 w-3" />
+        </button>
+      </div>
       <div className="terminal" ref={containerRef}></div>
       {resizable && (
         <button
