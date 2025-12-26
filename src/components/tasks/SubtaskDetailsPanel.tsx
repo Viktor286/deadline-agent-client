@@ -14,6 +14,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { SUBTASK_STATUSES } from "@/lib/constants";
+import { useTerminalStore } from "@/modules/terminal-module/store/useTerminalStore";
 import {
   useSelectedSubtask,
   useSubtaskActions,
@@ -61,6 +62,17 @@ export function SubtaskDetailsPanel() {
 
   const handleDelete = () => {
     if (confirm("Delete this subtask?")) {
+      // Find and destroy all terminal sessions associated with this subtask
+      const store = useTerminalStore.getState();
+      const subtaskSessions = store.getTerminalsForSubtask(subtask.id);
+
+      subtaskSessions.forEach((session) => {
+        store.sendMessage({
+          type: "destroy_session",
+          sessionId: session.sessionId,
+        });
+      });
+
       deleteSubtask(subtask.id);
       handleClose();
     }

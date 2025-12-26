@@ -104,7 +104,6 @@ export default function Home() {
             </ResizablePanel>
           </ResizablePanelGroup>
         </div>
-
       </div>
     </div>
   );

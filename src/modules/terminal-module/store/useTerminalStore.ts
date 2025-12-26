@@ -467,15 +467,15 @@ export const useTerminalStore = create<TerminalStore>()(
               // The PTY has just been resized above, so history will be formatted correctly.
               if (!terminal.hasReattached) {
                 get().sendMessage({ type: "reattach_session", sessionId });
-                
+
                 // Update hasReattached flag immutably
                 set((state) => {
-                   const newTerminals = new Map(state.terminals);
-                   const pt = newTerminals.get(sessionId);
-                   if (pt) {
-                       newTerminals.set(sessionId, { ...pt, hasReattached: true });
-                   }
-                   return { terminals: newTerminals };
+                  const newTerminals = new Map(state.terminals);
+                  const pt = newTerminals.get(sessionId);
+                  if (pt) {
+                    newTerminals.set(sessionId, { ...pt, hasReattached: true });
+                  }
+                  return { terminals: newTerminals };
                 });
               }
             }
@@ -988,10 +988,13 @@ export const useTerminalStore = create<TerminalStore>()(
           case "session_reattached": {
             const terminal = get().terminals.get(msg.sessionId);
             if (terminal && msg.scrollback) {
-               get().logUI("session_reattached", { sessionId: msg.sessionId, length: msg.scrollback.length });
-               // Clear local buffer (which might be from snapshot) and replace with authoritative server history
-               terminal.terminal.reset();
-               terminal.terminal.write(msg.scrollback);
+              get().logUI("session_reattached", {
+                sessionId: msg.sessionId,
+                length: msg.scrollback.length,
+              });
+              // Clear local buffer (which might be from snapshot) and replace with authoritative server history
+              terminal.terminal.reset();
+              terminal.terminal.write(msg.scrollback);
             }
             break;
           }

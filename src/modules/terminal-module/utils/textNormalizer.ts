@@ -1,6 +1,11 @@
-const MASK_TIMESTAMPS =
-  new URLSearchParams(location.search).get("maskTimestamps") !== "0";
-const MASK_UI = new URLSearchParams(location.search).get("maskUi") !== "0";
+const isClient = typeof window !== "undefined";
+
+const MASK_TIMESTAMPS = isClient
+  ? new URLSearchParams(window.location.search).get("maskTimestamps") !== "0"
+  : true;
+const MASK_UI = isClient
+  ? new URLSearchParams(window.location.search).get("maskUi") !== "0"
+  : true;
 
 export function normalizeRenderedText(text: string): string {
   // Normalize for stable comparisons:
