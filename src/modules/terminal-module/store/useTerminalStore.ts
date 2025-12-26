@@ -1,5 +1,5 @@
-import { FitAddon } from "@xterm/addon-fit";
-import { Terminal } from "@xterm/xterm";
+import type { FitAddon } from "@xterm/addon-fit";
+import type { Terminal } from "@xterm/xterm";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type {
@@ -14,12 +14,12 @@ import { normalizeRenderedText } from "../utils/textNormalizer";
  * ARCHITECTURE NOTE:
  * This store manages the entire lifecycle of terminal sessions, WebSocket connections,
  * and DOM mounting.
- * 
+ *
  * Future Refactoring Roadmap:
  * 1. Slice: createConnectionSlice (WebSocket, reconnect logic, message handling)
  * 2. Slice: createTerminalSlice (Map management, create/destroy actions)
  * 3. Slice: createMountSlice (attach/detach logic, resize observation)
- * 
+ *
  * Current implementation uses a single store for simplicity and guaranteed consistency
  * during complex mounting operations.
  */
@@ -178,6 +178,23 @@ export const useTerminalStore = create<TerminalStore>()(
         return Array.from(state.terminals.values()).filter((terminal) =>
           terminal.sessionId.startsWith(prefix),
         );
+      },
+
+      /**
+       * Get all subtask IDs that currently have at least one terminal session
+       */
+      getActiveSubtaskIds: () => {
+        const state = get();
+        const subtaskIds = new Set<string>();
+
+        for (const sessionId of state.terminals.keys()) {
+          const colonIndex = sessionId.indexOf(":");
+          if (colonIndex !== -1) {
+            subtaskIds.add(sessionId.substring(0, colonIndex));
+          }
+        }
+
+        return Array.from(subtaskIds);
       },
 
       // ============================================
@@ -365,21 +382,24 @@ export const useTerminalStore = create<TerminalStore>()(
             if (terminal?.terminal.element) {
               container.appendChild(terminal.terminal.element);
             } else {
-               // Fallback if somehow element is missing
-               terminal?.terminal.open(container);
+              // Fallback if somehow element is missing
+              terminal?.terminal.open(container);
             }
-            
+
             // Immediate wake-up sequence
             try {
               // Now that it is in the DOM, we can fit and refresh
-              if (typeof terminal.terminal.clearTextureAtlas === 'function') {
+              if (typeof terminal.terminal.clearTextureAtlas === "function") {
                 terminal.terminal.clearTextureAtlas();
               }
 
               terminal.fitAddon.fit();
-              terminal.terminal.refresh(0, Math.max(0, terminal.terminal.rows - 1));
+              terminal.terminal.refresh(
+                0,
+                Math.max(0, terminal.terminal.rows - 1),
+              );
               terminal.terminal.focus();
-            } catch (e) {
+            } catch (_e) {
               // Ignore minor wake-up errors
             }
 
@@ -389,7 +409,6 @@ export const useTerminalStore = create<TerminalStore>()(
               get().sendMessage({ type: "resize", sessionId, cols, rows });
               get().logUI("terminal.resize.initial", { sessionId, cols, rows });
             }
-
           } catch (e) {
             console.error(`[${sessionId}] Failed to mount terminal:`, e);
           }
@@ -407,13 +426,17 @@ export const useTerminalStore = create<TerminalStore>()(
 
         // Retry loop for mounting
         const mountAttempts = [0, 50, 100, 300, 1000];
-        
-        mountAttempts.forEach(delay => {
+
+        mountAttempts.forEach((delay) => {
           setTimeout(() => {
             // Check if still valid to mount
             const currentTerminal = get().terminals.get(sessionId);
             // If we are detached or attached to a different container, stop
-            if (!currentTerminal?.isAttached || currentTerminal.containerRef !== container) return;
+            if (
+              !currentTerminal?.isAttached ||
+              currentTerminal.containerRef !== container
+            )
+              return;
 
             const currentRect = container.getBoundingClientRect();
             const w = Math.floor(currentRect.width);
@@ -422,7 +445,9 @@ export const useTerminalStore = create<TerminalStore>()(
             // Try to mount if we have size, OR if this is the last attempt (force it)
             // We force it on the last attempt to avoid permanent black screen
             if ((w > 0 && h > 0) || delay === 1000) {
-              if (currentTerminal.terminal.element?.parentElement !== container) {
+              if (
+                currentTerminal.terminal.element?.parentElement !== container
+              ) {
                 mountTerminal();
                 get().logUI("terminal.mount_retry", { sessionId, delay, w, h });
               }
@@ -433,38 +458,56 @@ export const useTerminalStore = create<TerminalStore>()(
         // Create debounced fit function
         const debouncedFit = debounce(() => {
           const currentTerminal = get().terminals.get(sessionId);
-          if (!currentTerminal?.isAttached || !currentTerminal.containerRef) return;
+          if (!currentTerminal?.isAttached || !currentTerminal.containerRef)
+            return;
 
           try {
-            const currentRect = currentTerminal.containerRef.getBoundingClientRect();
+            const currentRect =
+              currentTerminal.containerRef.getBoundingClientRect();
             const currentWidth = Math.floor(currentRect.width);
             const currentHeight = Math.floor(currentRect.height);
 
             // CRITICAL: If container was 0x0 and now has size, MOUNT IT!
             if (currentWidth > 0 && currentHeight > 0) {
-               if (currentTerminal.terminal.element?.parentElement !== currentTerminal.containerRef) {
-                 mountTerminal();
-                 // Update dimensions after mount
-                 currentTerminal.lastDimensions = { width: currentWidth, height: currentHeight };
-                 return; // fit() called inside mountTerminal
-               }
+              if (
+                currentTerminal.terminal.element?.parentElement !==
+                currentTerminal.containerRef
+              ) {
+                mountTerminal();
+                // Update dimensions after mount
+                currentTerminal.lastDimensions = {
+                  width: currentWidth,
+                  height: currentHeight,
+                };
+                return; // fit() called inside mountTerminal
+              }
             }
 
             // Skip if still 0
             if (currentWidth <= 0 || currentHeight <= 0) return;
 
             // Check if dimensions actually changed
-            const widthDelta = Math.abs(currentWidth - currentTerminal.lastDimensions.width);
-            const heightDelta = Math.abs(currentHeight - currentTerminal.lastDimensions.height);
+            const widthDelta = Math.abs(
+              currentWidth - currentTerminal.lastDimensions.width,
+            );
+            const heightDelta = Math.abs(
+              currentHeight - currentTerminal.lastDimensions.height,
+            );
 
             if (widthDelta < 2 && heightDelta < 2) return;
 
             // Update tracked dimensions
-            currentTerminal.lastDimensions = { width: currentWidth, height: currentHeight };
-            
+            currentTerminal.lastDimensions = {
+              width: currentWidth,
+              height: currentHeight,
+            };
+
             // Perform fit
             currentTerminal.fitAddon.fit();
-            currentTerminal.terminal.refresh(0, currentTerminal.terminal.rows - 1);
+            currentTerminal.terminal.refresh(
+              0,
+              currentTerminal.terminal.rows - 1,
+            );
 
             // Send resize message to server
             const { cols, rows } = currentTerminal.terminal;
@@ -497,8 +540,12 @@ export const useTerminalStore = create<TerminalStore>()(
         // to handle any race conditions or animation settlements
         setTimeout(() => {
           const pt = get().terminals.get(sessionId);
-          if (pt?.isAttached && pt.containerRef === container && pt.lastDimensions.width > 0) {
-             pt.debouncedFit?.();
+          if (
+            pt?.isAttached &&
+            pt.containerRef === container &&
+            pt.lastDimensions.width > 0
+          ) {
+            pt.debouncedFit?.();
           }
         }, 200);
 
@@ -562,13 +609,15 @@ export const useTerminalStore = create<TerminalStore>()(
         if (!terminal) {
           // Try to find a fuzzy match (in case of prefix/suffix issues)
           const availableKeys = Array.from(get().terminals.keys());
-          const match = availableKeys.find(k => k.includes(sessionId) || sessionId.includes(k));
+          const match = availableKeys.find(
+            (k) => k.includes(sessionId) || sessionId.includes(k),
+          );
           if (match) {
-             const fuzzyTerm = get().terminals.get(match);
-             fuzzyTerm?.terminal.write(data);
-             return;
+            const fuzzyTerm = get().terminals.get(match);
+            fuzzyTerm?.terminal.write(data);
+            return;
           }
-          
+
           console.warn(`Terminal ${sessionId} not found for write`);
           return;
         }
@@ -813,10 +862,12 @@ export const useTerminalStore = create<TerminalStore>()(
           }
 
           case "session_created": {
-            get().createTerminal(msg.sessionId, msg.command, msg.pid).catch(e => {
-              console.error(`Failed to create terminal ${msg.sessionId}:`, e);
-              get().logUI("error.create_terminal", e);
-            });
+            get()
+              .createTerminal(msg.sessionId, msg.command, msg.pid)
+              .catch((e) => {
+                console.error(`Failed to create terminal ${msg.sessionId}:`, e);
+                get().logUI("error.create_terminal", e);
+              });
             get().logUI("info", `Session created: ${msg.sessionId}`);
             break;
           }
@@ -841,14 +892,19 @@ export const useTerminalStore = create<TerminalStore>()(
                 get().logUI("session_list.recreating", {
                   sessionId: session.sessionId,
                 });
-                get().createTerminal(
-                  session.sessionId,
-                  session.command,
-                  session.pid,
-                ).catch(e => {
-                  console.error(`Failed to recreate terminal ${session.sessionId}:`, e);
-                  get().logUI("error.recreate_terminal", e);
-                });
+                get()
+                  .createTerminal(
+                    session.sessionId,
+                    session.command,
+                    session.pid,
+                  )
+                  .catch((e) => {
+                    console.error(
+                      `Failed to recreate terminal ${session.sessionId}:`,
+                      e,
+                    );
+                    get().logUI("error.recreate_terminal", e);
+                  });
               } else {
                 get().logUI("session_list.exists", {
                   sessionId: session.sessionId,

@@ -88,14 +88,15 @@ export function TerminalModule({
   className = "",
   onConnectionStatusChange,
 }: TerminalModuleProps) {
-  const { initWebSocket, sendMessage, connectionStatus, refreshSessions } = useTerminalStore(
-    useShallow((state) => ({
-      initWebSocket: state.initWebSocket,
-      sendMessage: state.sendMessage,
-      connectionStatus: state.connectionStatus,
-      refreshSessions: state.refreshSessions,
-    })),
-  );
+  const { initWebSocket, sendMessage, connectionStatus, refreshSessions } =
+    useTerminalStore(
+      useShallow((state) => ({
+        initWebSocket: state.initWebSocket,
+        sendMessage: state.sendMessage,
+        connectionStatus: state.connectionStatus,
+        refreshSessions: state.refreshSessions,
+      })),
+    );
 
   // Get terminals filtered for this subtask (subscribes to store changes)
   const terminalsForThisSubtask = useTerminalStore(
@@ -111,6 +112,7 @@ export function TerminalModule({
   // Ensure we are synced with server state whenever the subtask changes.
   // This handles cases where the component stays mounted but the task changes,
   // or when navigating back to a task where sessions might exist on the server.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: We explicitly want to re-sync when subtaskId changes
   useEffect(() => {
     refreshSessions();
   }, [subtaskId, refreshSessions]);
@@ -209,7 +211,7 @@ export function TerminalModule({
       {showPromptArea && <PromptArea onSend={handleBroadcastSend} />}
 
       <TerminalsContainer subtaskId={subtaskId} />
-      
+
       {/* Hidden pool for keeping inactive terminals attached to DOM */}
       <TerminalHiddenPool />
     </div>
