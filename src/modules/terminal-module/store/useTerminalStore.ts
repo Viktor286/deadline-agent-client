@@ -81,6 +81,7 @@ export interface PersistentTerminal {
   saveSnapshot: ((() => void) & { cancel: () => void }) | null;
   renderTimerRef: number;
   lastRenderedSnapshot: string;
+  hasReattached: boolean;
 }
 
 /**
@@ -324,6 +325,7 @@ export const useTerminalStore = create<TerminalStore>()(
           saveSnapshot,
           renderTimerRef: 0,
           lastRenderedSnapshot: "",
+          hasReattached: false,
         };
 
         // Setup render tracking
@@ -460,6 +462,22 @@ export const useTerminalStore = create<TerminalStore>()(
               const { cols, rows } = terminal.terminal;
               get().sendMessage({ type: "resize", sessionId, cols, rows });
               get().logUI("terminal.resize.initial", { sessionId, cols, rows });
+
+              // If this is the first attach (reload), request full history NOW
+              // The PTY has just been resized above, so history will be formatted correctly.
+              if (!terminal.hasReattached) {
+                get().sendMessage({ type: "reattach_session", sessionId });
+                
+                // Update hasReattached flag immutably
+                set((state) => {
+                   const newTerminals = new Map(state.terminals);
+                   const pt = newTerminals.get(sessionId);
+                   if (pt) {
+                       newTerminals.set(sessionId, { ...pt, hasReattached: true });
+                   }
+                   return { terminals: newTerminals };
+                });
+              }
             }
           } catch (e) {
             console.error(`[${sessionId}] Failed to mount terminal:`, e);
@@ -958,11 +976,6 @@ export const useTerminalStore = create<TerminalStore>()(
                     );
                     get().logUI("error.recreate_terminal", e);
                   });
-                  
-                // Re-attach to session on server side to claim ownership/subscription
-                // and request latest scrollback
-                get().sendMessage({ type: "reattach_session", sessionId: session.sessionId });
-
               } else {
                 get().logUI("session_list.exists", {
                   sessionId: session.sessionId,
