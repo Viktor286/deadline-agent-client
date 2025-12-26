@@ -1,5 +1,5 @@
-import type { Locator } from '@playwright/test';
-import { BasePage } from './BasePage';
+import type { Locator } from "@playwright/test";
+import { BasePage } from "./BasePage";
 
 /**
  * Page Object for the Task List Panel (left panel)
@@ -18,10 +18,12 @@ export class TaskListPanel extends BasePage {
 
     // Quick add form locators (will use data-testid after we add them)
     this.quickAddTitleInput = page.locator('[data-testid="quick-add-title"]');
-    this.quickAddSubmitButton = page.locator('[data-testid="quick-add-submit"]');
+    this.quickAddSubmitButton = page.locator(
+      '[data-testid="quick-add-submit"]',
+    );
 
     // Task cards locator
-    this.taskCards = page.locator('[data-task-id]');
+    this.taskCards = page.locator("[data-task-id]");
   }
 
   /**
@@ -64,7 +66,7 @@ export class TaskListPanel extends BasePage {
    * Get a task card by its title
    */
   getTaskByTitle(title: string): Locator {
-    return this.page.locator('[data-task-id]', { hasText: title }).first();
+    return this.page.locator("[data-task-id]", { hasText: title }).first();
   }
 
   /**
@@ -101,7 +103,7 @@ export class TaskListPanel extends BasePage {
 
       // Extract just the title (first line of text content)
       // This is a simple approach - may need refinement based on actual structure
-      const title = text?.split('\n')[0]?.trim() || '';
+      const title = text?.split("\n")[0]?.trim() || "";
       titles.push(title);
     }
 
@@ -113,7 +115,7 @@ export class TaskListPanel extends BasePage {
    */
   async getFirstTaskId(): Promise<string | null> {
     const firstTask = this.taskCards.first();
-    return firstTask.getAttribute('data-task-id');
+    return firstTask.getAttribute("data-task-id");
   }
 
   /**
@@ -121,14 +123,16 @@ export class TaskListPanel extends BasePage {
    */
   async hasTask(title: string): Promise<boolean> {
     const task = this.getTaskByTitle(title);
-    return task.count().then(count => count > 0);
+    return task.count().then((count) => count > 0);
   }
 
   /**
    * Wait for a task with the given title to appear
    */
   async waitForTask(title: string, timeout = 5000) {
-    await this.page.waitForSelector(`[data-task-id]:has-text("${title}")`, { timeout });
+    await this.page.waitForSelector(`[data-task-id]:has-text("${title}")`, {
+      timeout,
+    });
   }
 
   /**
@@ -137,11 +141,11 @@ export class TaskListPanel extends BasePage {
   async waitForTaskCount(count: number, timeout = 5000) {
     await this.page.waitForFunction(
       (expectedCount) => {
-        const cards = document.querySelectorAll('[data-task-id]');
+        const cards = document.querySelectorAll("[data-task-id]");
         return cards.length === expectedCount;
       },
       count,
-      { timeout }
+      { timeout },
     );
   }
 

@@ -4,9 +4,9 @@ import { Calendar, Target, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { useTaskActions } from "@/hooks/useAppActions";
 import { PRIORITY_COLORS } from "@/lib/constants";
 import { formatDate } from "@/lib/taskUtils";
-import { useTaskActions } from "@/store/selectors";
 import type { Task } from "@/store/types";
 
 interface TaskHeaderProps {

@@ -1,5 +1,5 @@
-import type { Locator } from '@playwright/test';
-import { BasePage } from './BasePage';
+import type { Locator } from "@playwright/test";
+import { BasePage } from "./BasePage";
 
 /**
  * Page Object for the Subtask Details Panel (right panel)
@@ -25,27 +25,29 @@ export class SubtaskDetailsPanel extends BasePage {
     super(page);
 
     // Subtask details
-    this.titleInput = page.locator('#subtask-title');
-    this.descriptionTextarea = page.locator('#subtask-description');
-    this.statusSelect = page.locator('[id^="status-select"]').or(
-      page.locator('button[role="combobox"]').first()
-    );
+    this.titleInput = page.locator("#subtask-title");
+    this.descriptionTextarea = page.locator("#subtask-description");
+    this.statusSelect = page
+      .locator('[id^="status-select"]')
+      .or(page.locator('button[role="combobox"]').first());
     this.deleteButton = page.locator('[aria-label="Delete subtask"]');
 
     // Notes (will be refined after reviewing SubtaskNotes component)
-    this.notesSection = page.locator('[data-testid="subtask-notes"]').or(
-      page.locator('text=Notes').locator('..')
-    );
-    this.noteInput = page.locator('#note-input').or(
-      page.locator('textarea[placeholder*="note" i]')
-    );
+    this.notesSection = page
+      .locator('[data-testid="subtask-notes"]')
+      .or(page.locator("text=Notes").locator(".."));
+    this.noteInput = page
+      .locator("#note-input")
+      .or(page.locator('textarea[placeholder*="note" i]'));
     this.addNoteButton = page.locator('button:has-text("Add Note")');
 
     // Terminal
-    this.terminalContainer = page.locator('[data-testid="terminal-container"]').or(
-      page.locator('.terminal-module')
+    this.terminalContainer = page
+      .locator('[data-testid="terminal-container"]')
+      .or(page.locator(".terminal-module"));
+    this.createTerminalButton = page.locator(
+      'button:has-text("Create Session")',
     );
-    this.createTerminalButton = page.locator('button:has-text("Create Session")');
   }
 
   /**
@@ -73,23 +75,27 @@ export class SubtaskDetailsPanel extends BasePage {
    */
   async changeStatus(status: string) {
     // Convert value to display text (e.g., 'in_progress' → 'in progress')
-    const displayText = status.replace('_', ' ');
+    const displayText = status.replace("_", " ");
 
     // Click the select trigger to open the dropdown
     const selectTrigger = this.page
-      .locator('#subtask-details-panel')
-      .locator('#subtask-status');
+      .locator("#subtask-details-panel")
+      .locator("#subtask-status");
     await selectTrigger.click();
 
     // Wait for dropdown to appear
-    await this.page.waitForSelector('[role="option"]', { state: 'visible' });
+    await this.page.waitForSelector('[role="option"]', { state: "visible" });
 
     // Click the option by visible text
-    const option = this.page.locator(`[role="option"]:has-text("${displayText}")`).first();
+    const option = this.page
+      .locator(`[role="option"]:has-text("${displayText}")`)
+      .first();
     await option.click();
 
     // Wait for dropdown to close (indicates selection completed)
-    await this.page.waitForSelector('[role="option"]', { state: 'hidden', timeout: 2000 }).catch(() => {});
+    await this.page
+      .waitForSelector('[role="option"]', { state: "hidden", timeout: 2000 })
+      .catch(() => {});
 
     // Wait for the DOM to update
     await this.page.waitForTimeout(500);
@@ -97,7 +103,9 @@ export class SubtaskDetailsPanel extends BasePage {
     // Verify the status actually changed by checking the select trigger text
     const newValue = await selectTrigger.textContent();
     if (!newValue?.includes(displayText)) {
-      console.warn(`⚠️ Status may not have changed. Expected: ${displayText}, Got: ${newValue}`);
+      console.warn(
+        `⚠️ Status may not have changed. Expected: ${displayText}, Got: ${newValue}`,
+      );
     }
   }
 
@@ -108,10 +116,12 @@ export class SubtaskDetailsPanel extends BasePage {
     await this.deleteButton.click();
 
     // Handle confirmation dialog if present
-    const isConfirmDialog = await this.page.locator('role=dialog').count();
+    const isConfirmDialog = await this.page.locator("role=dialog").count();
 
     if (isConfirmDialog > 0) {
-      const confirmButton = this.page.locator('role=dialog >> button:has-text("Delete")');
+      const confirmButton = this.page.locator(
+        'role=dialog >> button:has-text("Delete")',
+      );
       await confirmButton.click();
     } else {
       // Browser's native confirm dialog - auto-accepted in Playwright
@@ -134,9 +144,9 @@ export class SubtaskDetailsPanel extends BasePage {
    */
   async deleteNote(noteContent: string) {
     const note = this.getNoteByContent(noteContent);
-    const deleteButton = note.locator('[aria-label="Delete note"]').or(
-      note.locator('button:has-text("Delete")')
-    );
+    const deleteButton = note
+      .locator('[aria-label="Delete note"]')
+      .or(note.locator('button:has-text("Delete")'));
     await deleteButton.click();
     await this.page.waitForTimeout(100);
   }
@@ -145,7 +155,7 @@ export class SubtaskDetailsPanel extends BasePage {
    * Get a note element by its content
    */
   getNoteByContent(content: string): Locator {
-    return this.page.locator(`text=${content}`).locator('..');
+    return this.page.locator(`text=${content}`).locator("..");
   }
 
   /**
@@ -159,8 +169,10 @@ export class SubtaskDetailsPanel extends BasePage {
   /**
    * Create a terminal session
    */
-  async createTerminalSession(command = 'bash') {
-    const isTerminalVisible = await this.terminalContainer.isVisible().catch(() => false);
+  async createTerminalSession(command = "bash") {
+    const isTerminalVisible = await this.terminalContainer
+      .isVisible()
+      .catch(() => false);
 
     if (!isTerminalVisible) {
       await this.createTerminalButton.click();
@@ -172,7 +184,7 @@ export class SubtaskDetailsPanel extends BasePage {
 
     if (hasCommandInput) {
       await commandInput.fill(command);
-      await commandInput.press('Enter');
+      await commandInput.press("Enter");
     }
 
     await this.page.waitForTimeout(500);
@@ -189,12 +201,12 @@ export class SubtaskDetailsPanel extends BasePage {
        * Send a command to the terminal
        */
       sendCommand: async (command: string) => {
-        const input = this.terminalContainer.locator('textarea').or(
-          this.terminalContainer.locator('input[type="text"]')
-        );
+        const input = this.terminalContainer
+          .locator("textarea")
+          .or(this.terminalContainer.locator('input[type="text"]'));
 
         await input.fill(command);
-        await input.press('Enter');
+        await input.press("Enter");
         await this.page.waitForTimeout(200);
       },
 
@@ -204,12 +216,13 @@ export class SubtaskDetailsPanel extends BasePage {
       waitForOutput: async (text: string, timeout = 5000) => {
         await this.page.waitForFunction(
           (searchText) => {
-            const terminal = document.querySelector('[data-testid="terminal-container"]') ||
-                            document.querySelector('.xterm');
+            const terminal =
+              document.querySelector('[data-testid="terminal-container"]') ||
+              document.querySelector(".xterm");
             return terminal?.textContent?.includes(searchText) ?? false;
           },
           text,
-          { timeout }
+          { timeout },
         );
       },
 
@@ -217,11 +230,13 @@ export class SubtaskDetailsPanel extends BasePage {
        * Get visible terminal text
        */
       getVisibleText: async (): Promise<string> => {
-        const xtermElement = this.terminalContainer.locator('.xterm').or(
-          this.terminalContainer.locator('[data-testid="terminal-output"]')
-        );
+        const xtermElement = this.terminalContainer
+          .locator(".xterm")
+          .or(
+            this.terminalContainer.locator('[data-testid="terminal-output"]'),
+          );
 
-        return xtermElement.textContent() || '';
+        return xtermElement.textContent() || "";
       },
 
       /**
@@ -230,12 +245,14 @@ export class SubtaskDetailsPanel extends BasePage {
       waitForPrompt: async (timeout = 5000) => {
         await this.page.waitForFunction(
           () => {
-            const terminal = document.querySelector('.xterm');
-            return terminal?.textContent?.includes('$') ||
-                   terminal?.textContent?.includes('>') ||
-                   terminal?.textContent?.includes('#');
+            const terminal = document.querySelector(".xterm");
+            return (
+              terminal?.textContent?.includes("$") ||
+              terminal?.textContent?.includes(">") ||
+              terminal?.textContent?.includes("#")
+            );
           },
-          { timeout }
+          { timeout },
         );
       },
 
@@ -243,7 +260,7 @@ export class SubtaskDetailsPanel extends BasePage {
        * Get session ID (if available in DOM)
        */
       getSessionId: async (): Promise<string | null> => {
-        return this.terminalContainer.getAttribute('data-session-id');
+        return this.terminalContainer.getAttribute("data-session-id");
       },
     };
   }

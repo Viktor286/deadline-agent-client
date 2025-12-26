@@ -14,8 +14,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useSubtaskActions } from "@/hooks/useAppActions";
 import { SUBTASK_STATUSES } from "@/lib/constants";
-import { useSubtaskActions } from "@/store/selectors";
 import type { SubtaskStatus } from "@/store/types";
 
 interface SubtaskFormProps {
@@ -110,7 +110,11 @@ export function SubtaskForm({ taskId }: SubtaskFormProps) {
           </div>
 
           <div className="flex gap-2">
-            <Button data-testid="submit-subtask" type="submit" className="flex-1">
+            <Button
+              data-testid="submit-subtask"
+              type="submit"
+              className="flex-1"
+            >
               Add Subtask
             </Button>
             <Button

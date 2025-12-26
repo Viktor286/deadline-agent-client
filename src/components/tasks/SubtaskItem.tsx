@@ -7,13 +7,10 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useSubtaskActions, useUIActions } from "@/hooks/useAppActions";
 import { SUBTASK_STATUS_COLORS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import {
-  useSelectedSubtaskIdForTask,
-  useSubtaskActions,
-  useUIActions,
-} from "@/store/selectors";
+import { useSelectedSubtaskIdForTask } from "@/store/selectors";
 import type { Subtask } from "@/store/types";
 
 interface SubtaskItemProps {

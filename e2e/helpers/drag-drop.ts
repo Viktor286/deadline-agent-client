@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Locator, Page } from "@playwright/test";
 
 /**
  * Perform drag and drop operation using Playwright's mouse API
@@ -14,14 +14,14 @@ import type { Locator, Page } from '@playwright/test';
 export async function dragAndDrop(
   page: Page,
   sourceLocator: Locator,
-  targetLocator: Locator
+  targetLocator: Locator,
 ) {
   // Get bounding boxes for both elements
   const sourceBox = await sourceLocator.boundingBox();
   const targetBox = await targetLocator.boundingBox();
 
   if (!sourceBox || !targetBox) {
-    throw new Error('Source or target element not found or not visible');
+    throw new Error("Source or target element not found or not visible");
   }
 
   // Calculate center points
@@ -61,12 +61,12 @@ export async function dragByOffset(
   page: Page,
   sourceLocator: Locator,
   offsetX: number,
-  offsetY: number
+  offsetY: number,
 ) {
   const sourceBox = await sourceLocator.boundingBox();
 
   if (!sourceBox) {
-    throw new Error('Source element not found or not visible');
+    throw new Error("Source element not found or not visible");
   }
 
   const sourceX = sourceBox.x + sourceBox.width / 2;
@@ -90,13 +90,13 @@ export async function dragByOffset(
 export async function dragAbove(
   page: Page,
   sourceLocator: Locator,
-  targetLocator: Locator
+  targetLocator: Locator,
 ) {
   const sourceBox = await sourceLocator.boundingBox();
   const targetBox = await targetLocator.boundingBox();
 
   if (!sourceBox || !targetBox) {
-    throw new Error('Source or target element not found or not visible');
+    throw new Error("Source or target element not found or not visible");
   }
 
   const sourceX = sourceBox.x + sourceBox.width / 2;
@@ -121,13 +121,13 @@ export async function dragAbove(
 export async function dragBelow(
   page: Page,
   sourceLocator: Locator,
-  targetLocator: Locator
+  targetLocator: Locator,
 ) {
   const sourceBox = await sourceLocator.boundingBox();
   const targetBox = await targetLocator.boundingBox();
 
   if (!sourceBox || !targetBox) {
-    throw new Error('Source or target element not found or not visible');
+    throw new Error("Source or target element not found or not visible");
   }
 
   const sourceX = sourceBox.x + sourceBox.width / 2;

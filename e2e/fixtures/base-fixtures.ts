@@ -1,9 +1,9 @@
-import { test as base } from '@playwright/test';
-import { TaskListPanel } from '../page-objects/TaskListPanel';
-import { TaskDetailsPanel } from '../page-objects/TaskDetailsPanel';
-import { SubtaskDetailsPanel } from '../page-objects/SubtaskDetailsPanel';
-import { clearStorage } from '../helpers/storage';
-import { waitForHydration } from '../helpers/waiters';
+import { test as base } from "@playwright/test";
+import { clearStorage } from "../helpers/storage";
+import { waitForHydration } from "../helpers/waiters";
+import { SubtaskDetailsPanel } from "../page-objects/SubtaskDetailsPanel";
+import { TaskDetailsPanel } from "../page-objects/TaskDetailsPanel";
+import { TaskListPanel } from "../page-objects/TaskListPanel";
 
 /**
  * Custom fixtures for E2E tests
@@ -41,7 +41,7 @@ export const test = base.extend<CustomFixtures>({
    */
   cleanPage: async ({ page }, use) => {
     // Navigate to the app
-    await page.goto('/');
+    await page.goto("/");
 
     // Clear all storage
     await clearStorage(page);
@@ -83,4 +83,4 @@ export const test = base.extend<CustomFixtures>({
 /**
  * Export expect from Playwright for convenience
  */
-export { expect } from '@playwright/test';
+export { expect } from "@playwright/test";

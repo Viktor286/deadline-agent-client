@@ -5,8 +5,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { useSubtaskActions } from "@/hooks/useAppActions";
 import { formatDateTime } from "@/lib/taskUtils";
-import { useSubtaskActions } from "@/store/selectors";
 import type { SubtaskNote } from "@/store/types";
 
 interface SubtaskNotesProps {

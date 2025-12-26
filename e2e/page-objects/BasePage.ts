@@ -1,6 +1,6 @@
-import type { Page } from '@playwright/test';
-import { clearStorage } from '../helpers/storage';
-import { waitForHydration } from '../helpers/waiters';
+import type { Page } from "@playwright/test";
+import { clearStorage } from "../helpers/storage";
+import { waitForHydration } from "../helpers/waiters";
 
 /**
  * Base Page Object class
@@ -12,7 +12,7 @@ export class BasePage {
   /**
    * Navigate to a URL and wait for the page to be fully loaded
    */
-  async goto(path: string = '/') {
+  async goto(path: string = "/") {
     await this.page.goto(path);
     await this.waitForPageReady();
   }
@@ -50,7 +50,10 @@ export class BasePage {
    * Take a screenshot
    */
   async screenshot(name: string) {
-    await this.page.screenshot({ path: `test-results/screenshots/${name}.png`, fullPage: true });
+    await this.page.screenshot({
+      path: `test-results/screenshots/${name}.png`,
+      fullPage: true,
+    });
   }
 
   /**

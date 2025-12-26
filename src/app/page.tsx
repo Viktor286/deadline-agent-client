@@ -10,8 +10,8 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
+import { useProjectActions } from "@/hooks/useAppActions";
 import {
-  useProjectActions,
   useProjects,
   useSelectedProjectId,
   useSelectedSubtaskIdForTask,

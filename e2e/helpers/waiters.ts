@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Page } from "@playwright/test";
 
 /**
  * Wait for Next.js hydration and Zustand rehydration
@@ -6,16 +6,18 @@ import type { Page } from '@playwright/test';
  */
 export async function waitForHydration(page: Page) {
   // Wait for network to be idle (all resources loaded)
-  await page.waitForLoadState('networkidle');
+  await page.waitForLoadState("networkidle");
 
   // Wait for Zustand persist middleware to rehydrate state
   // This happens in a useEffect after initial render
   await page.waitForTimeout(200);
 
   // Optionally wait for a specific element that indicates app is ready
-  await page.waitForSelector('[data-hydrated="true"]', { timeout: 5000 }).catch(() => {
-    // Element might not exist, that's okay - the timeout above should be enough
-  });
+  await page
+    .waitForSelector('[data-hydrated="true"]', { timeout: 5000 })
+    .catch(() => {
+      // Element might not exist, that's okay - the timeout above should be enough
+    });
 }
 
 /**
@@ -24,16 +26,16 @@ export async function waitForHydration(page: Page) {
  */
 export async function waitForWebSocketConnection(
   page: Page,
-  timeout = 10000
+  timeout = 10000,
 ): Promise<boolean> {
   try {
     await page.waitForFunction(
       () => {
         // Access the terminal store's connection status
         const store = (window as any).__terminalStore?.getState?.();
-        return store?.connectionStatus === 'Connected';
+        return store?.connectionStatus === "Connected";
       },
-      { timeout }
+      { timeout },
     );
     return true;
   } catch {
@@ -49,7 +51,7 @@ export async function waitForTerminalOutput(
   page: Page,
   sessionId: string,
   expectedText: string,
-  timeout = 10000
+  timeout = 10000,
 ) {
   await page.waitForFunction(
     ({ sid, text }) => {
@@ -58,7 +60,7 @@ export async function waitForTerminalOutput(
       return terminal?.lastRenderedSnapshot?.includes(text) ?? false;
     },
     { sessionId: sid, expectedText: text },
-    { timeout }
+    { timeout },
   );
 }
 
@@ -70,7 +72,7 @@ export async function waitForLocalStorageUpdate(
   page: Page,
   key: string,
   predicate: (value: any) => boolean,
-  timeout = 5000
+  timeout = 5000,
 ): Promise<any> {
   const startTime = Date.now();
 
@@ -87,7 +89,9 @@ export async function waitForLocalStorageUpdate(
     await page.waitForTimeout(100);
   }
 
-  throw new Error(`LocalStorage condition not met within ${timeout}ms for key: ${key}`);
+  throw new Error(
+    `LocalStorage condition not met within ${timeout}ms for key: ${key}`,
+  );
 }
 
 /**
@@ -97,7 +101,7 @@ export async function waitForLocalStorageUpdate(
 export async function waitForTaskCount(
   page: Page,
   expectedCount: number,
-  timeout = 5000
+  timeout = 5000,
 ) {
   await page.waitForFunction(
     (count) => {
@@ -105,7 +109,7 @@ export async function waitForTaskCount(
       return taskCards.length === count;
     },
     expectedCount,
-    { timeout }
+    { timeout },
   );
 }
 
@@ -115,15 +119,17 @@ export async function waitForTaskCount(
 export async function waitForSubtaskCount(
   page: Page,
   expectedCount: number,
-  timeout = 5000
+  timeout = 5000,
 ) {
   await page.waitForFunction(
     (count) => {
-      const subtaskItems = document.querySelectorAll('[data-testid="subtask-item"]');
+      const subtaskItems = document.querySelectorAll(
+        '[data-testid="subtask-item"]',
+      );
       return subtaskItems.length === count;
     },
     expectedCount,
-    { timeout }
+    { timeout },
   );
 }
 
@@ -135,7 +141,7 @@ export async function waitForAttribute(
   selector: string,
   attribute: string,
   expectedValue: string,
-  timeout = 5000
+  timeout = 5000,
 ) {
   await page.waitForFunction(
     ({ sel, attr, val }) => {
@@ -143,6 +149,6 @@ export async function waitForAttribute(
       return element?.getAttribute(attr) === val;
     },
     { sel: selector, attr: attribute, val: expectedValue },
-    { timeout }
+    { timeout },
   );
 }

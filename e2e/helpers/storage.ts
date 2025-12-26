@@ -1,15 +1,18 @@
-import type { Page } from '@playwright/test';
+import type { Page } from "@playwright/test";
 
 /**
  * LocalStorage key used by Zustand persist middleware
  */
-const STORAGE_KEY = 'task-management-storage';
+const STORAGE_KEY = "task-management-storage";
 
 /**
  * Set task store state in LocalStorage
  * Useful for setting up test data before navigation
  */
-export async function setTaskStoreState(page: Page, state: Record<string, unknown>) {
+export async function setTaskStoreState(
+  page: Page,
+  state: Record<string, unknown>,
+) {
   await page.evaluate(
     ({ key, data }) => {
       const existing = localStorage.getItem(key);
@@ -18,11 +21,11 @@ export async function setTaskStoreState(page: Page, state: Record<string, unknow
         key,
         JSON.stringify({
           ...parsed,
-          state: { ...parsed.state, ...data }
-        })
+          state: { ...parsed.state, ...data },
+        }),
       );
     },
-    { key: STORAGE_KEY, data: state }
+    { key: STORAGE_KEY, data: state },
   );
 }
 

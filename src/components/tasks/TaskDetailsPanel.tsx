@@ -1,6 +1,7 @@
 "use client";
 
-import { useSelectedTask, useUIActions } from "@/store/selectors";
+import { useUIActions } from "@/hooks/useAppActions";
+import { useSelectedTask } from "@/store/selectors";
 import { SubtaskList } from "./SubtaskList";
 import { TaskHeader } from "./TaskHeader";
 

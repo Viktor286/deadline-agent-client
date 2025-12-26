@@ -10,23 +10,23 @@ function generateId(): string {
 
 // Test Project
 export const TEST_PROJECT = {
-  id: 'test-project-1',
-  name: 'E2E Test Project',
-  description: 'Project for E2E testing',
-  color: 'hsl(var(--chart-1))',
+  id: "test-project-1",
+  name: "E2E Test Project",
+  description: "Project for E2E testing",
+  color: "hsl(var(--chart-1))",
   createdAt: Date.now(),
 };
 
 // Test Task
 export const TEST_TASK = {
-  id: 'test-task-1',
-  taskCode: 'T001',
-  nodeLabel: 'M4' as const,
-  title: 'Test Task',
-  priority: 'high' as const,
-  taskType: 'Feature' as const,
-  scope: 'E2E Testing',
-  projectId: 'test-project-1',
+  id: "test-task-1",
+  taskCode: "T001",
+  nodeLabel: "M4" as const,
+  title: "Test Task",
+  priority: "high" as const,
+  taskType: "Feature" as const,
+  scope: "E2E Testing",
+  projectId: "test-project-1",
   position: 1000,
   startedAt: Date.now(),
   difficulty: 5,
@@ -36,11 +36,11 @@ export const TEST_TASK = {
 
 // Test Subtask
 export const TEST_SUBTASK = {
-  id: 'test-subtask-1',
-  taskId: 'test-task-1',
-  title: 'Test Subtask',
-  description: 'Test Description',
-  status: 'planned' as const,
+  id: "test-subtask-1",
+  taskId: "test-task-1",
+  title: "Test Subtask",
+  description: "Test Description",
+  status: "planned" as const,
   notes: [],
   startedAt: Date.now(),
   position: 1000,
@@ -51,7 +51,9 @@ export const TEST_SUBTASK = {
 /**
  * Create a test project with custom values
  */
-export function createTestProject(overrides: Partial<typeof TEST_PROJECT> = {}) {
+export function createTestProject(
+  overrides: Partial<typeof TEST_PROJECT> = {},
+) {
   return {
     ...TEST_PROJECT,
     id: generateId(),
@@ -65,13 +67,13 @@ export function createTestProject(overrides: Partial<typeof TEST_PROJECT> = {}) 
  */
 export function createTestTask(
   projectId: string,
-  overrides: Partial<Omit<typeof TEST_TASK, 'projectId'>> = {}
+  overrides: Partial<Omit<typeof TEST_TASK, "projectId">> = {},
 ) {
   return {
     ...TEST_TASK,
     id: generateId(),
     projectId,
-    taskCode: `T${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`,
+    taskCode: `T${String(Math.floor(Math.random() * 1000)).padStart(3, "0")}`,
     createdAt: Date.now(),
     updatedAt: Date.now(),
     ...overrides,
@@ -83,7 +85,7 @@ export function createTestTask(
  */
 export function createTestSubtask(
   taskId: string,
-  overrides: Partial<Omit<typeof TEST_SUBTASK, 'taskId'>> = {}
+  overrides: Partial<Omit<typeof TEST_SUBTASK, "taskId">> = {},
 ) {
   return {
     ...TEST_SUBTASK,
@@ -111,33 +113,33 @@ export function createTestNote(content: string) {
  * Create a complete test data set with project, tasks, and subtasks
  */
 export function createTestDataSet() {
-  const project = createTestProject({ name: 'Test Project' });
+  const project = createTestProject({ name: "Test Project" });
 
   const task1 = createTestTask(project.id, {
-    title: 'Task 1',
-    priority: 'high',
-    taskType: 'Feature',
+    title: "Task 1",
+    priority: "high",
+    taskType: "Feature",
   });
 
   const task2 = createTestTask(project.id, {
-    title: 'Task 2',
-    priority: 'medium',
-    taskType: 'Bugfix',
+    title: "Task 2",
+    priority: "medium",
+    taskType: "Bugfix",
   });
 
   const subtask1 = createTestSubtask(task1.id, {
-    title: 'Subtask 1',
-    status: 'planned',
+    title: "Subtask 1",
+    status: "planned",
   });
 
   const subtask2 = createTestSubtask(task1.id, {
-    title: 'Subtask 2',
-    status: 'in_progress',
+    title: "Subtask 2",
+    status: "in_progress",
   });
 
   const subtask3 = createTestSubtask(task2.id, {
-    title: 'Subtask 3',
-    status: 'done',
+    title: "Subtask 3",
+    status: "done",
   });
 
   return {

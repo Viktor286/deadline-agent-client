@@ -13,13 +13,9 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { useSubtaskActions, useUIActions } from "@/hooks/useAppActions";
 import { SUBTASK_STATUSES } from "@/lib/constants";
-import {
-  useSelectedSubtask,
-  useSubtaskActions,
-  useSubtasksByTask,
-  useUIActions,
-} from "@/store/selectors";
+import { useSelectedSubtask, useSubtasksByTask } from "@/store/selectors";
 import type { SubtaskStatus } from "@/store/types";
 import { DiagramContainer } from "./DiagramContainer";
 import { SubtaskNotes } from "./SubtaskNotes";

@@ -4,7 +4,8 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useSelectedProjectId, useTaskActions } from "@/store/selectors";
+import { useTaskActions } from "@/hooks/useAppActions";
+import { useSelectedProjectId } from "@/store/selectors";
 
 interface TaskQuickAddFormProps {
   className?: string;

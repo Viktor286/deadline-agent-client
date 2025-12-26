@@ -5,12 +5,9 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
+import { useUIActions } from "@/hooks/useAppActions";
 import { useDragAndDrop } from "@/hooks/useDragAndDrop";
-import {
-  useSelectedTaskId,
-  useTasksByProject,
-  useUIActions,
-} from "@/store/selectors";
+import { useSelectedTaskId, useTasksByProject } from "@/store/selectors";
 import { EmptyState } from "./EmptyState";
 import { TaskCard } from "./TaskCard";
 import { TaskQuickAddForm } from "./TaskQuickAddForm";
