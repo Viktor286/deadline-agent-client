@@ -3,6 +3,8 @@
  * Provides utilities to create test projects, tasks, and subtasks
  */
 
+import type { TaskStore } from "@/store/types";
+
 // Helper to generate unique IDs
 function generateId(): string {
   return `test-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
@@ -23,8 +25,8 @@ export const TEST_TASK = {
   taskCode: "T001",
   nodeLabel: "M4" as const,
   title: "Test Task",
-  priority: "high" as const,
-  taskType: "Feature" as const,
+  priority: "high" as "high" | "medium" | "low",
+  taskType: "Feature" as "Feature" | "Bugfix" | "Refactor" | "Chore",
   scope: "E2E Testing",
   projectId: "test-project-1",
   position: 1000,
@@ -40,7 +42,7 @@ export const TEST_SUBTASK = {
   taskId: "test-task-1",
   title: "Test Subtask",
   description: "Test Description",
-  status: "planned" as const,
+  status: "planned" as "planned" | "in_progress" | "done" | "on_hold",
   notes: [],
   startedAt: Date.now(),
   position: 1000,
@@ -152,7 +154,18 @@ export function createTestDataSet() {
 /**
  * Create a minimal task store state for testing
  */
-export function createTestStoreState(overrides: any = {}) {
+type TaskStoreState = Pick<
+  TaskStore,
+  | "projects"
+  | "tasks"
+  | "subtasks"
+  | "taskCodeCounter"
+  | "selectedProjectId"
+  | "selectedTaskId"
+  | "selectedSubtaskIdByTask"
+>;
+
+export function createTestStoreState(overrides: Partial<TaskStoreState> = {}) {
   const { project, tasks, subtasks } = createTestDataSet();
 
   return {

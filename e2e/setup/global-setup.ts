@@ -28,7 +28,7 @@ async function globalSetup() {
 
       // Check WebSocket connection status
       const wsStatus = await page.evaluate(() => {
-        const store = (window as any).__terminalStore?.getState?.();
+        const store = window.__terminalStore?.getState?.();
         return store?.connectionStatus ?? "Unknown";
       });
 
@@ -41,7 +41,7 @@ async function globalSetup() {
         console.log("⚠  To run terminal tests, start the WebSocket server:");
         console.log("   node server.js (or equivalent)\n");
       }
-    } catch (error) {
+    } catch (_error) {
       console.log("⚠  Could not check WebSocket server status");
       console.log("⚠  Terminal tests may be skipped\n");
     }

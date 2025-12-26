@@ -1,4 +1,4 @@
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { BasePage } from "./BasePage";
 
 /**
@@ -21,7 +21,7 @@ export class SubtaskDetailsPanel extends BasePage {
   readonly terminalContainer: Locator;
   readonly createTerminalButton: Locator;
 
-  constructor(page) {
+  constructor(page: Page) {
     super(page);
 
     // Subtask details
@@ -236,7 +236,7 @@ export class SubtaskDetailsPanel extends BasePage {
             this.terminalContainer.locator('[data-testid="terminal-output"]'),
           );
 
-        return xtermElement.textContent() || "";
+        return (await xtermElement.textContent()) || "";
       },
 
       /**

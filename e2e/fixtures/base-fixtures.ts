@@ -1,4 +1,4 @@
-import { test as base } from "@playwright/test";
+import { test as base, type Page } from "@playwright/test";
 import { clearStorage } from "../helpers/storage";
 import { waitForHydration } from "../helpers/waiters";
 import { SubtaskDetailsPanel } from "../page-objects/SubtaskDetailsPanel";
@@ -14,7 +14,7 @@ type CustomFixtures = {
   /**
    * Clean page that navigates to the app and clears storage
    */
-  cleanPage: any;
+  cleanPage: Page;
 
   /**
    * Task List Panel page object (left panel)

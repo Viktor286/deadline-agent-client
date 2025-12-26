@@ -32,7 +32,7 @@ export async function waitForWebSocketConnection(
     await page.waitForFunction(
       () => {
         // Access the terminal store's connection status
-        const store = (window as any).__terminalStore?.getState?.();
+        const store = window.__terminalStore?.getState?.();
         return store?.connectionStatus === "Connected";
       },
       { timeout },
@@ -55,11 +55,11 @@ export async function waitForTerminalOutput(
 ) {
   await page.waitForFunction(
     ({ sid, text }) => {
-      const store = (window as any).__terminalStore?.getState?.();
+      const store = window.__terminalStore?.getState?.();
       const terminal = store?.terminals?.get(sid);
       return terminal?.lastRenderedSnapshot?.includes(text) ?? false;
     },
-    { sessionId: sid, expectedText: text },
+    { sid: sessionId, text: expectedText },
     { timeout },
   );
 }
@@ -68,12 +68,12 @@ export async function waitForTerminalOutput(
  * Wait for localStorage to be updated with a specific condition
  * Uses a predicate function to check the value
  */
-export async function waitForLocalStorageUpdate(
+export async function waitForLocalStorageUpdate<T = unknown>(
   page: Page,
   key: string,
-  predicate: (value: any) => boolean,
+  predicate: (value: T) => boolean,
   timeout = 5000,
-): Promise<any> {
+): Promise<T> {
   const startTime = Date.now();
 
   while (Date.now() - startTime < timeout) {
@@ -82,8 +82,8 @@ export async function waitForLocalStorageUpdate(
       return item ? JSON.parse(item) : null;
     }, key);
 
-    if (predicate(value)) {
-      return value;
+    if (predicate(value as T)) {
+      return value as T;
     }
 
     await page.waitForTimeout(100);

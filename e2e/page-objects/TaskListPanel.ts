@@ -1,4 +1,4 @@
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { BasePage } from "./BasePage";
 
 /**
@@ -13,7 +13,7 @@ export class TaskListPanel extends BasePage {
   // Locator for task cards container
   readonly taskCards: Locator;
 
-  constructor(page) {
+  constructor(page: Page) {
     super(page);
 
     // Quick add form locators (will use data-testid after we add them)

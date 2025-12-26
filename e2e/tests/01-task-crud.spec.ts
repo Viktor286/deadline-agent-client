@@ -40,7 +40,6 @@ test.describe("Task CRUD Operations", () => {
   });
 
   test("should select task and show details", async ({
-    page,
     taskListPanel,
     taskDetailsPanel,
   }) => {

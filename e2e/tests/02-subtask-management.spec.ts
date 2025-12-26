@@ -158,7 +158,6 @@ test.describe("Subtask Management", () => {
   });
 
   test("should show progress based on subtask statuses", async ({
-    page,
     taskDetailsPanel,
     subtaskDetailsPanel,
   }) => {

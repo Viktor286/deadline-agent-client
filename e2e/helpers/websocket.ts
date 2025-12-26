@@ -40,7 +40,7 @@ export async function waitForWebSocketConnection(
   try {
     await page.waitForFunction(
       () => {
-        const store = (window as any).__terminalStore?.getState?.();
+        const store = window.__terminalStore?.getState?.();
         return store?.connectionStatus === "Connected";
       },
       { timeout },
@@ -56,7 +56,7 @@ export async function waitForWebSocketConnection(
  */
 export async function getWebSocketStatus(page: Page): Promise<string | null> {
   return page.evaluate(() => {
-    const store = (window as any).__terminalStore?.getState?.();
+    const store = window.__terminalStore?.getState?.();
     return store?.connectionStatus ?? null;
   });
 }
@@ -66,7 +66,7 @@ export async function getWebSocketStatus(page: Page): Promise<string | null> {
  */
 export async function getActiveSessions(page: Page): Promise<string[]> {
   return page.evaluate(() => {
-    const store = (window as any).__terminalStore?.getState?.();
+    const store = window.__terminalStore?.getState?.();
     const terminals = store?.terminals;
     return terminals ? Array.from(terminals.keys()) : [];
   });
@@ -80,7 +80,7 @@ export async function hasSession(
   sessionId: string,
 ): Promise<boolean> {
   return page.evaluate((sid) => {
-    const store = (window as any).__terminalStore?.getState?.();
+    const store = window.__terminalStore?.getState?.();
     return store?.terminals?.has(sid) ?? false;
   }, sessionId);
 }
@@ -95,7 +95,7 @@ export async function waitForSessionCreated(
 ) {
   await page.waitForFunction(
     (sid) => {
-      const store = (window as any).__terminalStore?.getState?.();
+      const store = window.__terminalStore?.getState?.();
       return store?.terminals?.has(sid);
     },
     sessionId,
@@ -113,7 +113,7 @@ export async function waitForSessionDestroyed(
 ) {
   await page.waitForFunction(
     (sid) => {
-      const store = (window as any).__terminalStore?.getState?.();
+      const store = window.__terminalStore?.getState?.();
       return !store?.terminals?.has(sid);
     },
     sessionId,
@@ -129,7 +129,7 @@ export async function getTerminalOutput(
   sessionId: string,
 ): Promise<string | null> {
   return page.evaluate((sid) => {
-    const store = (window as any).__terminalStore?.getState?.();
+    const store = window.__terminalStore?.getState?.();
     const terminal = store?.terminals?.get(sid);
     return terminal?.lastRenderedSnapshot ?? null;
   }, sessionId);

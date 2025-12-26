@@ -1,4 +1,4 @@
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { BasePage } from "./BasePage";
 
 /**
@@ -22,7 +22,7 @@ export class TaskDetailsPanel extends BasePage {
   // Subtask list locators
   readonly subtaskItems: Locator;
 
-  constructor(page) {
+  constructor(page: Page) {
     super(page);
 
     // Task header (will be refined after adding data-testid)
