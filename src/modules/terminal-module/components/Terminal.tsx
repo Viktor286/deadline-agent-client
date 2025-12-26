@@ -35,6 +35,8 @@ export function Terminal({
 
   useTerminal(containerRef as React.RefObject<HTMLDivElement>, sessionId);
 
+  console.log(`[Terminal] Rendering ${sessionId}`);
+
   const { handleMouseDown, isResizing } = useTerminalResize(
     wrapperRef as React.RefObject<HTMLDivElement>,
     sessionId,

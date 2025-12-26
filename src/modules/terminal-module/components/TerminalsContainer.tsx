@@ -21,6 +21,8 @@ export function TerminalsContainer({ subtaskId }: TerminalsContainerProps) {
     })),
   );
 
+  console.log(`[TerminalsContainer] Rendering for ${subtaskId}. Terminals: ${terminals.length}`);
+
   return (
     <div id="terminals-container" className="flex flex-col gap-2">
       {terminals.map((terminal) => (

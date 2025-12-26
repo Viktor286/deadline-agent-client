@@ -215,6 +215,13 @@ export const useTerminalStore = create<TerminalStore>()(
         const fitAddon = new FitAddon();
         term.loadAddon(fitAddon);
 
+        // INITIALIZE DOM: Open in an off-screen container immediately
+        // This ensures the DOM structure exists and is never destroyed/re-created
+        const offscreenContainer = document.createElement("div");
+        offscreenContainer.style.width = "100%";
+        offscreenContainer.style.height = "100%";
+        term.open(offscreenContainer);
+
         // Setup input handler to send data to server
         term.onData((data) => {
           get().logUI(`${sessionId}.onData`, data);
@@ -314,6 +321,8 @@ export const useTerminalStore = create<TerminalStore>()(
        * Called when React component mounts
        */
       attachTerminal: (sessionId: string, container: HTMLDivElement) => {
+        console.log(`[attachTerminal] Called for ${sessionId}`);
+        get().logUI("terminal.attach_called", { sessionId });
         let terminal = get().terminals.get(sessionId);
 
         if (!terminal) {
@@ -335,28 +344,44 @@ export const useTerminalStore = create<TerminalStore>()(
         // Helper to perform the actual mounting
         const mountTerminal = () => {
           try {
-            // Only open if not already attached to this container
-            // xterm.element check helps verify if it's really in the DOM
-            if (terminal?.terminal.element?.parentElement !== container) {
-              terminal?.terminal.open(container);
+            console.log(`[attachTerminal] Moving ${sessionId} to container`, container);
+            
+            // CRITICAL CHANGE: We do NOT call terminal.open() again.
+            // We simply move the ALREADY EXISTING DOM element to the new container.
+            if (terminal?.terminal.element) {
+              container.appendChild(terminal.terminal.element);
+            } else {
+               // Fallback if somehow element is missing (should not happen with new createTerminal)
+               console.warn("Terminal element missing, calling open()");
+               terminal?.terminal.open(container);
+            }
+            
+            // Immediate wake-up sequence
+            try {
+              // Now that it is in the DOM, we can fit and refresh
               
-              // Force fit and refresh immediately after opening
-              try {
-                terminal?.fitAddon.fit();
-                terminal?.terminal.refresh(0, Math.max(0, (terminal?.terminal.rows || 0) - 1));
-              } catch (e) {
-                // Ignore fit errors on initial mount
+              // @ts-ignore
+              if (typeof terminal.terminal.clearTextureAtlas === 'function') {
+                // @ts-ignore
+                terminal.terminal.clearTextureAtlas();
               }
 
-              // Send initial dimensions
-              if (terminal?.terminal) {
-                const { cols, rows } = terminal.terminal;
-                get().sendMessage({ type: "resize", sessionId, cols, rows });
-                get().logUI("terminal.resize.initial", { sessionId, cols, rows });
-              }
+              terminal.fitAddon.fit();
+              terminal.terminal.refresh(0, Math.max(0, terminal.terminal.rows - 1));
+              terminal.terminal.focus();
+            } catch (e) {
+              console.warn("Terminal wake-up failed:", e);
             }
+
+            // Send initial dimensions
+            if (terminal?.terminal) {
+              const { cols, rows } = terminal.terminal;
+              get().sendMessage({ type: "resize", sessionId, cols, rows });
+              get().logUI("terminal.resize.initial", { sessionId, cols, rows });
+            }
+
           } catch (e) {
-            console.error(`[${sessionId}] Failed to open terminal:`, e);
+            console.error(`[${sessionId}] Failed to mount terminal:`, e);
           }
         };
 
@@ -520,7 +545,22 @@ export const useTerminalStore = create<TerminalStore>()(
       writeToTerminal: (sessionId: string, data: string) => {
         const terminal = get().terminals.get(sessionId);
         if (!terminal) {
-          console.warn(`Terminal ${sessionId} not found for write`);
+          // Debugging: Log available keys to find mismatch
+          const availableKeys = Array.from(get().terminals.keys());
+          console.warn(
+            `Terminal ${sessionId} not found for write. Available:`, 
+            availableKeys
+          );
+          
+          // Try to find a fuzzy match (in case of prefix/suffix issues)
+          const match = availableKeys.find(k => k.includes(sessionId) || sessionId.includes(k));
+          if (match) {
+             console.warn(`Found fuzzy match: ${match}. Writing there instead.`);
+             const fuzzyTerm = get().terminals.get(match);
+             fuzzyTerm?.terminal.write(data);
+             return;
+          }
+          
           return;
         }
 
