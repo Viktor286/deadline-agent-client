@@ -36,7 +36,8 @@ export type ClientMessage =
     }
   | { type: "destroy_session"; sessionId: string }
   | { type: "list_sessions" }
-  | { type: "resize"; sessionId: string; cols: number; rows: number };
+  | { type: "resize"; sessionId: string; cols: number; rows: number }
+  | { type: "reattach_session"; sessionId: string };
 
 export type ServerMessage =
   | { type: "info"; text: string }
@@ -47,4 +48,5 @@ export type ServerMessage =
   | {
       type: "session_list";
       sessions: Array<{ sessionId: string; command: string; pid: number }>;
-    };
+    }
+  | { type: "session_reattached"; sessionId: string; scrollback: string };

@@ -1,4 +1,5 @@
 import type { FitAddon } from "@xterm/addon-fit";
+import type { SerializeAddon } from "@xterm/addon-serialize";
 import type { Terminal } from "@xterm/xterm";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
@@ -57,6 +58,8 @@ function debounce<T extends (...args: unknown[]) => void>(
  */
 export interface TerminalMetadata {
   customDimensions?: { width: number; height: number };
+  snapshot?: string; // Serialized terminal content
+  timestamp?: number;
 }
 
 /**
@@ -68,12 +71,14 @@ export interface PersistentTerminal {
   pid: number;
   terminal: Terminal;
   fitAddon: FitAddon;
+  serializeAddon: SerializeAddon;
   isAttached: boolean;
   containerRef: HTMLDivElement | null;
   lastDimensions: { width: number; height: number };
   customDimensions?: { width: number; height: number };
   resizeObserver: ResizeObserver | null;
   debouncedFit: ((() => void) & { cancel: () => void }) | null;
+  saveSnapshot: ((() => void) & { cancel: () => void }) | null;
   renderTimerRef: number;
   lastRenderedSnapshot: string;
 }
@@ -222,6 +227,7 @@ export const useTerminalStore = create<TerminalStore>()(
         // Dynamically import xterm only on the client
         const { Terminal } = await import("@xterm/xterm");
         const { FitAddon } = await import("@xterm/addon-fit");
+        const { SerializeAddon } = await import("@xterm/addon-serialize");
 
         // Check for pending theme
         const pendingTheme = state.pendingThemes.get(sessionId);
@@ -235,6 +241,7 @@ export const useTerminalStore = create<TerminalStore>()(
             background: "#000000",
             foreground: "#ffffff",
           },
+          allowProposedApi: true,
         });
 
         // Remove theme from pending after use
@@ -248,6 +255,9 @@ export const useTerminalStore = create<TerminalStore>()(
 
         const fitAddon = new FitAddon();
         term.loadAddon(fitAddon);
+
+        const serializeAddon = new SerializeAddon();
+        term.loadAddon(serializeAddon);
 
         // INITIALIZE DOM: Open in an off-screen container immediately
         // This ensures the DOM structure exists and is never destroyed/re-created
@@ -265,6 +275,38 @@ export const useTerminalStore = create<TerminalStore>()(
         // Check for persisted metadata
         const metadata = get().terminalMetadata[sessionId];
 
+        // Restore snapshot if available
+        if (metadata?.snapshot) {
+          get().logUI("terminal.restore_snapshot", {
+            sessionId,
+            length: metadata.snapshot.length,
+          });
+          try {
+            term.write(metadata.snapshot);
+          } catch (_e) {
+            // Ignore snapshot write errors
+          }
+        }
+
+        // Snapshot saver debounce
+        const saveSnapshot = debounce(() => {
+          const content = serializeAddon.serialize();
+          // Limit snapshot size to avoid localStorage quotas (e.g. 100KB)
+          const truncated =
+            content.length > 100000 ? content.slice(-100000) : content;
+
+          set((state) => ({
+            terminalMetadata: {
+              ...state.terminalMetadata,
+              [sessionId]: {
+                ...state.terminalMetadata[sessionId],
+                snapshot: truncated,
+                timestamp: Date.now(),
+              },
+            },
+          }));
+        }, 2000); // Save every 2 seconds of activity
+
         // Create persistent terminal object
         const persistentTerminal: PersistentTerminal = {
           sessionId,
@@ -272,12 +314,14 @@ export const useTerminalStore = create<TerminalStore>()(
           pid,
           terminal: term,
           fitAddon,
+          serializeAddon,
           isAttached: false,
           containerRef: null,
           lastDimensions: { width: 0, height: 0 },
           customDimensions: metadata?.customDimensions,
           resizeObserver: null,
           debouncedFit: null,
+          saveSnapshot,
           renderTimerRef: 0,
           lastRenderedSnapshot: "",
         };
@@ -286,6 +330,9 @@ export const useTerminalStore = create<TerminalStore>()(
         // NOTE: This callback intentionally mutates renderTimerRef and lastRenderedSnapshot
         // for performance. These hot-path values don't need to trigger React re-renders.
         term.onRender(() => {
+          // Trigger snapshot save
+          saveSnapshot();
+
           const pt = get().terminals.get(sessionId);
           if (!pt) return;
 
@@ -334,6 +381,11 @@ export const useTerminalStore = create<TerminalStore>()(
         // Clean up timers
         if (terminal.renderTimerRef) {
           clearTimeout(terminal.renderTimerRef);
+        }
+
+        // Cancel snapshot saver
+        if (terminal.saveSnapshot) {
+          terminal.saveSnapshot.cancel();
         }
 
         // Dispose xterm instance
@@ -886,6 +938,7 @@ export const useTerminalStore = create<TerminalStore>()(
               count: msg.sessions.length,
               sessions: msg.sessions,
             });
+
             // Recreate terminals from server session list
             msg.sessions.forEach((session) => {
               if (!get().terminals.has(session.sessionId)) {
@@ -905,12 +958,28 @@ export const useTerminalStore = create<TerminalStore>()(
                     );
                     get().logUI("error.recreate_terminal", e);
                   });
+                  
+                // Re-attach to session on server side to claim ownership/subscription
+                // and request latest scrollback
+                get().sendMessage({ type: "reattach_session", sessionId: session.sessionId });
+
               } else {
                 get().logUI("session_list.exists", {
                   sessionId: session.sessionId,
                 });
               }
             });
+            break;
+          }
+
+          case "session_reattached": {
+            const terminal = get().terminals.get(msg.sessionId);
+            if (terminal && msg.scrollback) {
+               get().logUI("session_reattached", { sessionId: msg.sessionId, length: msg.scrollback.length });
+               // Clear local buffer (which might be from snapshot) and replace with authoritative server history
+               terminal.terminal.reset();
+               terminal.terminal.write(msg.scrollback);
+            }
             break;
           }
 
