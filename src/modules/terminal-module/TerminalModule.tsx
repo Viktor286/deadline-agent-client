@@ -194,7 +194,7 @@ export function TerminalModule({
   return (
     <div className={`terminal-module ${className}`}>
       <div className="text-center text-sm text-gray-400">
-        {connectionStatus} <span className="text-[10px] opacity-50">(v2.1)</span>
+        {connectionStatus}
       </div>
 
       {showSessionControls && (

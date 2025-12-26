@@ -321,7 +321,6 @@ export const useTerminalStore = create<TerminalStore>()(
        * Called when React component mounts
        */
       attachTerminal: (sessionId: string, container: HTMLDivElement) => {
-        console.log(`[attachTerminal] Called for ${sessionId}`);
         get().logUI("terminal.attach_called", { sessionId });
         let terminal = get().terminals.get(sessionId);
 
@@ -344,22 +343,17 @@ export const useTerminalStore = create<TerminalStore>()(
         // Helper to perform the actual mounting
         const mountTerminal = () => {
           try {
-            console.log(`[attachTerminal] Moving ${sessionId} to container`, container);
-            
             // CRITICAL CHANGE: We do NOT call terminal.open() again.
             // We simply move the ALREADY EXISTING DOM element to the new container.
             if (terminal?.terminal.element) {
               container.appendChild(terminal.terminal.element);
             } else {
-               // Fallback if somehow element is missing (should not happen with new createTerminal)
-               console.warn("Terminal element missing, calling open()");
+               // Fallback if somehow element is missing
                terminal?.terminal.open(container);
             }
             
-            // Immediate wake-up sequence
+            // Wake-up sequence
             try {
-              // Now that it is in the DOM, we can fit and refresh
-              
               // @ts-ignore
               if (typeof terminal.terminal.clearTextureAtlas === 'function') {
                 // @ts-ignore
@@ -370,7 +364,7 @@ export const useTerminalStore = create<TerminalStore>()(
               terminal.terminal.refresh(0, Math.max(0, terminal.terminal.rows - 1));
               terminal.terminal.focus();
             } catch (e) {
-              console.warn("Terminal wake-up failed:", e);
+              // Ignore minor wake-up errors
             }
 
             // Send initial dimensions
@@ -545,22 +539,16 @@ export const useTerminalStore = create<TerminalStore>()(
       writeToTerminal: (sessionId: string, data: string) => {
         const terminal = get().terminals.get(sessionId);
         if (!terminal) {
-          // Debugging: Log available keys to find mismatch
-          const availableKeys = Array.from(get().terminals.keys());
-          console.warn(
-            `Terminal ${sessionId} not found for write. Available:`, 
-            availableKeys
-          );
-          
           // Try to find a fuzzy match (in case of prefix/suffix issues)
+          const availableKeys = Array.from(get().terminals.keys());
           const match = availableKeys.find(k => k.includes(sessionId) || sessionId.includes(k));
           if (match) {
-             console.warn(`Found fuzzy match: ${match}. Writing there instead.`);
              const fuzzyTerm = get().terminals.get(match);
              fuzzyTerm?.terminal.write(data);
              return;
           }
           
+          console.warn(`Terminal ${sessionId} not found for write`);
           return;
         }
 

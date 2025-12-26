@@ -14,13 +14,11 @@ export function useTerminal(
   const { attachTerminal, detachTerminal } = useTerminalStore();
 
   useEffect(() => {
-    console.log(`[useTerminal] Effect for ${sessionId}, container:`, containerRef.current);
     if (containerRef.current) {
       attachTerminal(sessionId, containerRef.current);
     }
 
     return () => {
-      console.log(`[useTerminal] Cleanup for ${sessionId}`);
       detachTerminal(sessionId);
     };
   }, [sessionId, attachTerminal, detachTerminal, containerRef.current]);
