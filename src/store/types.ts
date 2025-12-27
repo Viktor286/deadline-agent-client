@@ -29,6 +29,7 @@ export interface Subtask {
   title: string;
   description: string;
   status: SubtaskStatus;
+  cwd?: string;
   notes: SubtaskNote[];
   startedAt: number;
   createdAt: number;
@@ -44,6 +45,7 @@ export interface Task {
   priority: Priority;
   position: number;
   taskType: TaskType;
+  cwd?: string;
   scope: string;
   projectId: string;
   startedAt: number;

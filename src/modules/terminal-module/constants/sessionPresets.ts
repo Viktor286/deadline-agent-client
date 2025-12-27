@@ -1,4 +1,9 @@
 import {
+  SECONDARY_SERVER_CONFIG,
+  TERMINAL_SERVER_CONFIG,
+  TERTIARY_SERVER_CONFIG,
+} from "@/config/server";
+import {
   DRACULA,
   GITHUB_DARK,
   MONOKAI_PRO,
@@ -7,11 +12,6 @@ import {
   TOKYO_NIGHT,
 } from "../themes";
 import type { TerminalTheme } from "../types/messages";
-import {
-  SECONDARY_SERVER_CONFIG,
-  TERMINAL_SERVER_CONFIG,
-  TERTIARY_SERVER_CONFIG,
-} from "@/config/server";
 
 export interface SessionPreset {
   id: string;

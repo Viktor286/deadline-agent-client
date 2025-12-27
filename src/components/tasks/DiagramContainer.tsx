@@ -4,12 +4,12 @@ import { Maximize2, Minimize2 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import {
   SECONDARY_SERVER_CONFIG,
   TERMINAL_SERVER_CONFIG,
   TERTIARY_SERVER_CONFIG,
 } from "@/config/server";
+import { cn } from "@/lib/utils";
 
 // Dynamic import to avoid SSR issues with xterm.js
 const TerminalModule = dynamic(
@@ -93,12 +93,6 @@ export function DiagramContainer({
                   name: "Server B",
                   url: SECONDARY_SERVER_CONFIG.url,
                   color: "#10b981", // green
-                },
-                {
-                  id: "local-3003",
-                  name: "Server C",
-                  url: TERTIARY_SERVER_CONFIG.url,
-                  color: "#8b5cf6", // purple
                 },
               ]}
               subtaskId={subtaskId}

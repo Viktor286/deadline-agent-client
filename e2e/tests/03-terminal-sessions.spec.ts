@@ -1,3 +1,4 @@
+import { TERMINAL_SERVER_CONFIG } from "@/config/server";
 import { expect, test } from "../fixtures/base-fixtures";
 import { clearStorage, setTaskStoreState } from "../helpers/storage";
 import { waitForHydration, waitForTerminalOutput } from "../helpers/waiters";
@@ -9,7 +10,6 @@ import {
   waitForSessionDestroyed,
   waitForWebSocketConnection,
 } from "../helpers/websocket";
-import { TERMINAL_SERVER_CONFIG } from "@/config/server";
 
 test.describe("Terminal Sessions", () => {
   test.describe.configure({ mode: "serial" });

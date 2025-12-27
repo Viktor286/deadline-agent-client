@@ -104,7 +104,7 @@ export function TerminalModule({
   // biome-ignore lint/correctness/useExhaustiveDependencies: JSON.stringify is used for deep comparison
   const serverConfigs = useMemo<ServerConfig[]>(() => {
     if (servers) return servers;
-    
+
     const targetUrl = wsUrl || TERMINAL_SERVER_CONFIG.url;
     return [
       {

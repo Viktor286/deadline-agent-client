@@ -1,4 +1,11 @@
-import { type FormEvent, useCallback, useRef, useState } from "react";
+import {
+  type FormEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { useSubtask, useTask } from "@/store/selectors";
 import {
   SESSION_PRESETS,
   type SessionPreset,
@@ -33,12 +40,28 @@ export function SessionControlsContainer({
   onCreateSession,
   onDestroySession,
 }: SessionControlsContainerProps) {
+  // Get context
+  const subtask = useSubtask(subtaskId);
+  const task = useTask(subtask?.taskId ?? null);
+
+  // Calculate effective CWD
+  // Order: Subtask CWD > Task CWD > undefined
+  const effectiveCwd = subtask?.cwd || task?.cwd || "";
+
   // Local UI state
   const [command, setCommand] = useState("opencode");
   const [args, setArgs] = useState("");
   const [sessionName, setSessionName] = useState("");
+  const [cwd, setCwd] = useState(effectiveCwd);
   const [selectedServerId, setSelectedServerId] = useState<string>("");
   const [selectedTheme, setSelectedTheme] = useState<string>("default");
+
+  // Sync CWD when effective CWD changes (e.g. switching subtasks)
+  // Only update if the user hasn't typed a custom value (or we could just overwrite?)
+  // For now, let's overwrite to ensure context switching updates the default.
+  useEffect(() => {
+    setCwd(effectiveCwd);
+  }, [effectiveCwd]);
 
   // Cache for terminals to prevent infinite loops
   const previousTerminalsRef = useRef<
@@ -91,18 +114,19 @@ export function SessionControlsContainer({
         ? args.split(" ").filter(Boolean)
         : undefined;
       const finalSessionName = sessionName.trim() || undefined;
+      const finalCwd = cwd.trim() || undefined;
       const targetServerId = selectedServerId || defaultServerId || undefined;
 
       onCreateSession(
         command.trim(),
         parsedArgs,
         finalSessionName,
-        undefined, // cwd
+        finalCwd,
         undefined, // theme
         targetServerId,
       );
 
-      // Reset form
+      // Reset form (keep CWD as is or reset to effective? Keep as is for repeated commands)
       setCommand("");
       setArgs("");
       setSessionName("");
@@ -111,6 +135,7 @@ export function SessionControlsContainer({
       command,
       args,
       sessionName,
+      cwd,
       selectedServerId,
       defaultServerId,
       onCreateSession,
@@ -144,11 +169,23 @@ export function SessionControlsContainer({
         targetServerId = defaultServerId || undefined;
       }
 
+      // Determine CWD:
+      // 1. UI Input (if changed from effective default? - tricky. Let's say if UI input is non-empty and different from effective default, use it?
+      //    Or just prioritize Preset CWD if available, then UI input?)
+      //    Wait, the user wants "UI driven path field... Pre populate... override".
+      //    If the user types in the box, that should probably take precedence for "Manual" creation.
+      //    For "Preset" clicks, usually presets have their own fixed CWD.
+      //    But maybe we want to allow overriding preset CWDs too?
+      //    Let's assume: Preset CWD > UI Input CWD (if manually set) > Effective CWD.
+      //    Actually, if I click a preset, I might want it to run in my Task's CWD if the preset doesn't enforce one.
+
+      const targetCwd = cwd.trim() || preset.cwd || undefined;
+
       onCreateSession(
         preset.command,
         preset.args,
         preset.sessionName,
-        preset.cwd,
+        targetCwd,
         finalTheme,
         targetServerId,
       );
@@ -157,6 +194,7 @@ export function SessionControlsContainer({
       selectedTheme,
       selectedServerId,
       defaultServerId,
+      cwd,
       servers,
       onCreateSession,
     ],
@@ -175,11 +213,13 @@ export function SessionControlsContainer({
         command={command}
         args={args}
         sessionName={sessionName}
+        cwd={cwd}
         selectedServerId={selectedServerId}
         selectedTheme={selectedTheme}
         onCommandChange={setCommand}
         onArgsChange={setArgs}
         onSessionNameChange={setSessionName}
+        onCwdChange={setCwd}
         onServerChange={setSelectedServerId}
         onThemeChange={setSelectedTheme}
         onSubmit={handleSubmit}

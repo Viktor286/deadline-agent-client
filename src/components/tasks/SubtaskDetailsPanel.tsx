@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -15,13 +16,18 @@ import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { useSubtaskActions, useUIActions } from "@/hooks/useAppActions";
 import { SUBTASK_STATUSES } from "@/lib/constants";
-import { useSelectedSubtask, useSubtasksByTask } from "@/store/selectors";
+import {
+  useSelectedSubtask,
+  useSubtasksByTask,
+  useTask,
+} from "@/store/selectors";
 import type { SubtaskStatus } from "@/store/types";
 import { DiagramContainer } from "./DiagramContainer";
 import { SubtaskNotes } from "./SubtaskNotes";
 
 export function SubtaskDetailsPanel() {
   const subtask = useSelectedSubtask();
+  const parentTask = useTask(subtask?.taskId ?? null);
   const { updateSubtask, deleteSubtask } = useSubtaskActions();
   const { selectSubtask } = useUIActions();
 
@@ -31,6 +37,7 @@ export function SubtaskDetailsPanel() {
   // Local state for editable fields
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [cwd, setCwd] = useState("");
 
   // Sync local state with selected subtask
   // biome-ignore lint/correctness/useExhaustiveDependencies: Only sync when subtask ID changes, not when title/description updates
@@ -38,6 +45,7 @@ export function SubtaskDetailsPanel() {
     if (subtask) {
       setTitle(subtask.title);
       setDescription(subtask.description);
+      setCwd(subtask.cwd || "");
     }
   }, [subtask?.id]);
 
@@ -77,6 +85,12 @@ export function SubtaskDetailsPanel() {
     }
   };
 
+  const handleCwdBlur = () => {
+    if (cwd !== (subtask.cwd || "")) {
+      updateSubtask(subtask.id, { cwd: cwd.trim() || undefined });
+    }
+  };
+
   const handleStatusChange = (status: SubtaskStatus) => {
     updateSubtask(subtask.id, { status });
   };
@@ -107,6 +121,24 @@ export function SubtaskDetailsPanel() {
           >
             <Trash2 className="h-4 w-4" />
           </Button>
+        </div>
+
+        {/* Working Directory */}
+        <div>
+          <Label
+            htmlFor="subtask-cwd"
+            className="text-xs text-muted-foreground mb-1 block"
+          >
+            Working Directory (Overrides Task Default)
+          </Label>
+          <Input
+            id="subtask-cwd"
+            value={cwd}
+            onChange={(e) => setCwd(e.target.value)}
+            onBlur={handleCwdBlur}
+            placeholder={parentTask?.cwd || "/path/to/subtask/context"}
+            className="font-mono text-xs h-8"
+          />
         </div>
 
         {/* Description + Status Row */}

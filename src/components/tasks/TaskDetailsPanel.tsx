@@ -1,22 +1,25 @@
 "use client";
 
-import { useUIActions } from "@/hooks/useAppActions";
+import { useEffect, useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useTaskActions, useUIActions } from "@/hooks/useAppActions";
 import { useSelectedTask } from "@/store/selectors";
 import { SubtaskList } from "./SubtaskList";
 import { TaskHeader } from "./TaskHeader";
 
 export function TaskDetailsPanel() {
   const task = useSelectedTask();
-  // const { updateTask } = useTaskActions();
+  const { updateTask } = useTaskActions();
   const { selectTask } = useUIActions();
-  // const [scope, setScope] = useState("");
+  const [cwd, setCwd] = useState("");
 
-  // Sync scope with task
-  // useEffect(() => {
-  //   if (task) {
-  //     setScope(task.scope);
-  //   }
-  // }, [task]);
+  // Sync cwd with task
+  useEffect(() => {
+    if (task) {
+      setCwd(task.cwd || "");
+    }
+  }, [task?.id, task?.cwd]);
 
   if (!task) {
     return (
@@ -28,11 +31,11 @@ export function TaskDetailsPanel() {
     );
   }
 
-  // const handleScopeBlur = () => {
-  //   if (scope !== task.scope) {
-  //     updateTask(task.id, { scope });
-  //   }
-  // };
+  const handleCwdBlur = () => {
+    if (cwd !== (task.cwd || "")) {
+      updateTask(task.id, { cwd: cwd.trim() || undefined });
+    }
+  };
 
   const handleClose = () => {
     selectTask(null);
@@ -44,20 +47,22 @@ export function TaskDetailsPanel() {
         {/* Task header */}
         <TaskHeader task={task} onClose={handleClose} />
 
-        {/*/!* Scope section *!/*/}
-        {/*<div className="space-y-2">*/}
-        {/*  <Label htmlFor="task-scope">Scope</Label>*/}
-        {/*  <Textarea*/}
-        {/*    id="task-scope"*/}
-        {/*    value={scope}*/}
-        {/*    onChange={(e) => setScope(e.target.value)}*/}
-        {/*    onBlur={handleScopeBlur}*/}
-        {/*    placeholder="Describe the scope of this task..."*/}
-        {/*    className="min-h-[100px] resize-none"*/}
-        {/*  />*/}
-        {/*</div>*/}
-
-        {/*<Separator />*/}
+        {/* Working Directory */}
+        <div className="space-y-2">
+          <Label htmlFor="task-cwd">Default Working Directory</Label>
+          <Input
+            id="task-cwd"
+            value={cwd}
+            onChange={(e) => setCwd(e.target.value)}
+            onBlur={handleCwdBlur}
+            placeholder="/path/to/project"
+            className="font-mono text-xs"
+          />
+          <p className="text-[10px] text-muted-foreground">
+            Base path for all terminal sessions in this task. Can be overridden
+            by subtasks.
+          </p>
+        </div>
 
         {/* Subtasks section */}
         <SubtaskList taskId={task.id} />

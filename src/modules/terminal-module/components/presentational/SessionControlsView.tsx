@@ -20,6 +20,7 @@ export interface SessionControlsViewProps {
   command: string;
   args: string;
   sessionName: string;
+  cwd: string;
   selectedServerId: string;
   selectedTheme: string;
 
@@ -27,6 +28,7 @@ export interface SessionControlsViewProps {
   onCommandChange: (value: string) => void;
   onArgsChange: (value: string) => void;
   onSessionNameChange: (value: string) => void;
+  onCwdChange: (value: string) => void;
   onServerChange: (serverId: string) => void;
   onThemeChange: (theme: string) => void;
   onSubmit: (e: FormEvent) => void;
@@ -46,11 +48,13 @@ export function SessionControlsView({
   command,
   args,
   sessionName,
+  cwd,
   selectedServerId,
   selectedTheme,
   onCommandChange,
   onArgsChange,
   onSessionNameChange,
+  onCwdChange,
   onServerChange,
   onThemeChange,
   onSubmit,
@@ -152,6 +156,14 @@ export function SessionControlsView({
             value={sessionName}
             onChange={(e) => onSessionNameChange(e.target.value)}
             className="form-input"
+          />
+          <input
+            type="text"
+            placeholder="CWD (optional)"
+            value={cwd}
+            onChange={(e) => onCwdChange(e.target.value)}
+            className="form-input"
+            style={{ width: "120px" }}
           />
           <button type="submit" className="btn btn-create">
             Create Session
