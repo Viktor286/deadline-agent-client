@@ -8,6 +8,7 @@
     "start": "next start",
     "check": "biome check .",
     "typecheck": "npx tsc --noEmit",
+    "quality": "npm run fix && npm run format && npm run check && npm run typecheck && npm run build",
     "fix": "biome check . --write",
     "format": "biome format --write",
     "test:e2e": "playwright test",
