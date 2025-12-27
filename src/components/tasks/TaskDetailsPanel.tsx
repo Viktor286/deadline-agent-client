@@ -16,10 +16,8 @@ export function TaskDetailsPanel() {
 
   // Sync cwd with task
   useEffect(() => {
-    if (task) {
-      setCwd(task.cwd || "");
-    }
-  }, [task?.id, task?.cwd]);
+    setCwd(task?.cwd || "");
+  }, [task?.cwd]);
 
   if (!task) {
     return (

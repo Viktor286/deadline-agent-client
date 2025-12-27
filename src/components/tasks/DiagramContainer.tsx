@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import {
   SECONDARY_SERVER_CONFIG,
   TERMINAL_SERVER_CONFIG,
-  TERTIARY_SERVER_CONFIG,
 } from "@/config/server";
 import { cn } from "@/lib/utils";
 
