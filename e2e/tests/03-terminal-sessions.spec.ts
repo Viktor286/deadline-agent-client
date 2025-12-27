@@ -3,11 +3,11 @@ import { clearStorage, setTaskStoreState } from "../helpers/storage";
 import { waitForHydration, waitForTerminalOutput } from "../helpers/waiters";
 import {
   checkWebSocketServer,
+  getTerminalOutput,
   getWebSocketStatus,
-  waitForWebSocketConnection,
   waitForSessionCreated,
   waitForSessionDestroyed,
-  getTerminalOutput,
+  waitForWebSocketConnection,
 } from "../helpers/websocket";
 
 test.describe("Terminal Sessions", () => {
@@ -322,7 +322,9 @@ test.describe("Terminal Sessions", () => {
       { timeout: 10000 },
     );
     const output = await getTerminalOutput(page, sessionId);
-    expect(output).toBeTruthy();
+    if (!output) {
+      throw new Error("Expected terminal output to be non-empty");
+    }
     expect(output.length).toBeGreaterThan(0);
   });
 
@@ -339,7 +341,7 @@ test.describe("Terminal Sessions", () => {
     const terminalBefore = page.locator(
       '[data-testid="terminal-container"]:visible',
     );
-    const boxBefore = await terminalBefore.boundingBox();
+    await terminalBefore.boundingBox();
 
     // Switch to another subtask (that doesn't have a terminal)
     await taskDetailsPanel.addSubtask("No Terminal Subtask");

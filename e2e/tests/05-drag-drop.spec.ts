@@ -1,7 +1,17 @@
+import type { Subtask, Task, TaskStore } from "@/store/types";
 import { expect, test } from "../fixtures/base-fixtures";
+import { dragAndDrop } from "../helpers/drag-drop";
 import { clearStorage, getTaskStoreState } from "../helpers/storage";
 import { waitForHydration } from "../helpers/waiters";
-import { dragAbove, dragAndDrop } from "../helpers/drag-drop";
+
+function getTypedState(
+  storeData: Awaited<ReturnType<typeof getTaskStoreState>>,
+): TaskStore {
+  if (!storeData?.state) {
+    throw new Error("Expected task store state to be available");
+  }
+  return storeData.state as unknown as TaskStore;
+}
 
 test.describe("Drag and Drop", () => {
   test.beforeEach(async ({ page }) => {
@@ -84,8 +94,8 @@ test.describe("Drag and Drop", () => {
 
     // Verify order in LocalStorage
     const storeDataBefore = await getTaskStoreState(page);
-    const stateBefore = storeDataBefore?.state as any;
-    const positionsBefore = stateBefore.tasks.map((t: any) => ({
+    const stateBefore = getTypedState(storeDataBefore);
+    const positionsBefore = stateBefore.tasks.map((t: Task) => ({
       title: t.title,
       position: t.position,
     }));
@@ -100,8 +110,8 @@ test.describe("Drag and Drop", () => {
 
     // Verify order is preserved in LocalStorage
     const storeDataAfter = await getTaskStoreState(page);
-    const stateAfter = storeDataAfter?.state as any;
-    const positionsAfter = stateAfter.tasks.map((t: any) => ({
+    const stateAfter = getTypedState(storeDataAfter);
+    const positionsAfter = stateAfter.tasks.map((t: Task) => ({
       title: t.title,
       position: t.position,
     }));
@@ -203,8 +213,8 @@ test.describe("Drag and Drop", () => {
 
     // Get state before reload
     const storeDataBefore = await getTaskStoreState(page);
-    const stateBefore = storeDataBefore?.state as any;
-    const subtasksBefore = stateBefore.subtasks.map((s: any) => ({
+    const stateBefore = getTypedState(storeDataBefore);
+    const subtasksBefore = stateBefore.subtasks.map((s: Subtask) => ({
       title: s.title,
       position: s.position,
     }));
@@ -222,8 +232,8 @@ test.describe("Drag and Drop", () => {
 
     // Verify in LocalStorage
     const storeDataAfter = await getTaskStoreState(page);
-    const stateAfter = storeDataAfter?.state as any;
-    const subtasksAfterState = stateAfter.subtasks.map((s: any) => ({
+    const stateAfter = getTypedState(storeDataAfter);
+    const subtasksAfterState = stateAfter.subtasks.map((s: Subtask) => ({
       title: s.title,
       position: s.position,
     }));
@@ -301,7 +311,9 @@ test.describe("Drag and Drop", () => {
     await page.mouse.move(box2.x + box2.width / 2, box2.y + box2.height / 2);
     await page.mouse.down();
     await page.waitForTimeout(200);
-    await page.mouse.move(box3_2.x + box3_2.width / 2, box3_2.y + 5, { steps: 20 });
+    await page.mouse.move(box3_2.x + box3_2.width / 2, box3_2.y + 5, {
+      steps: 20,
+    });
     await page.waitForTimeout(200);
     await page.mouse.up();
     await page.waitForTimeout(500);
@@ -311,10 +323,7 @@ test.describe("Drag and Drop", () => {
     expect(tasksAfter).toEqual(["First", "Second", "Third"]);
   });
 
-  test("should maintain drag handle visibility", async ({
-    page,
-    taskListPanel,
-  }) => {
+  test("should maintain drag handle visibility", async ({ taskListPanel }) => {
     // Create a task
     await taskListPanel.addTask("Draggable Task");
 
@@ -404,11 +413,11 @@ test.describe("Drag and Drop", () => {
 
     // Get initial positions
     const storeDataBefore = await getTaskStoreState(page);
-    const stateBefore = storeDataBefore?.state as any;
-    const initialPositions = stateBefore.tasks.map((t: any) => t.position);
+    const stateBefore = getTypedState(storeDataBefore);
+    const initialPositions = stateBefore.tasks.map((t: Task) => t.position);
 
     // All positions should be numbers
-    expect(initialPositions.every((p: any) => typeof p === "number")).toBe(
+    expect(initialPositions.every((p: number) => typeof p === "number")).toBe(
       true,
     );
 
@@ -423,11 +432,13 @@ test.describe("Drag and Drop", () => {
 
     // Get positions after drag
     const storeDataAfter = await getTaskStoreState(page);
-    const stateAfter = storeDataAfter?.state as any;
-    const finalPositions = stateAfter.tasks.map((t: any) => t.position);
+    const stateAfter = getTypedState(storeDataAfter);
+    const finalPositions = stateAfter.tasks.map((t: Task) => t.position);
 
     // All positions should still be numbers
-    expect(finalPositions.every((p: any) => typeof p === "number")).toBe(true);
+    expect(finalPositions.every((p: number) => typeof p === "number")).toBe(
+      true,
+    );
 
     // Positions should be different after reorder
     expect(finalPositions).not.toEqual(initialPositions);

@@ -37,9 +37,9 @@ export class SubtaskDetailsPanel extends BasePage {
     this.notesSection = page
       .locator('[data-testid="subtask-notes"]')
       .or(page.locator("text=Notes").locator(".."));
-    this.notesList = page.locator('[data-testid="notes-list"]').or(
-      page.locator('[data-testid="subtask-notes"]'),
-    );
+    this.notesList = page
+      .locator('[data-testid="notes-list"]')
+      .or(page.locator('[data-testid="subtask-notes"]'));
     this.noteInput = page
       .locator("#note-input")
       .or(page.locator('textarea[placeholder*="note" i]'));

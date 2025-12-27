@@ -1,7 +1,16 @@
+import type { Subtask, Task, TaskStore } from "@/store/types";
 import { expect, test } from "../fixtures/base-fixtures";
 import { clearStorage, getTaskStoreState } from "../helpers/storage";
 import { waitForHydration } from "../helpers/waiters";
-import { createTestStoreState } from "../fixtures/test-data";
+
+function getTypedState(
+  storeData: Awaited<ReturnType<typeof getTaskStoreState>>,
+): TaskStore {
+  if (!storeData?.state) {
+    throw new Error("Expected task store state to be available");
+  }
+  return storeData.state as unknown as TaskStore;
+}
 
 test.describe("Data Persistence", () => {
   test.beforeEach(async ({ page }) => {
@@ -28,7 +37,7 @@ test.describe("Data Persistence", () => {
     expect(storeData).toBeDefined();
     expect(storeData?.state).toBeDefined();
 
-    const state = storeData?.state as any;
+    const state = getTypedState(storeData);
     expect(state.tasks).toBeDefined();
     expect(state.tasks.length).toBe(1);
     expect(state.tasks[0].title).toBe(taskTitle);
@@ -48,7 +57,7 @@ test.describe("Data Persistence", () => {
 
     // Get state before reload
     const storeDataBefore = await getTaskStoreState(page);
-    const stateBefore = storeDataBefore?.state as any;
+    const stateBefore = getTypedState(storeDataBefore);
 
     // Reload page
     await page.reload();
@@ -56,7 +65,7 @@ test.describe("Data Persistence", () => {
 
     // Get state after reload
     const storeDataAfter = await getTaskStoreState(page);
-    const stateAfter = storeDataAfter?.state as any;
+    const stateAfter = getTypedState(storeDataAfter);
 
     // Verify state is restored
     expect(stateAfter.tasks.length).toBe(stateBefore.tasks.length);
@@ -122,7 +131,7 @@ test.describe("Data Persistence", () => {
 
     // Get selected task ID before reload
     const storeDataBefore = await getTaskStoreState(page);
-    const stateBefore = storeDataBefore?.state as any;
+    const stateBefore = getTypedState(storeDataBefore);
     const selectedTaskIdBefore = stateBefore.selectedTaskId;
 
     // Reload page
@@ -131,7 +140,7 @@ test.describe("Data Persistence", () => {
 
     // Verify Task B is still selected in LocalStorage
     const storeDataAfter = await getTaskStoreState(page);
-    const stateAfter = storeDataAfter?.state as any;
+    const stateAfter = getTypedState(storeDataAfter);
     expect(stateAfter.selectedTaskId).toBe(selectedTaskIdBefore);
 
     // Verify selected state is visible in the task list
@@ -165,18 +174,21 @@ test.describe("Data Persistence", () => {
 
     // Get state before reload including specific subtask IDs
     const storeDataBefore = await getTaskStoreState(page);
-    const stateBefore = storeDataBefore?.state as any;
+    const stateBefore = getTypedState(storeDataBefore);
     const selectionMapBefore = stateBefore.selectedSubtaskIdByTask;
 
     // Get the task IDs to verify selection
-    const task1 = stateBefore.tasks.find((t: any) => t.title === "Task 1");
-    const task2 = stateBefore.tasks.find((t: any) => t.title === "Task 2");
+    const task1 = stateBefore.tasks.find((t: Task) => t.title === "Task 1");
+    const task2 = stateBefore.tasks.find((t: Task) => t.title === "Task 2");
     const t1Subtask2 = stateBefore.subtasks.find(
-      (s: any) => s.title === "T1 Subtask 2",
+      (s: Subtask) => s.title === "T1 Subtask 2",
     );
     const t2Subtask1 = stateBefore.subtasks.find(
-      (s: any) => s.title === "T2 Subtask 1",
+      (s: Subtask) => s.title === "T2 Subtask 1",
     );
+    if (!task1 || !task2 || !t1Subtask2 || !t2Subtask1) {
+      throw new Error("Expected tasks and subtasks to exist in store");
+    }
 
     // Reload page
     await page.reload();
@@ -184,7 +196,7 @@ test.describe("Data Persistence", () => {
 
     // Verify subtask selection is restored in LocalStorage
     const storeDataAfter = await getTaskStoreState(page);
-    const stateAfter = storeDataAfter?.state as any;
+    const stateAfter = getTypedState(storeDataAfter);
     expect(stateAfter.selectedSubtaskIdByTask).toEqual(selectionMapBefore);
 
     // Verify the specific selections are correct
@@ -203,7 +215,9 @@ test.describe("Data Persistence", () => {
 
     // Verify no error occurred
     const storeData = await getTaskStoreState(page);
-    const state = storeData?.state as any;
+    const state = storeData?.state
+      ? (storeData.state as unknown as TaskStore)
+      : null;
 
     // State might be null/undefined if store is empty, that's okay
     if (state) {
@@ -213,10 +227,7 @@ test.describe("Data Persistence", () => {
     }
   });
 
-  test("should persist task metadata", async ({
-    page,
-    taskListPanel,
-  }) => {
+  test("should persist task metadata", async ({ page, taskListPanel }) => {
     // Create a task
     await taskListPanel.addTask("Task with Metadata");
     await taskListPanel.selectFirstTask();
@@ -226,7 +237,7 @@ test.describe("Data Persistence", () => {
 
     // Get task data before reload
     const storeDataBefore = await getTaskStoreState(page);
-    const stateBefore = storeDataBefore?.state as any;
+    const stateBefore = getTypedState(storeDataBefore);
     const taskBefore = stateBefore.tasks[0];
 
     // Reload page
@@ -235,7 +246,7 @@ test.describe("Data Persistence", () => {
 
     // Get task data after reload
     const storeDataAfter = await getTaskStoreState(page);
-    const stateAfter = storeDataAfter?.state as any;
+    const stateAfter = getTypedState(storeDataAfter);
     const taskAfter = stateAfter.tasks[0];
 
     // Verify metadata is preserved
@@ -286,7 +297,7 @@ test.describe("Data Persistence", () => {
 
     // Verify in LocalStorage
     const storeData = await getTaskStoreState(page);
-    const state = storeData?.state as any;
+    const state = getTypedState(storeData);
     const subtask = state.subtasks[0];
     expect(subtask.notes).toBeDefined();
     expect(subtask.notes.length).toBe(1);

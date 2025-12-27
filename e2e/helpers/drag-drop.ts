@@ -135,9 +135,6 @@ export async function dragAbove(
       throw new Error("Target drag handle not found");
     }
 
-    const targetX = targetBox.x + targetBox.width / 2;
-    const targetY = targetBox.y + 5; // Near top edge
-
     // Use Playwright's hover + drag method
     await sourceDragHandle.hover();
     await page.waitForTimeout(100);

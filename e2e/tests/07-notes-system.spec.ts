@@ -136,9 +136,7 @@ test.describe("Notes System", () => {
 
     // Look for timestamp indicators (could be relative time like "just now", "1 minute ago", etc.)
     // Or check for timestamp element
-    const timestampElement = noteItem.locator(
-      '[data-testid="note-timestamp"]',
-    );
+    const timestampElement = noteItem.locator('[data-testid="note-timestamp"]');
     await expect(timestampElement).toBeVisible();
   });
 
