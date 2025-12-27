@@ -5,6 +5,8 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type {
   ClientMessage,
+  ConnectionStatus,
+  ServerConfig,
   ServerMessage,
   TerminalTheme,
 } from "../types/messages";
@@ -85,6 +87,20 @@ export interface PersistentTerminal {
 }
 
 /**
+ * Server connection state for multi-server support
+ */
+export interface ServerConnection {
+  id: string;
+  name: string;
+  url: string;
+  color?: string;
+  ws: WebSocket | null;
+  status: ConnectionStatus;
+  reconnectAttempts: number;
+  reconnectTimeoutRef: number;
+}
+
+/**
  * Terminal store interface
  */
 export interface TerminalStore {
@@ -92,16 +108,24 @@ export interface TerminalStore {
   terminals: Map<string, PersistentTerminal>;
   terminalMetadata: Record<string, TerminalMetadata>; // Persisted
   pendingThemes: Map<string, TerminalTheme>; // Themes waiting to be applied
+
+  // Multi-server state
+  servers: Map<string, ServerConnection>;
+  defaultServerId: string | null;
+
+  // Single-server state (deprecated, kept for backward compatibility)
   wsConnection: WebSocket | null;
   wsUrl: string | null;
   connectionStatus: string;
   reconnectAttempts: number;
   reconnectTimeoutRef: number;
+
   hiddenPoolRef: HTMLDivElement | null; // Ref to the hidden DOM pool
 
   // Selectors
   getTerminalsForSubtask: (subtaskId: string) => PersistentTerminal[];
   getActiveSubtaskIds: () => string[];
+  getSessionCountByServer: () => Map<string, number>;
 
   // Terminal lifecycle
   createTerminal: (
@@ -121,12 +145,19 @@ export interface TerminalStore {
     dimensions: { width: number; height: number },
   ) => void;
 
-  // WebSocket
+  // WebSocket (deprecated - use initServers for multi-server)
   initWebSocket: (url: string) => void;
   closeWebSocket: () => void;
   refreshSessions: () => void;
   sendMessage: (msg: ClientMessage) => void;
   handleMessage: (msg: ServerMessage) => void;
+
+  // Multi-server management
+  initServers: (configs: ServerConfig[]) => void;
+  closeServer: (serverId: string) => void;
+  sendMessageToServer: (serverId: string, msg: ClientMessage) => void;
+  getServerConnection: (serverId: string) => ServerConnection | undefined;
+  _initServerConnection: (config: ServerConfig) => void;
 
   // Debug logging
   logUI: (event: string, data?: unknown) => void;
@@ -143,6 +174,12 @@ export const useTerminalStore = create<TerminalStore>()(
       terminals: new Map(),
       terminalMetadata: {},
       pendingThemes: new Map(),
+
+      // Multi-server state
+      servers: new Map(),
+      defaultServerId: null,
+
+      // Single-server state (deprecated)
       wsConnection: null,
       wsUrl: null,
       connectionStatus: "Disconnected",
@@ -176,31 +213,78 @@ export const useTerminalStore = create<TerminalStore>()(
 
       /**
        * Get all terminals for a specific subtask
-       * Filters by sessionId prefix: "${subtaskId}:"
+       * Filters by sessionId format:
+       * - Multi-server: "serverId:subtaskId:sessionName" (checks segment 1)
+       * - Single-server (legacy): "subtaskId:sessionName" (checks segment 0)
        */
       getTerminalsForSubtask: (subtaskId: string) => {
         const state = get();
-        const prefix = `${subtaskId}:`;
-        return Array.from(state.terminals.values()).filter((terminal) =>
-          terminal.sessionId.startsWith(prefix),
-        );
+        return Array.from(state.terminals.values()).filter((terminal) => {
+          const segments = terminal.sessionId.split(":");
+
+          // Multi-server format: serverId:subtaskId:sessionName
+          if (segments.length >= 3) {
+            return segments[1] === subtaskId;
+          }
+
+          // Legacy single-server format: subtaskId:sessionName
+          if (segments.length === 2) {
+            return segments[0] === subtaskId;
+          }
+
+          return false;
+        });
       },
 
       /**
        * Get all subtask IDs that currently have at least one terminal session
+       * Handles both formats:
+       * - Multi-server: "serverId:subtaskId:sessionName" (returns segment 1)
+       * - Single-server (legacy): "subtaskId:sessionName" (returns segment 0)
        */
       getActiveSubtaskIds: () => {
         const state = get();
         const subtaskIds = new Set<string>();
 
         for (const sessionId of state.terminals.keys()) {
-          const colonIndex = sessionId.indexOf(":");
-          if (colonIndex !== -1) {
-            subtaskIds.add(sessionId.substring(0, colonIndex));
+          const segments = sessionId.split(":");
+
+          // Multi-server format: serverId:subtaskId:sessionName
+          if (segments.length >= 3) {
+            subtaskIds.add(segments[1]);
+          }
+          // Legacy single-server format: subtaskId:sessionName
+          else if (segments.length === 2) {
+            subtaskIds.add(segments[0]);
           }
         }
 
         return Array.from(subtaskIds);
+      },
+
+      /**
+       * Get session count per server
+       * Returns a Map of serverId -> session count
+       */
+      getSessionCountByServer: () => {
+        const state = get();
+        const counts = new Map<string, number>();
+
+        // Initialize counts for all servers
+        state.servers.forEach((_server, serverId) => {
+          counts.set(serverId, 0);
+        });
+
+        // Count sessions by extracting serverId from sessionId
+        // SessionID format: "serverId:subtaskId:sessionName"
+        state.terminals.forEach((terminal) => {
+          const serverId = terminal.sessionId.split(":")[0];
+          if (serverId) {
+            counts.set(serverId, (counts.get(serverId) || 0) + 1);
+          }
+        });
+
+        return counts;
       },
 
       // ============================================
@@ -898,25 +982,65 @@ export const useTerminalStore = create<TerminalStore>()(
       },
 
       /**
-       * Send message to server
+       * Send message to server (with multi-server routing)
        */
       sendMessage: (msg: ClientMessage) => {
-        const ws = get().wsConnection;
-        if (ws && ws.readyState === WebSocket.OPEN) {
-          // If creating a session with a theme, store it for later use
-          if (msg.type === "create_session" && msg.theme && msg.sessionName) {
-            const { sessionName, theme } = msg;
-            set((state) => {
-              const newPendingThemes = new Map(state.pendingThemes);
-              newPendingThemes.set(sessionName, theme);
-              return { pendingThemes: newPendingThemes };
-            });
+        const state = get();
+
+        // If using multi-server mode (servers Map not empty), route to specific server
+        if (state.servers.size > 0) {
+          let targetServerId: string | null = null;
+
+          // Extract serverId from message context
+          if (msg.type === "prompt" && msg.target) {
+            // target is sessionId: "macbook:task-123:bash-1"
+            targetServerId = msg.target.split(":")[0];
+          } else if (msg.type === "create_session" && msg.sessionName) {
+            // sessionName: "macbook:task-123:bash-1"
+            targetServerId = msg.sessionName.split(":")[0];
+          } else if ("sessionId" in msg && typeof msg.sessionId === "string") {
+            // sessionId: "macbook:task-123:bash-1"
+            targetServerId = msg.sessionId.split(":")[0];
           }
 
-          ws.send(JSON.stringify(msg));
-          get().logUI("ws.send", msg);
+          // Route to specific server or broadcast
+          if (targetServerId && state.servers.has(targetServerId)) {
+            get().sendMessageToServer(targetServerId, msg);
+          } else if (msg.type === "list_sessions") {
+            // Broadcast list_sessions to all connected servers
+            state.servers.forEach((server, serverId) => {
+              if (server.ws?.readyState === WebSocket.OPEN) {
+                get().sendMessageToServer(serverId, msg);
+              }
+            });
+          } else if (!targetServerId && state.defaultServerId) {
+            // No serverId found, use default server
+            get().sendMessageToServer(state.defaultServerId, msg);
+          } else {
+            console.warn(
+              "Cannot route message: no serverId found and no default",
+              msg,
+            );
+          }
         } else {
-          console.warn("WebSocket not connected, cannot send message", msg);
+          // Backward compatibility: single-server mode
+          const ws = state.wsConnection;
+          if (ws && ws.readyState === WebSocket.OPEN) {
+            // If creating a session with a theme, store it for later use
+            if (msg.type === "create_session" && msg.theme && msg.sessionName) {
+              const { sessionName, theme } = msg;
+              set((state) => {
+                const newPendingThemes = new Map(state.pendingThemes);
+                newPendingThemes.set(sessionName, theme);
+                return { pendingThemes: newPendingThemes };
+              });
+            }
+
+            ws.send(JSON.stringify(msg));
+            get().logUI("ws.send", msg);
+          } else {
+            console.warn("WebSocket not connected, cannot send message", msg);
+          }
         }
       },
 
@@ -1021,6 +1145,283 @@ export const useTerminalStore = create<TerminalStore>()(
             break;
           }
         }
+      },
+
+      // ============================================
+      // MULTI-SERVER METHODS
+      // ============================================
+
+      /**
+       * Initialize connections to multiple servers
+       */
+      initServers: (configs: ServerConfig[]) => {
+        const state = get();
+
+        // Set default server (first with isDefault or first in list)
+        const defaultServer = configs.find((c) => c.isDefault) || configs[0];
+        set({
+          defaultServerId: defaultServer?.id || null,
+          // Backward compatibility: set connectionStatus to Connecting...
+          connectionStatus: "Connecting...",
+        });
+
+        // Initialize each server connection
+        configs.forEach((config) => {
+          const existingServer = state.servers.get(config.id);
+
+          // Skip if already connected to this URL
+          if (
+            existingServer &&
+            existingServer.url === config.url &&
+            existingServer.ws &&
+            (existingServer.ws.readyState === WebSocket.OPEN ||
+              existingServer.ws.readyState === WebSocket.CONNECTING)
+          ) {
+            return;
+          }
+
+          // Close old connection if URL changed
+          if (
+            existingServer &&
+            existingServer.url !== config.url &&
+            existingServer.ws
+          ) {
+            existingServer.ws.close();
+          }
+
+          // Initialize new connection
+          get()._initServerConnection(config);
+        });
+
+        // Clean up servers no longer in config
+        const configIds = new Set(configs.map((c) => c.id));
+        state.servers.forEach((_server, serverId) => {
+          if (!configIds.has(serverId)) {
+            get().closeServer(serverId);
+          }
+        });
+      },
+
+      /**
+       * Internal: Initialize a single server connection with auto-reconnect
+       */
+      _initServerConnection: (config: ServerConfig) => {
+        // Clean up any previous reconnection attempts
+        const existingServer = get().servers.get(config.id);
+        if (existingServer?.reconnectTimeoutRef) {
+          clearTimeout(existingServer.reconnectTimeoutRef);
+        }
+
+        const connect = () => {
+          const ws = new WebSocket(config.url);
+
+          // Create server connection state
+          const serverConnection: ServerConnection = {
+            id: config.id,
+            name: config.name,
+            url: config.url,
+            color: config.color,
+            ws,
+            status: "connecting",
+            reconnectAttempts: 0,
+            reconnectTimeoutRef: 0,
+          };
+
+          // Set immediately to prevent race conditions
+          set((state) => {
+            const newServers = new Map(state.servers);
+            newServers.set(config.id, serverConnection);
+            return { servers: newServers };
+          });
+
+          ws.addEventListener("open", () => {
+            const currentServer = get().servers.get(config.id);
+            // Double check we are still the current connection
+            if (currentServer?.ws === ws) {
+              set((state) => {
+                const newServers = new Map(state.servers);
+                const server = newServers.get(config.id);
+                if (server) {
+                  server.status = "connected";
+                  server.reconnectAttempts = 0;
+                }
+                // Backward compatibility: update global connectionStatus
+                const hasConnected = Array.from(newServers.values()).some(
+                  (s) => s.status === "connected",
+                );
+                return {
+                  servers: newServers,
+                  connectionStatus: hasConnected
+                    ? "Connected"
+                    : "Connecting...",
+                };
+              });
+
+              get().logUI("ws.open", { serverId: config.id, url: config.url });
+
+              // Request sessions on connect
+              get().sendMessageToServer(config.id, { type: "list_sessions" });
+            }
+          });
+
+          ws.addEventListener("close", () => {
+            const currentServer = get().servers.get(config.id);
+            // Only trigger reconnect if this is still the active connection
+            if (currentServer?.ws === ws) {
+              set((state) => {
+                const newServers = new Map(state.servers);
+                const server = newServers.get(config.id);
+                if (server) {
+                  server.ws = null;
+                  server.status = "disconnected";
+                }
+                // Backward compatibility: update global connectionStatus
+                const hasConnected = Array.from(newServers.values()).some(
+                  (s) => s.status === "connected",
+                );
+                const allDisconnected = Array.from(newServers.values()).every(
+                  (s) => s.status === "disconnected",
+                );
+                return {
+                  servers: newServers,
+                  connectionStatus: hasConnected
+                    ? "Connected"
+                    : allDisconnected
+                      ? "Disconnected"
+                      : "Connecting...",
+                };
+              });
+
+              get().logUI("ws.close", { serverId: config.id });
+
+              // Attempt reconnect with exponential backoff
+              const server = get().servers.get(config.id);
+              if (server && server.reconnectAttempts < 5) {
+                const delay = Math.min(
+                  1000 * 2 ** server.reconnectAttempts,
+                  5000,
+                );
+
+                set((state) => {
+                  const newServers = new Map(state.servers);
+                  const s = newServers.get(config.id);
+                  if (s) {
+                    s.reconnectAttempts += 1;
+                    s.status = "connecting";
+                  }
+                  // Backward compatibility: update global connectionStatus
+                  const hasConnected = Array.from(newServers.values()).some(
+                    (srv) => srv.status === "connected",
+                  );
+                  return {
+                    servers: newServers,
+                    connectionStatus: hasConnected
+                      ? "Connected"
+                      : `Reconnecting (${s?.reconnectAttempts ?? 0}/5)...`,
+                  };
+                });
+
+                const timeoutId = window.setTimeout(() => connect(), delay);
+
+                set((state) => {
+                  const newServers = new Map(state.servers);
+                  const s = newServers.get(config.id);
+                  if (s) {
+                    s.reconnectTimeoutRef = timeoutId;
+                  }
+                  return { servers: newServers };
+                });
+              }
+            }
+          });
+
+          ws.addEventListener("error", () => {
+            set((state) => {
+              const newServers = new Map(state.servers);
+              const server = newServers.get(config.id);
+              if (server) {
+                server.status = "error";
+              }
+              // Backward compatibility: update global connectionStatus
+              const hasConnected = Array.from(newServers.values()).some(
+                (s) => s.status === "connected",
+              );
+              return {
+                servers: newServers,
+                connectionStatus: hasConnected ? "Connected" : "Error",
+              };
+            });
+            get().logUI("ws.error", { serverId: config.id });
+          });
+
+          ws.addEventListener("message", (event) => {
+            try {
+              const msg = JSON.parse(event.data) as ServerMessage;
+              get().logUI("ws.message", { serverId: config.id, msg });
+              get().handleMessage(msg);
+            } catch (e) {
+              console.error("Bad message", e, event.data);
+            }
+          });
+        };
+
+        connect();
+      },
+
+      /**
+       * Close a specific server connection
+       */
+      closeServer: (serverId: string) => {
+        const server = get().servers.get(serverId);
+        if (!server) return;
+
+        // Clear reconnect timeout
+        if (server.reconnectTimeoutRef) {
+          clearTimeout(server.reconnectTimeoutRef);
+        }
+
+        // Close connection
+        if (server.ws) {
+          server.ws.close();
+        }
+
+        // Remove from servers map
+        set((state) => {
+          const newServers = new Map(state.servers);
+          newServers.delete(serverId);
+          return { servers: newServers };
+        });
+      },
+
+      /**
+       * Send message to a specific server
+       */
+      sendMessageToServer: (serverId: string, msg: ClientMessage) => {
+        const server = get().servers.get(serverId);
+        if (!server?.ws || server.ws.readyState !== WebSocket.OPEN) {
+          console.warn(`Cannot send to ${serverId}: not connected`, msg);
+          return;
+        }
+
+        // If creating a session with a theme, store it for later use
+        if (msg.type === "create_session" && msg.theme && msg.sessionName) {
+          const { sessionName, theme } = msg;
+          set((state) => {
+            const newPendingThemes = new Map(state.pendingThemes);
+            newPendingThemes.set(sessionName, theme);
+            return { pendingThemes: newPendingThemes };
+          });
+        }
+
+        server.ws.send(JSON.stringify(msg));
+        get().logUI("ws.send", { serverId, msg });
+      },
+
+      /**
+       * Get server connection state
+       */
+      getServerConnection: (serverId: string) => {
+        return get().servers.get(serverId);
       },
     }),
     {

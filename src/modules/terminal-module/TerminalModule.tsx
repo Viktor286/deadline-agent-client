@@ -1,19 +1,27 @@
 import { useCallback, useEffect } from "react";
 import { useShallow } from "zustand/react/shallow";
+import { SessionControlsContainer } from "./components/containers/SessionControlsContainer";
 import { PromptArea } from "./components/PromptArea";
-import { SessionControls } from "./components/SessionControls";
 import { TerminalHiddenPool } from "./components/TerminalHiddenPool";
 import { TerminalsContainer } from "./components/TerminalsContainer";
 import { useTerminalStore } from "./store/useTerminalStore";
-import type { TerminalTheme } from "./types/messages";
+import type { ServerConfig, TerminalTheme } from "./types/messages";
 import { parseEscapeSequences } from "./utils/escapeSequences";
 import "./styles/terminal-module.css";
 
 export interface TerminalModuleProps {
   /**
-   * WebSocket server URL (e.g., "ws://localhost:3001/ws")
+   * Multi-server configuration (array of server configs)
+   * Use this for connecting to multiple servers simultaneously
    */
-  wsUrl: string;
+  servers?: ServerConfig[];
+
+  /**
+   * Single WebSocket server URL (e.g., "ws://localhost:3001/ws")
+   * @deprecated Use `servers` for multi-server support
+   * Kept for backward compatibility
+   */
+  wsUrl?: string;
 
   /**
    * Subtask ID for terminal isolation - each subtask gets its own set of terminals
@@ -80,6 +88,7 @@ export interface TerminalModuleProps {
  * ```
  */
 export function TerminalModule({
+  servers,
   wsUrl,
   subtaskId,
   showHeader: _showHeader = true,
@@ -88,26 +97,58 @@ export function TerminalModule({
   className = "",
   onConnectionStatusChange,
 }: TerminalModuleProps) {
-  const { initWebSocket, sendMessage, connectionStatus, refreshSessions } =
-    useTerminalStore(
-      useShallow((state) => ({
-        initWebSocket: state.initWebSocket,
-        sendMessage: state.sendMessage,
-        connectionStatus: state.connectionStatus,
-        refreshSessions: state.refreshSessions,
-      })),
-    );
+  // Validate props: must have either servers or wsUrl
+  if (!servers && !wsUrl) {
+    throw new Error("TerminalModule requires either 'servers' or 'wsUrl' prop");
+  }
+
+  // Convert wsUrl to ServerConfig for backward compatibility
+  const serverConfigs: ServerConfig[] =
+    servers ||
+    (wsUrl
+      ? [
+          {
+            id: "default",
+            name: "Server",
+            url: wsUrl,
+            isDefault: true,
+          },
+        ]
+      : []);
+
+  const {
+    initServers,
+    initWebSocket,
+    sendMessage,
+    connectionStatus,
+    defaultServerId,
+    refreshSessions,
+  } = useTerminalStore(
+    useShallow((state) => ({
+      initServers: state.initServers,
+      initWebSocket: state.initWebSocket,
+      sendMessage: state.sendMessage,
+      connectionStatus: state.connectionStatus,
+      defaultServerId: state.defaultServerId,
+      refreshSessions: state.refreshSessions,
+    })),
+  );
 
   // Get terminals filtered for this subtask (subscribes to store changes)
   const terminalsForThisSubtask = useTerminalStore(
     useShallow((state) => state.getTerminalsForSubtask(subtaskId)),
   );
 
-  // Initialize WebSocket connection (shared across all TerminalModule instances)
-  // initWebSocket is idempotent - safe to call from multiple instances
+  // Initialize server connections
+  // For multi-server mode: initServers
+  // For single-server mode (backward compat): initWebSocket
   useEffect(() => {
-    initWebSocket(wsUrl);
-  }, [wsUrl, initWebSocket]);
+    if (servers) {
+      initServers(serverConfigs);
+    } else if (wsUrl) {
+      initWebSocket(wsUrl);
+    }
+  }, [servers, wsUrl, initServers, initWebSocket, serverConfigs]);
 
   // Ensure we are synced with server state whenever the subtask changes.
   // This handles cases where the component stays mounted but the task changes,
@@ -126,7 +167,7 @@ export function TerminalModule({
 
   /**
    * Create a new session
-   * Namespaces sessionName with subtaskId to ensure isolation
+   * Namespaces sessionName appropriately based on single/multi-server mode
    */
   const handleCreateSession = useCallback(
     (
@@ -135,13 +176,25 @@ export function TerminalModule({
       sessionName?: string,
       cwd?: string,
       theme?: TerminalTheme,
+      serverId?: string,
     ) => {
-      // ALWAYS namespace with subtaskId, even if sessionName is empty
-      // This ensures auto-generated IDs are also namespaced
       const baseName = sessionName?.trim() || "";
-      const namespacedSessionName = baseName
-        ? `${subtaskId}:${baseName}`
-        : `${subtaskId}:`;
+      let namespacedSessionName: string;
+
+      // Multi-server mode: use "serverId:subtaskId:sessionName" format
+      if (serverConfigs.length > 0) {
+        const targetServerId = serverId || defaultServerId || "default";
+        namespacedSessionName = baseName
+          ? `${targetServerId}:${subtaskId}:${baseName}`
+          : `${targetServerId}:${subtaskId}:`;
+      }
+      // Single-server mode: use "subtaskId:sessionName" format (backward compatible)
+      else {
+        namespacedSessionName = baseName
+          ? `${subtaskId}:${baseName}`
+          : `${subtaskId}:`;
+      }
+
       sendMessage({
         type: "create_session",
         command,
@@ -151,7 +204,7 @@ export function TerminalModule({
         theme,
       });
     },
-    [sendMessage, subtaskId],
+    [sendMessage, subtaskId, defaultServerId, serverConfigs],
   );
 
   /**
@@ -204,8 +257,9 @@ export function TerminalModule({
       </div>
 
       {showSessionControls && (
-        <SessionControls
-          terminals={terminalsForThisSubtask}
+        <SessionControlsContainer
+          subtaskId={subtaskId}
+          servers={serverConfigs}
           onCreateSession={handleCreateSession}
           onDestroySession={handleDestroySession}
         />

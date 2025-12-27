@@ -1,0 +1,192 @@
+import type { FormEvent } from "react";
+import type { SessionPreset } from "../../constants/sessionPresets";
+import type { ServerConfig, TerminalTheme } from "../../types/messages";
+import { ServerSelectorView } from "./ServerSelectorView";
+
+interface TerminalState {
+  sessionId: string;
+  command: string;
+  pid: number;
+}
+
+export interface SessionControlsViewProps {
+  // Data
+  servers: ServerConfig[];
+  terminals: TerminalState[];
+  presets: SessionPreset[];
+  themeOptions: Record<string, TerminalTheme>;
+
+  // Form state
+  command: string;
+  args: string;
+  sessionName: string;
+  selectedServerId: string;
+  selectedTheme: string;
+
+  // Callbacks
+  onCommandChange: (value: string) => void;
+  onArgsChange: (value: string) => void;
+  onSessionNameChange: (value: string) => void;
+  onServerChange: (serverId: string) => void;
+  onThemeChange: (theme: string) => void;
+  onSubmit: (e: FormEvent) => void;
+  onPresetClick: (preset: SessionPreset) => void;
+  onDestroySession: (sessionId: string) => void;
+}
+
+/**
+ * Pure presentational component for session controls
+ * No business logic or store access - all data via props
+ */
+export function SessionControlsView({
+  servers,
+  terminals,
+  presets,
+  themeOptions,
+  command,
+  args,
+  sessionName,
+  selectedServerId,
+  selectedTheme,
+  onCommandChange,
+  onArgsChange,
+  onSessionNameChange,
+  onServerChange,
+  onThemeChange,
+  onSubmit,
+  onPresetClick,
+  onDestroySession,
+}: SessionControlsViewProps) {
+  return (
+    <div className="session-controls">
+      {/* Server Selector - Always visible */}
+      <ServerSelectorView
+        servers={servers}
+        selectedServerId={selectedServerId}
+        onServerChange={onServerChange}
+      />
+
+      {/* Preset Buttons */}
+      <div className="session-presets">
+        <div className="presets-header">
+          <div className="presets-label">Quick Presets:</div>
+          <div className="theme-selector">
+            <label htmlFor="theme-override" className="theme-label">
+              Theme:
+            </label>
+            <select
+              id="theme-override"
+              value={selectedTheme}
+              onChange={(e) => onThemeChange(e.target.value)}
+              className="theme-select"
+            >
+              <option value="default">Default (per preset)</option>
+              {Object.keys(themeOptions).map((themeName) => (
+                <option key={themeName} value={themeName}>
+                  {themeName}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="presets-buttons">
+          {presets.map((preset) => {
+            // Find server info for this preset
+            const presetServer = preset.serverUrl
+              ? servers.find((s) => s.url === preset.serverUrl)
+              : null;
+
+            const title = [
+              `Command: ${preset.command} ${preset.args.join(" ")}`,
+              preset.cwd ? `CWD: ${preset.cwd}` : "",
+              presetServer
+                ? `Server: ${presetServer.name} (${presetServer.url})`
+                : "Server: Use selected",
+            ]
+              .filter(Boolean)
+              .join("\n");
+
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => onPresetClick(preset)}
+                className="btn btn-preset"
+                title={title}
+              >
+                {preset.label}
+                {presetServer && (
+                  <span
+                    className="preset-server-badge"
+                    style={{ backgroundColor: presetServer.color || "#6b7280" }}
+                  >
+                    {presetServer.name}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Manual Session Form */}
+      <form className="create-session-form" onSubmit={onSubmit}>
+        <div className="form-row">
+          <input
+            type="text"
+            placeholder="Command (e.g., gemini, bash, python)"
+            value={command}
+            onChange={(e) => onCommandChange(e.target.value)}
+            className="form-input"
+          />
+          <input
+            type="text"
+            placeholder="Args (optional, space-separated)"
+            value={args}
+            onChange={(e) => onArgsChange(e.target.value)}
+            className="form-input"
+          />
+          <input
+            type="text"
+            placeholder="Session Name (optional)"
+            value={sessionName}
+            onChange={(e) => onSessionNameChange(e.target.value)}
+            className="form-input"
+          />
+          <button type="submit" className="btn btn-create">
+            Create Session
+          </button>
+        </div>
+      </form>
+
+      <div className="active-sessions">
+        <h4>Active Sessions ({terminals.length})</h4>
+        {terminals.length === 0 ? (
+          <p className="no-sessions-message">
+            No active sessions. Create one to get started.
+          </p>
+        ) : (
+          <ul className="sessions-list">
+            {terminals.map((terminal) => (
+              <li key={terminal.sessionId} className="session-item">
+                <div className="session-info">
+                  <span className="session-id">{terminal.sessionId}</span>
+                  <span className="session-command">{terminal.command}</span>
+                  <span className="session-pid">PID: {terminal.pid}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onDestroySession(terminal.sessionId)}
+                  className="btn btn-destroy"
+                  title={`Destroy ${terminal.sessionId}`}
+                >
+                  Destroy
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}

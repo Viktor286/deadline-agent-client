@@ -75,7 +75,27 @@ export function DiagramContainer({
             {/* Interactive container */}
 
             <TerminalModule
-              wsUrl="ws://localhost:3001/ws"
+              servers={[
+                {
+                  id: "local-3001",
+                  name: "Server A",
+                  url: "ws://localhost:3001/ws",
+                  isDefault: true,
+                  color: "#3b82f6", // blue
+                },
+                {
+                  id: "local-3002",
+                  name: "Server B",
+                  url: "ws://localhost:3002/ws",
+                  color: "#10b981", // green
+                },
+                {
+                  id: "local-3003",
+                  name: "Server C",
+                  url: "ws://localhost:3003/ws",
+                  color: "#8b5cf6", // purple
+                },
+              ]}
               subtaskId={subtaskId}
               onConnectionStatusChange={(status) => {
                 console.log("Terminal connection status:", status);

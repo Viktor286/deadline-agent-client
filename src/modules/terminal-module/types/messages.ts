@@ -23,6 +23,26 @@ export interface TerminalTheme {
   brightWhite?: string;
 }
 
+/**
+ * Server configuration for multi-server support
+ */
+export interface ServerConfig {
+  id: string; // Unique identifier: "macbook", "linux-vm", "desktop-01"
+  name: string; // Display name: "MacBook Pro", "Linux Development VM"
+  url: string; // WebSocket URL: "ws://192.168.1.100:3001/ws"
+  isDefault?: boolean; // Mark as default server for session creation
+  color?: string; // Color for UI badges: "#3b82f6"
+}
+
+/**
+ * Connection status for a server
+ */
+export type ConnectionStatus =
+  | "connected"
+  | "connecting"
+  | "disconnected"
+  | "error";
+
 export type ClientMessage =
   | { type: "prompt"; text: string; target?: string }
   | { type: "clear" }

@@ -107,6 +107,151 @@
   box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.5);
 }
 
+/* Server Selector (multi-server mode) */
+.terminal-module .server-selector {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: #111827;
+  border-radius: 4px;
+  border: 1px solid #374151;
+}
+
+.terminal-module .server-label {
+  color: #9ca3af;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.terminal-module .server-select {
+  flex: 1;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  border: 1px solid #374151;
+  background: #1f2937;
+  color: #e5e7eb;
+  font-size: 12px;
+  font-family: "Menlo", "Monaco", "Courier New", monospace;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.terminal-module .server-select:hover {
+  border-color: #4b5563;
+}
+
+.terminal-module .server-select:focus {
+  outline: none;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.5);
+}
+
+/* Server Badge (on terminal headers) */
+.terminal-module .server-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  font-family: "Menlo", "Monaco", "Courier New", monospace;
+  color: white;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+/* Server Status Container */
+.terminal-module .server-status-container {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background: #111827;
+  border-radius: 4px;
+  border: 1px solid #374151;
+}
+
+.terminal-module .server-status-header {
+  margin: 0 0 0.5rem 0;
+  color: #9ca3af;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.terminal-module .server-status-empty {
+  padding: 1rem;
+  background: #1f2937;
+  border-radius: 3px;
+  border: 1px dashed #374151;
+  color: #6b7280;
+  font-size: 12px;
+  text-align: center;
+}
+
+.terminal-module .server-status-empty code {
+  background: #374151;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: "Menlo", "Monaco", "Courier New", monospace;
+  color: #e5e7eb;
+  font-size: 11px;
+}
+
+.terminal-module .server-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.terminal-module .server-status-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  background: #1f2937;
+  border-radius: 3px;
+  border: 1px solid #374151;
+}
+
+.terminal-module .server-status-dot {
+  font-size: 14px;
+  line-height: 1;
+  font-weight: bold;
+  width: 16px;
+  text-align: center;
+}
+
+.terminal-module .server-status-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: "Menlo", "Monaco", "Courier New", monospace;
+  color: white;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  min-width: 80px;
+  text-align: center;
+}
+
+.terminal-module .server-status-text {
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 90px;
+}
+
+.terminal-module .server-session-count {
+  margin-left: auto;
+  color: #9ca3af;
+  font-size: 12px;
+  font-family: "Menlo", "Monaco", "Courier New", monospace;
+}
+
 .terminal-module .presets-buttons {
   display: flex;
   gap: 0.5rem;
@@ -120,6 +265,9 @@
   font-family: "Menlo", "Monaco", "Courier New", monospace;
   font-size: 12px;
   padding: 0.5rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .terminal-module .btn-preset:hover {
@@ -130,6 +278,19 @@
 .terminal-module .btn-preset:active {
   background: #1f2937;
   transform: scale(0.98);
+}
+
+.terminal-module .preset-server-badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-weight: 600;
+  color: white;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  margin-left: auto;
 }
 
 .terminal-module .create-session-form {
