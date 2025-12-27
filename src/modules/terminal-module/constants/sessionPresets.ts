@@ -7,6 +7,11 @@ import {
   TOKYO_NIGHT,
 } from "../themes";
 import type { TerminalTheme } from "../types/messages";
+import {
+  SECONDARY_SERVER_CONFIG,
+  TERMINAL_SERVER_CONFIG,
+  TERTIARY_SERVER_CONFIG,
+} from "@/config/server";
 
 export interface SessionPreset {
   id: string;
@@ -30,16 +35,6 @@ export const THEME_OPTIONS: Record<string, TerminalTheme> = {
 
 export const SESSION_PRESETS: SessionPreset[] = [
   {
-    id: "claude",
-    label: "Claude",
-    command: "claude",
-    args: ["--debug", "--verbose"],
-    sessionName: "claude-debug",
-    cwd: "/Users/viktor286/Dev/Projects/test",
-    theme: TOKYO_NIGHT,
-    serverUrl: "ws://localhost:3001/ws", // Run on Server A
-  },
-  {
     id: "gemini",
     label: "Gemini",
     command: "gemini",
@@ -47,7 +42,17 @@ export const SESSION_PRESETS: SessionPreset[] = [
     sessionName: "gemini-debug",
     cwd: "/Users/viktor286/Dev/Projects/test",
     theme: GITHUB_DARK,
-    serverUrl: "ws://localhost:3002/ws", // Run on Server B
+    serverUrl: TERMINAL_SERVER_CONFIG.url,
+  },
+  {
+    id: "claude",
+    label: "Claude",
+    command: "claude",
+    args: ["--debug", "--verbose"],
+    sessionName: "claude-debug",
+    cwd: "/Users/victoranderson/Dev/Projects/test",
+    theme: TOKYO_NIGHT,
+    serverUrl: SECONDARY_SERVER_CONFIG.url,
   },
   {
     id: "opencode",
@@ -57,6 +62,6 @@ export const SESSION_PRESETS: SessionPreset[] = [
     sessionName: "opencode-debug",
     cwd: "/Users/viktor286/Dev/Projects/test",
     theme: DRACULA,
-    serverUrl: "ws://localhost:3003/ws", // Run on Server C
+    serverUrl: TERTIARY_SERVER_CONFIG.url,
   },
 ];

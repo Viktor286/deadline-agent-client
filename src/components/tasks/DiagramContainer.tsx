@@ -5,6 +5,11 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import {
+  SECONDARY_SERVER_CONFIG,
+  TERMINAL_SERVER_CONFIG,
+  TERTIARY_SERVER_CONFIG,
+} from "@/config/server";
 
 // Dynamic import to avoid SSR issues with xterm.js
 const TerminalModule = dynamic(
@@ -79,20 +84,20 @@ export function DiagramContainer({
                 {
                   id: "local-3001",
                   name: "Server A",
-                  url: "ws://localhost:3001/ws",
+                  url: TERMINAL_SERVER_CONFIG.url,
                   isDefault: true,
                   color: "#3b82f6", // blue
                 },
                 {
-                  id: "local-3002",
+                  id: "remote-3001",
                   name: "Server B",
-                  url: "ws://localhost:3002/ws",
+                  url: SECONDARY_SERVER_CONFIG.url,
                   color: "#10b981", // green
                 },
                 {
                   id: "local-3003",
                   name: "Server C",
-                  url: "ws://localhost:3003/ws",
+                  url: TERTIARY_SERVER_CONFIG.url,
                   color: "#8b5cf6", // purple
                 },
               ]}

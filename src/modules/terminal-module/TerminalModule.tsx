@@ -9,6 +9,7 @@ import type { ServerConfig, TerminalTheme } from "./types/messages";
 import { parseEscapeSequences } from "./utils/escapeSequences";
 import { createSessionId } from "./utils/sessionId";
 import "./styles/terminal-module.css";
+import { TERMINAL_SERVER_CONFIG } from "@/config/server";
 
 export interface TerminalModuleProps {
   /**
@@ -98,27 +99,21 @@ export function TerminalModule({
   className = "",
   onConnectionStatusChange,
 }: TerminalModuleProps) {
-  // Validate props: must have either servers or wsUrl
-  if (!servers && !wsUrl) {
-    throw new Error("TerminalModule requires either 'servers' or 'wsUrl' prop");
-  }
-
   // Memoize server configuration to prevent re-initialization on every render
   // This handles the case where 'servers' prop is a new array literal on every render
   // biome-ignore lint/correctness/useExhaustiveDependencies: JSON.stringify is used for deep comparison
   const serverConfigs = useMemo<ServerConfig[]>(() => {
     if (servers) return servers;
-    if (wsUrl) {
-      return [
-        {
-          id: "default",
-          name: "Server",
-          url: wsUrl,
-          isDefault: true,
-        },
-      ];
-    }
-    return [];
+    
+    const targetUrl = wsUrl || TERMINAL_SERVER_CONFIG.url;
+    return [
+      {
+        id: "default",
+        name: "Server",
+        url: targetUrl,
+        isDefault: true,
+      },
+    ];
   }, [JSON.stringify(servers), wsUrl]);
 
   const {

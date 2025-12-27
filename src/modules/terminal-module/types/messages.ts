@@ -29,7 +29,7 @@ export interface TerminalTheme {
 export interface ServerConfig {
   id: string; // Unique identifier: "macbook", "linux-vm", "desktop-01"
   name: string; // Display name: "MacBook Pro", "Linux Development VM"
-  url: string; // WebSocket URL: "ws://192.168.1.100:3001/ws"
+  url: string; // WebSocket URL: "ws://192.168.4.85:3001/ws"
   isDefault?: boolean; // Mark as default server for session creation
   color?: string; // Color for UI badges: "#3b82f6"
 }

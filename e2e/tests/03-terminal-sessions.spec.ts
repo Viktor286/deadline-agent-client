@@ -9,11 +9,12 @@ import {
   waitForSessionDestroyed,
   waitForWebSocketConnection,
 } from "../helpers/websocket";
+import { TERMINAL_SERVER_CONFIG } from "@/config/server";
 
 test.describe("Terminal Sessions", () => {
   test.describe.configure({ mode: "serial" });
   let wsAvailable = false;
-  const wsUrl = "ws://localhost:3001/ws";
+  const wsUrl = TERMINAL_SERVER_CONFIG.url;
 
   test.beforeAll(async ({ browser }) => {
     // Check if WebSocket server is available
