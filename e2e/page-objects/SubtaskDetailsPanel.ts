@@ -47,11 +47,11 @@ export class SubtaskDetailsPanel extends BasePage {
 
     // Terminal
     this.terminalContainer = page
-      .locator('[data-testid="terminal-container"]')
-      .or(page.locator(".terminal-module"));
-    this.createTerminalButton = page.locator(
-      'button:has-text("Create Session")',
-    );
+      .locator('[data-testid="terminal-container"]:visible')
+      .first();
+    this.createTerminalButton = this.terminalContainer
+      .locator('button.btn-create:has-text("Create Session")')
+      .first();
   }
 
   /**
@@ -193,7 +193,9 @@ export class SubtaskDetailsPanel extends BasePage {
     }
 
     // If command is specified and there's a command input
-    const commandInput = this.page.locator('input[placeholder*="command" i]');
+    const commandInput = this.terminalContainer.locator(
+      'input[placeholder*="command" i]',
+    );
     const hasCommandInput = await commandInput.isVisible().catch(() => false);
 
     if (hasCommandInput) {
@@ -201,7 +203,11 @@ export class SubtaskDetailsPanel extends BasePage {
       await commandInput.press("Enter");
     }
 
-    await this.page.waitForTimeout(500);
+    await this.terminalContainer
+      .locator(".terminal-wrapper .xterm")
+      .first()
+      .waitFor({ state: "visible", timeout: 10000 })
+      .catch(() => {});
   }
 
   /**
@@ -229,12 +235,34 @@ export class SubtaskDetailsPanel extends BasePage {
        * Send a command to the terminal
        */
       sendCommand: async (command: string) => {
-        const input = this.terminalContainer
-          .locator("textarea")
-          .or(this.terminalContainer.locator('input[type="text"]'));
+        const terminalCount = await this.terminalContainer
+          .locator(".terminal-wrapper")
+          .count();
+        if (terminalCount === 0) {
+          await this.createTerminalSession();
+        }
 
-        await input.fill(command);
-        await input.press("Enter");
+        const terminalInput = this.terminalContainer
+          .locator(".xterm")
+          .locator('textarea[aria-label="Terminal input"]')
+          .first();
+        const hasTerminalInput = await terminalInput
+          .isVisible()
+          .catch(() => false);
+
+        if (hasTerminalInput) {
+          await terminalInput.fill(command);
+          await terminalInput.press("Enter");
+        } else {
+          const promptInput = this.terminalContainer
+            .locator("#prompt-input")
+            .first();
+          await promptInput.fill(command);
+          await this.terminalContainer
+            .locator("#send-enter-btn")
+            .first()
+            .click();
+        }
         await this.page.waitForTimeout(200);
       },
 

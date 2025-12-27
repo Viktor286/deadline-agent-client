@@ -1,33 +1,45 @@
 import type { Page } from "@playwright/test";
 
 /**
- * Check if WebSocket server is available
- * Returns true if connection can be established, false otherwise
+ * Check if WebSocket server is available from the browser context.
  */
-export async function checkWebSocketServer(url: string): Promise<boolean> {
-  try {
-    const ws = new WebSocket(url);
+export async function checkWebSocketServer(
+  page: Page,
+  url: string,
+  timeout = 5000,
+): Promise<boolean> {
+  return page.evaluate(
+    ({ wsUrl, timeoutMs }) => {
+      return new Promise<boolean>((resolve) => {
+        let ws: WebSocket | null = null;
+        const timer = window.setTimeout(() => {
+          try {
+            ws?.close();
+          } catch {
+            // Ignore close errors on timeout.
+          }
+          resolve(false);
+        }, timeoutMs);
 
-    return new Promise((resolve) => {
-      const timeout = setTimeout(() => {
-        ws.close();
-        resolve(false);
-      }, 5000);
-
-      ws.onopen = () => {
-        clearTimeout(timeout);
-        ws.close();
-        resolve(true);
-      };
-
-      ws.onerror = () => {
-        clearTimeout(timeout);
-        resolve(false);
-      };
-    });
-  } catch {
-    return false;
-  }
+        try {
+          ws = new WebSocket(wsUrl);
+          ws.addEventListener("open", () => {
+            clearTimeout(timer);
+            ws?.close();
+            resolve(true);
+          });
+          ws.addEventListener("error", () => {
+            clearTimeout(timer);
+            resolve(false);
+          });
+        } catch {
+          clearTimeout(timer);
+          resolve(false);
+        }
+      });
+    },
+    { wsUrl: url, timeoutMs: timeout },
+  );
 }
 
 /**

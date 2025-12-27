@@ -1034,3 +1034,12 @@ export const useTerminalStore = create<TerminalStore>()(
     },
   ),
 );
+
+if (typeof window !== "undefined") {
+  const w = window as Window & {
+    __terminalStore?: typeof useTerminalStore;
+  };
+  if (!w.__terminalStore) {
+    w.__terminalStore = useTerminalStore;
+  }
+}
