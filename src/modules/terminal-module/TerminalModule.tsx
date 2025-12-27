@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { SessionControlsContainer } from "./components/containers/SessionControlsContainer";
 import { PromptArea } from "./components/PromptArea";
@@ -7,6 +7,7 @@ import { TerminalsContainer } from "./components/TerminalsContainer";
 import { useTerminalStore } from "./store/useTerminalStore";
 import type { ServerConfig, TerminalTheme } from "./types/messages";
 import { parseEscapeSequences } from "./utils/escapeSequences";
+import { createSessionId } from "./utils/sessionId";
 import "./styles/terminal-module.css";
 
 export interface TerminalModuleProps {
@@ -102,23 +103,26 @@ export function TerminalModule({
     throw new Error("TerminalModule requires either 'servers' or 'wsUrl' prop");
   }
 
-  // Convert wsUrl to ServerConfig for backward compatibility
-  const serverConfigs: ServerConfig[] =
-    servers ||
-    (wsUrl
-      ? [
-          {
-            id: "default",
-            name: "Server",
-            url: wsUrl,
-            isDefault: true,
-          },
-        ]
-      : []);
+  // Memoize server configuration to prevent re-initialization on every render
+  // This handles the case where 'servers' prop is a new array literal on every render
+  // biome-ignore lint/correctness/useExhaustiveDependencies: JSON.stringify is used for deep comparison
+  const serverConfigs = useMemo<ServerConfig[]>(() => {
+    if (servers) return servers;
+    if (wsUrl) {
+      return [
+        {
+          id: "default",
+          name: "Server",
+          url: wsUrl,
+          isDefault: true,
+        },
+      ];
+    }
+    return [];
+  }, [JSON.stringify(servers), wsUrl]);
 
   const {
     initServers,
-    initWebSocket,
     sendMessage,
     connectionStatus,
     defaultServerId,
@@ -126,7 +130,6 @@ export function TerminalModule({
   } = useTerminalStore(
     useShallow((state) => ({
       initServers: state.initServers,
-      initWebSocket: state.initWebSocket,
       sendMessage: state.sendMessage,
       connectionStatus: state.connectionStatus,
       defaultServerId: state.defaultServerId,
@@ -140,15 +143,10 @@ export function TerminalModule({
   );
 
   // Initialize server connections
-  // For multi-server mode: initServers
-  // For single-server mode (backward compat): initWebSocket
+  // Always use initServers now, as it handles both multi and single server configs
   useEffect(() => {
-    if (servers) {
-      initServers(serverConfigs);
-    } else if (wsUrl) {
-      initWebSocket(wsUrl);
-    }
-  }, [servers, wsUrl, initServers, initWebSocket, serverConfigs]);
+    initServers(serverConfigs);
+  }, [initServers, serverConfigs]);
 
   // Ensure we are synced with server state whenever the subtask changes.
   // This handles cases where the component stays mounted but the task changes,
@@ -167,7 +165,7 @@ export function TerminalModule({
 
   /**
    * Create a new session
-   * Namespaces sessionName appropriately based on single/multi-server mode
+   * Namespaces sessionName appropriately using standardized format
    */
   const handleCreateSession = useCallback(
     (
@@ -178,22 +176,12 @@ export function TerminalModule({
       theme?: TerminalTheme,
       serverId?: string,
     ) => {
-      const baseName = sessionName?.trim() || "";
-      let namespacedSessionName: string;
-
-      // Multi-server mode: use "serverId:subtaskId:sessionName" format
-      if (serverConfigs.length > 0) {
-        const targetServerId = serverId || defaultServerId || "default";
-        namespacedSessionName = baseName
-          ? `${targetServerId}:${subtaskId}:${baseName}`
-          : `${targetServerId}:${subtaskId}:`;
-      }
-      // Single-server mode: use "subtaskId:sessionName" format (backward compatible)
-      else {
-        namespacedSessionName = baseName
-          ? `${subtaskId}:${baseName}`
-          : `${subtaskId}:`;
-      }
+      const targetServerId = serverId || defaultServerId || "default";
+      const namespacedSessionName = createSessionId(
+        targetServerId,
+        subtaskId,
+        sessionName || "",
+      );
 
       sendMessage({
         type: "create_session",
@@ -204,7 +192,7 @@ export function TerminalModule({
         theme,
       });
     },
-    [sendMessage, subtaskId, defaultServerId, serverConfigs],
+    [sendMessage, subtaskId, defaultServerId],
   );
 
   /**

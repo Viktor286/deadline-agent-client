@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useTerminalResize } from "../../hooks/useTerminalResize";
 import { useTerminalStore } from "../../store/useTerminalStore";
+import { getServerIdFromSession } from "../../utils/sessionId";
 import { TerminalHeaderView } from "../presentational/TerminalHeaderView";
 
 interface TerminalContainerProps {
@@ -13,19 +14,27 @@ interface TerminalContainerProps {
  * Handles lifecycle management and connects to Zustand store
  */
 export function TerminalContainer({ sessionId }: TerminalContainerProps) {
-  // Extract serverId from sessionId format: "serverId:subtaskId:sessionName"
-  const serverId = sessionId.split(":")[0];
+  // Extract serverId using utility
+  const serverId = getServerIdFromSession(sessionId);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   // Connect to store
   const { serverConfig, attachTerminal, detachTerminal } = useTerminalStore(
-    useShallow((state) => ({
-      serverConfig: state.servers.get(serverId),
-      attachTerminal: state.attachTerminal,
-      detachTerminal: state.detachTerminal,
-    })),
+    useShallow((state) => {
+      // Resolve effective server ID (handle "default" -> defaultServerId)
+      let effectiveServerId = serverId;
+      if (effectiveServerId === "default" && state.defaultServerId) {
+        effectiveServerId = state.defaultServerId;
+      }
+
+      return {
+        serverConfig: state.servers.get(effectiveServerId),
+        attachTerminal: state.attachTerminal,
+        detachTerminal: state.detachTerminal,
+      };
+    }),
   );
 
   // Terminal resize handle

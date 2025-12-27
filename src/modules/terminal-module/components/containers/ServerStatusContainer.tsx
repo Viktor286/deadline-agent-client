@@ -36,20 +36,8 @@ export function ServerStatusContainer() {
 
   // Use a selector that caches results to prevent infinite loops
   const serverStatusData = useTerminalStore((state) => {
-    const sessionCounts = new Map<string, number>();
-
-    // Initialize counts for all servers
-    state.servers.forEach((_server, serverId) => {
-      sessionCounts.set(serverId, 0);
-    });
-
-    // Count sessions by extracting serverId from sessionId
-    state.terminals.forEach((terminal) => {
-      const serverId = terminal.sessionId.split(":")[0];
-      if (serverId) {
-        sessionCounts.set(serverId, (sessionCounts.get(serverId) || 0) + 1);
-      }
-    });
+    // Use store's robust counting logic
+    const sessionCounts = state.getSessionCountByServer();
 
     // Map servers to ServerStatusInfo
     const serverList: ServerStatusInfo[] = Array.from(

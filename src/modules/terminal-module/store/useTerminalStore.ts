@@ -10,6 +10,11 @@ import type {
   ServerMessage,
   TerminalTheme,
 } from "../types/messages";
+import { parseSessionId } from "../utils/sessionId";
+
+/**
+ * Terminal session with persistence capability
+ */
 import { extractTerminalText } from "../utils/terminalTextExtractor";
 import { normalizeRenderedText } from "../utils/textNormalizer";
 
@@ -213,49 +218,27 @@ export const useTerminalStore = create<TerminalStore>()(
 
       /**
        * Get all terminals for a specific subtask
-       * Filters by sessionId format:
-       * - Multi-server: "serverId:subtaskId:sessionName" (checks segment 1)
-       * - Single-server (legacy): "subtaskId:sessionName" (checks segment 0)
+       * Filters by sessionId using standardized parsing
        */
       getTerminalsForSubtask: (subtaskId: string) => {
         const state = get();
         return Array.from(state.terminals.values()).filter((terminal) => {
-          const segments = terminal.sessionId.split(":");
-
-          // Multi-server format: serverId:subtaskId:sessionName
-          if (segments.length >= 3) {
-            return segments[1] === subtaskId;
-          }
-
-          // Legacy single-server format: subtaskId:sessionName
-          if (segments.length === 2) {
-            return segments[0] === subtaskId;
-          }
-
-          return false;
+          const parsed = parseSessionId(terminal.sessionId);
+          return parsed.subtaskId === subtaskId;
         });
       },
 
       /**
        * Get all subtask IDs that currently have at least one terminal session
-       * Handles both formats:
-       * - Multi-server: "serverId:subtaskId:sessionName" (returns segment 1)
-       * - Single-server (legacy): "subtaskId:sessionName" (returns segment 0)
        */
       getActiveSubtaskIds: () => {
         const state = get();
         const subtaskIds = new Set<string>();
 
         for (const sessionId of state.terminals.keys()) {
-          const segments = sessionId.split(":");
-
-          // Multi-server format: serverId:subtaskId:sessionName
-          if (segments.length >= 3) {
-            subtaskIds.add(segments[1]);
-          }
-          // Legacy single-server format: subtaskId:sessionName
-          else if (segments.length === 2) {
-            subtaskIds.add(segments[0]);
+          const parsed = parseSessionId(sessionId);
+          if (parsed.subtaskId && parsed.subtaskId !== "unknown") {
+            subtaskIds.add(parsed.subtaskId);
           }
         }
 
@@ -275,12 +258,18 @@ export const useTerminalStore = create<TerminalStore>()(
           counts.set(serverId, 0);
         });
 
-        // Count sessions by extracting serverId from sessionId
-        // SessionID format: "serverId:subtaskId:sessionName"
+        // Count sessions
         state.terminals.forEach((terminal) => {
-          const serverId = terminal.sessionId.split(":")[0];
-          if (serverId) {
-            counts.set(serverId, (counts.get(serverId) || 0) + 1);
+          const { serverId } = parseSessionId(terminal.sessionId);
+
+          let targetId = serverId;
+          // Map "default" legacy sessions to the actual default server ID if available
+          if (targetId === "default" && state.defaultServerId) {
+            targetId = state.defaultServerId;
+          }
+
+          if (targetId && counts.has(targetId)) {
+            counts.set(targetId, (counts.get(targetId) || 0) + 1);
           }
         });
 
@@ -761,14 +750,39 @@ export const useTerminalStore = create<TerminalStore>()(
       writeToTerminal: (sessionId: string, data: string) => {
         const terminal = get().terminals.get(sessionId);
         if (!terminal) {
-          // Try to find a fuzzy match (in case of prefix/suffix issues)
-          const availableKeys = Array.from(get().terminals.keys());
-          const match = availableKeys.find(
-            (k) => k.includes(sessionId) || sessionId.includes(k),
-          );
-          if (match) {
-            const fuzzyTerm = get().terminals.get(match);
-            fuzzyTerm?.terminal.write(data);
+          // Attempt to resolve ID mismatch (Legacy vs Multi-server)
+          // This handles cases where the server might send back a slightly different ID format
+          // or when migrating between single and multi-server modes.
+          const parsed = parseSessionId(sessionId);
+          let altId = "";
+          const defaultServerId = get().defaultServerId;
+
+          if (parsed.isLegacy && defaultServerId) {
+            // Try upgrading legacy input "task:name" to "defaultServer:task:name"
+            altId = `${defaultServerId}:${parsed.subtaskId}:${parsed.localSessionId}`;
+          } else if (!parsed.isLegacy && parsed.serverId === defaultServerId) {
+            // Try downgrading input "defaultServer:task:name" to legacy "task:name"
+            altId = `${parsed.subtaskId}:${parsed.localSessionId}`;
+          } else if (
+            !parsed.isLegacy &&
+            parsed.serverId === "default" &&
+            defaultServerId
+          ) {
+            // Handle "default:task:name" -> "realDefaultId:task:name"
+            altId = `${defaultServerId}:${parsed.subtaskId}:${parsed.localSessionId}`;
+          }
+
+          const altTerminal = altId ? get().terminals.get(altId) : undefined;
+
+          if (altTerminal) {
+            try {
+              altTerminal.terminal.write(data);
+            } catch (e) {
+              console.error(
+                `[${altId}] Failed to write to terminal (alt match):`,
+                e,
+              );
+            }
             return;
           }
 
@@ -975,10 +989,8 @@ export const useTerminalStore = create<TerminalStore>()(
        * Useful when mounting components to ensure sync with server state.
        */
       refreshSessions: () => {
-        const { wsConnection, sendMessage } = get();
-        if (wsConnection && wsConnection.readyState === WebSocket.OPEN) {
-          sendMessage({ type: "list_sessions" });
-        }
+        // Just send the message - sendMessage handles broadcasting to all servers
+        get().sendMessage({ type: "list_sessions" });
       },
 
       /**
@@ -991,20 +1003,26 @@ export const useTerminalStore = create<TerminalStore>()(
         if (state.servers.size > 0) {
           let targetServerId: string | null = null;
 
-          // Extract serverId from message context
+          // Extract serverId from message context using centralized parser
           if (msg.type === "prompt" && msg.target) {
-            // target is sessionId: "macbook:task-123:bash-1"
-            targetServerId = msg.target.split(":")[0];
+            targetServerId = parseSessionId(msg.target).serverId;
           } else if (msg.type === "create_session" && msg.sessionName) {
-            // sessionName: "macbook:task-123:bash-1"
-            targetServerId = msg.sessionName.split(":")[0];
+            targetServerId = parseSessionId(msg.sessionName).serverId;
           } else if ("sessionId" in msg && typeof msg.sessionId === "string") {
-            // sessionId: "macbook:task-123:bash-1"
-            targetServerId = msg.sessionId.split(":")[0];
+            targetServerId = parseSessionId(msg.sessionId).serverId;
+          }
+
+          // Handle legacy/default server ID mapping
+          if (targetServerId === "default" && state.defaultServerId) {
+            targetServerId = state.defaultServerId;
           }
 
           // Route to specific server or broadcast
-          if (targetServerId && state.servers.has(targetServerId)) {
+          if (
+            targetServerId &&
+            targetServerId !== "unknown" &&
+            state.servers.has(targetServerId)
+          ) {
             get().sendMessageToServer(targetServerId, msg);
           } else if (msg.type === "list_sessions") {
             // Broadcast list_sessions to all connected servers
@@ -1014,11 +1032,11 @@ export const useTerminalStore = create<TerminalStore>()(
               }
             });
           } else if (!targetServerId && state.defaultServerId) {
-            // No serverId found, use default server
+            // No specific target, use default server
             get().sendMessageToServer(state.defaultServerId, msg);
           } else {
             console.warn(
-              "Cannot route message: no serverId found and no default",
+              "Cannot route message: no valid serverId found and no default",
               msg,
             );
           }
@@ -1159,11 +1177,13 @@ export const useTerminalStore = create<TerminalStore>()(
 
         // Set default server (first with isDefault or first in list)
         const defaultServer = configs.find((c) => c.isDefault) || configs[0];
-        set({
-          defaultServerId: defaultServer?.id || null,
-          // Backward compatibility: set connectionStatus to Connecting...
-          connectionStatus: "Connecting...",
-        });
+
+        // Update default server ID
+        if (state.defaultServerId !== (defaultServer?.id || null)) {
+          set({ defaultServerId: defaultServer?.id || null });
+        }
+
+        let didInitiateConnection = false;
 
         // Initialize each server connection
         configs.forEach((config) => {
@@ -1191,6 +1211,7 @@ export const useTerminalStore = create<TerminalStore>()(
 
           // Initialize new connection
           get()._initServerConnection(config);
+          didInitiateConnection = true;
         });
 
         // Clean up servers no longer in config
@@ -1200,6 +1221,11 @@ export const useTerminalStore = create<TerminalStore>()(
             get().closeServer(serverId);
           }
         });
+
+        // Only set connecting status if we actually started a connection
+        if (didInitiateConnection) {
+          set({ connectionStatus: "Connecting..." });
+        }
       },
 
       /**
