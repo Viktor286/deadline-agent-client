@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { useState } from "react";
 import type { SessionPreset } from "../../constants/sessionPresets";
 import type { ServerConfig, TerminalTheme } from "../../types/messages";
 import { ServerSelectorView } from "./ServerSelectorView";
@@ -61,6 +62,8 @@ export function SessionControlsView({
   onPresetClick,
   onDestroySession,
 }: SessionControlsViewProps) {
+  const [isFormCollapsed, setIsFormCollapsed] = useState(false);
+
   return (
     <div className="session-controls">
       {/* Preset Buttons */}
@@ -106,67 +109,77 @@ export function SessionControlsView({
       </div>
 
       {/* Manual Session Form */}
-      <form className="create-session-form" onSubmit={onSubmit}>
-        <div className="form-row">
-          <ServerSelectorView
-            servers={servers}
-            selectedServerId={selectedServerId}
-            onServerChange={onServerChange}
-          />
-          <input
-            type="text"
-            placeholder="CWD (optional)"
-            value={cwd}
-            onChange={(e) => onCwdChange(e.target.value)}
-            className="form-input"
-            style={{ flexGrow: 1 }}
-          />
-          <button type="submit" className="btn btn-create">
-            Create Session
-          </button>
+      <div className="create-session-section">
+        <div className="section-header" onClick={() => setIsFormCollapsed(!isFormCollapsed)} style={{ cursor: 'pointer' }}>
+          <h4 style={{ margin: 0, fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#9ca3af' }}>
+            Create Session {isFormCollapsed ? '▶' : '▼'}
+          </h4>
         </div>
-        <div className="form-row">
-          <input
-            type="text"
-            placeholder="Command (e.g., gemini, bash, python)"
-            value={command}
-            onChange={(e) => onCommandChange(e.target.value)}
-            className="form-input"
-          />
-          <input
-            type="text"
-            placeholder="Args (optional, space-separated)"
-            value={args}
-            onChange={(e) => onArgsChange(e.target.value)}
-            className="form-input"
-          />
-          <input
-            type="text"
-            placeholder="Session Name (optional)"
-            value={sessionName}
-            onChange={(e) => onSessionNameChange(e.target.value)}
-            className="form-input"
-          />
-          <div className="theme-selector">
-            <label htmlFor="theme-override" className="theme-label">
-              Theme:
-            </label>
-            <select
-              id="theme-override"
-              value={selectedTheme}
-              onChange={(e) => onThemeChange(e.target.value)}
-              className="theme-select"
-            >
-              <option value="default">Default (per preset)</option>
-              {Object.keys(themeOptions).map((themeName) => (
-                <option key={themeName} value={themeName}>
-                  {themeName}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </form>
+
+        {!isFormCollapsed && (
+          <form className="create-session-form" onSubmit={onSubmit}>
+            <div className="form-row" style={{ marginBottom: '0.5rem' }}>
+              <ServerSelectorView
+                servers={servers}
+                selectedServerId={selectedServerId}
+                onServerChange={onServerChange}
+              />
+              <input
+                type="text"
+                placeholder="CWD (optional)"
+                value={cwd}
+                onChange={(e) => onCwdChange(e.target.value)}
+                className="form-input"
+                style={{ flexGrow: 1 }}
+              />
+              <button type="submit" className="btn btn-create">
+                Create Session
+              </button>
+            </div>
+            <div className="form-row">
+              <input
+                type="text"
+                placeholder="Command (e.g., gemini, bash, python)"
+                value={command}
+                onChange={(e) => onCommandChange(e.target.value)}
+                className="form-input"
+              />
+              <input
+                type="text"
+                placeholder="Args (optional, space-separated)"
+                value={args}
+                onChange={(e) => onArgsChange(e.target.value)}
+                className="form-input"
+              />
+              <input
+                type="text"
+                placeholder="Session Name (optional)"
+                value={sessionName}
+                onChange={(e) => onSessionNameChange(e.target.value)}
+                className="form-input"
+              />
+              <div className="theme-selector">
+                <label htmlFor="theme-override" className="theme-label">
+                  Theme:
+                </label>
+                <select
+                  id="theme-override"
+                  value={selectedTheme}
+                  onChange={(e) => onThemeChange(e.target.value)}
+                  className="theme-select"
+                >
+                  <option value="default">Default (per preset)</option>
+                  {Object.keys(themeOptions).map((themeName) => (
+                    <option key={themeName} value={themeName}>
+                      {themeName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </form>
+        )}
+      </div>
 
       <div className="active-sessions">
         <h4>Active Sessions ({terminals.length})</h4>
