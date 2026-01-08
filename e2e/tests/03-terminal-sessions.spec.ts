@@ -1,4 +1,4 @@
-import { TERMINAL_SERVER_CONFIG } from "@/config/server";
+import { PRIMARY_SERVER_CONFIG } from "@/config/server";
 import { expect, test } from "../fixtures/base-fixtures";
 import { clearStorage, setTaskStoreState } from "../helpers/storage";
 import { waitForHydration, waitForTerminalOutput } from "../helpers/waiters";
@@ -14,7 +14,7 @@ import {
 test.describe("Terminal Sessions", () => {
   test.describe.configure({ mode: "serial" });
   let wsAvailable = false;
-  const wsUrl = TERMINAL_SERVER_CONFIG.url;
+  const wsUrl = PRIMARY_SERVER_CONFIG.url;
 
   test.beforeAll(async ({ browser }) => {
     // Check if WebSocket server is available

@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { SessionPreset } from "../../constants/sessionPresets";
 import type { ServerConfig, TerminalTheme } from "../../types/messages";
 import { ServerSelectorView } from "./ServerSelectorView";
+import { SessionPresetsView } from "./SessionPresetsView";
 
 interface TerminalState {
   sessionId: string;
@@ -68,46 +69,11 @@ export function SessionControlsView({
   return (
     <div className="session-controls">
       {/* Preset Buttons */}
-      <div className="session-presets">
-        <div className="presets-buttons">
-          {presets.map((preset) => {
-            // Find server info for this preset
-            const presetServer = preset.serverUrl
-              ? servers.find((s) => s.url === preset.serverUrl)
-              : null;
-
-            const title = [
-              `Command: ${preset.command} ${preset.args.join(" ")}`,
-              preset.cwd ? `CWD: ${preset.cwd}` : "",
-              presetServer
-                ? `Server: ${presetServer.name} (${presetServer.url})`
-                : "Server: Use selected",
-            ]
-              .filter(Boolean)
-              .join("\n");
-
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => onPresetClick(preset)}
-                className="btn btn-preset"
-                title={title}
-              >
-                {preset.label}
-                {presetServer && (
-                  <span
-                    className="preset-server-badge"
-                    style={{ backgroundColor: presetServer.color || "#6b7280" }}
-                  >
-                    {presetServer.name}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <SessionPresetsView
+        presets={presets}
+        servers={servers}
+        onPresetClick={onPresetClick}
+      />
 
       {/* Active Sessions */}
       <div className="active-sessions-section">

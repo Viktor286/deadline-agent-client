@@ -1,7 +1,6 @@
 import {
+  PRIMARY_SERVER_CONFIG,
   SECONDARY_SERVER_CONFIG,
-  TERMINAL_SERVER_CONFIG,
-  TERTIARY_SERVER_CONFIG,
 } from "@/config/server";
 import {
   DRACULA,
@@ -42,7 +41,7 @@ export const SESSION_PRESETS: SessionPreset[] = [
     sessionName: "gemini-debug",
     cwd: "/Users/viktor286/Dev/Projects/test",
     theme: GITHUB_DARK,
-    serverUrl: TERMINAL_SERVER_CONFIG.url,
+    serverUrl: PRIMARY_SERVER_CONFIG.url,
   },
   {
     id: "claude",
@@ -62,6 +61,6 @@ export const SESSION_PRESETS: SessionPreset[] = [
     sessionName: "opencode-debug",
     cwd: "/Users/viktor286/Dev/Projects/test",
     theme: DRACULA,
-    serverUrl: TERTIARY_SERVER_CONFIG.url,
+    serverUrl: PRIMARY_SERVER_CONFIG.url,
   },
 ];

@@ -5,8 +5,8 @@ import dynamic from "next/dynamic";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
+  PRIMARY_SERVER_CONFIG,
   SECONDARY_SERVER_CONFIG,
-  TERMINAL_SERVER_CONFIG,
 } from "@/config/server";
 import { cn } from "@/lib/utils";
 
@@ -67,11 +67,11 @@ export function DiagramContainer({
             <TerminalModule
               servers={[
                 {
-                  id: TERMINAL_SERVER_CONFIG.id,
-                  name: TERMINAL_SERVER_CONFIG.name,
-                  url: TERMINAL_SERVER_CONFIG.url,
-                  isDefault: TERMINAL_SERVER_CONFIG.isDefault,
-                  color: TERMINAL_SERVER_CONFIG.color,
+                  id: PRIMARY_SERVER_CONFIG.id,
+                  name: PRIMARY_SERVER_CONFIG.name,
+                  url: PRIMARY_SERVER_CONFIG.url,
+                  isDefault: PRIMARY_SERVER_CONFIG.isDefault,
+                  color: PRIMARY_SERVER_CONFIG.color,
                 },
                 {
                   id: SECONDARY_SERVER_CONFIG.id,
