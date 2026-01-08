@@ -149,6 +149,16 @@
     @apply bg-background text-foreground;
   }
 
+  /* Global pointer cursor for interactive elements */
+  button,
+  [role="button"],
+  a,
+  input[type="submit"],
+  input[type="button"],
+  input[type="reset"] {
+    cursor: pointer;
+  }
+
   /* Custom scrollbar styling for all browsers */
   * {
     /* Firefox and Safari 17.4+ */

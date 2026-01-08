@@ -8,7 +8,7 @@ import { ServerStatusContainer } from "@/modules/terminal-module/components/cont
  */
 export function StatusBar() {
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 h-8 bg-background border-t-2 border-border/50 flex items-center justify-end px-3 gap-4 text-sm font-mono shadow-lg">
+    <div className="fixed bottom-0 left-0 right-0 z-50 h-8 bg-muted/30 border-t-2 border-border/50 flex items-center justify-end px-3 gap-4 text-sm font-mono shadow-lg">
       <ServerStatusContainer />
     </div>
   );
