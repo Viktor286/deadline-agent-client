@@ -14,7 +14,6 @@ import {
 import { useTerminalStore } from "../../store/useTerminalStore";
 import type { ServerConfig, TerminalTheme } from "../../types/messages";
 import { SessionControlsView } from "../presentational/SessionControlsView";
-import { ServerStatusContainer } from "./ServerStatusContainer";
 
 interface SessionControlsContainerProps {
   subtaskId: string;
@@ -201,31 +200,26 @@ export function SessionControlsContainer({
   );
 
   return (
-    <>
-      {/* Server Status Indicators */}
-      <ServerStatusContainer />
-
-      <SessionControlsView
-        servers={servers}
-        terminals={terminals}
-        presets={SESSION_PRESETS}
-        themeOptions={THEME_OPTIONS}
-        command={command}
-        args={args}
-        sessionName={sessionName}
-        cwd={cwd}
-        selectedServerId={selectedServerId}
-        selectedTheme={selectedTheme}
-        onCommandChange={setCommand}
-        onArgsChange={setArgs}
-        onSessionNameChange={setSessionName}
-        onCwdChange={setCwd}
-        onServerChange={setSelectedServerId}
-        onThemeChange={setSelectedTheme}
-        onSubmit={handleSubmit}
-        onPresetClick={handlePresetClick}
-        onDestroySession={onDestroySession}
-      />
-    </>
+    <SessionControlsView
+      servers={servers}
+      terminals={terminals}
+      presets={SESSION_PRESETS}
+      themeOptions={THEME_OPTIONS}
+      command={command}
+      args={args}
+      sessionName={sessionName}
+      cwd={cwd}
+      selectedServerId={selectedServerId}
+      selectedTheme={selectedTheme}
+      onCommandChange={setCommand}
+      onArgsChange={setArgs}
+      onSessionNameChange={setSessionName}
+      onCwdChange={setCwd}
+      onServerChange={setSelectedServerId}
+      onThemeChange={setSelectedTheme}
+      onSubmit={handleSubmit}
+      onPresetClick={handlePresetClick}
+      onDestroySession={onDestroySession}
+    />
   );
 }

@@ -55,20 +55,6 @@ export function DiagramContainer({
           )}
         </Button>
       </div>
-      {/* Height Adjuster (Simple Slider) */}
-      <div className="flex items-center gap-2 px-1">
-        <input
-          type="range"
-          min="200"
-          max="2000"
-          value={height}
-          onChange={(e) => setHeight(Number(e.target.value))}
-          className="flex-1 h-1.5 bg-blue-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
-        />
-        <span className="text-[10px] font-mono text-muted-foreground w-12 text-right">
-          {height}px
-        </span>
-      </div>
 
       <div
         className="relative border rounded-lg overflow-hidden bg-blue-900/10 border-blue-500/20"

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ExportImportMenu } from "@/components/ExportImportMenu";
+import { StatusBar } from "@/components/StatusBar";
 import { SubtaskDetailsPanel } from "@/components/tasks/SubtaskDetailsPanel";
 import { TaskDetailsPanel } from "@/components/tasks/TaskDetailsPanel";
 import { TaskList } from "@/components/tasks/TaskList";
@@ -61,11 +62,11 @@ export default function Home() {
         </div>
 
         {/* Main content - Resizable three-column layout */}
-        <div className="flex-1 overflow-hidden">
+        <div className="flex-1 overflow-hidden pb-8">
           <ResizablePanelGroup direction="horizontal">
             {/* Column 1: Task list */}
             <ResizablePanel
-              defaultSize={15}
+              defaultSize={23}
               minSize={10}
               maxSize={30}
               id="task-list-panel"
@@ -79,7 +80,7 @@ export default function Home() {
 
             {/* Column 2: Task details */}
             <ResizablePanel
-              defaultSize={23}
+              defaultSize={25}
               minSize={15}
               maxSize={40}
               id="task-details-panel"
@@ -93,7 +94,7 @@ export default function Home() {
 
             {/* Column 3: Subtask details */}
             <ResizablePanel
-              defaultSize={62}
+              defaultSize={52}
               minSize={30}
               maxSize={80}
               id="subtask-details-panel"
@@ -104,6 +105,9 @@ export default function Home() {
             </ResizablePanel>
           </ResizablePanelGroup>
         </div>
+
+        {/* IDE-style status bar */}
+        <StatusBar />
       </div>
     </div>
   );
