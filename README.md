@@ -16,6 +16,12 @@ The larger concept of this app described in Deadline-Agent-Concept.md
 
 **Version**: 0.1.0 (prototype/early stage)
 
+
+#### Overall context
+
+![code-gen-evolution.webp](public/misc/code-gen-evolution.webp)
+
+
 #### Functionality
 
 The app works as a FE client (next.js) and BE server (node.js) running together.
