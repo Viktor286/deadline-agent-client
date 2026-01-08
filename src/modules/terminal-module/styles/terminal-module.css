@@ -471,6 +471,11 @@
   margin-left: auto;
 }
 
+.terminal-module .action-btn.send-immediate {
+  border-color: #2563eb;
+  border-width: 2px;
+}
+
 .terminal-module .action-btn:hover {
   background: #4b5563;
 }

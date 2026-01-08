@@ -63,36 +63,8 @@ export function SessionControlsView({
 }: SessionControlsViewProps) {
   return (
     <div className="session-controls">
-      {/* Server Selector - Always visible */}
-      <ServerSelectorView
-        servers={servers}
-        selectedServerId={selectedServerId}
-        onServerChange={onServerChange}
-      />
-
       {/* Preset Buttons */}
-      <div className="session-presets">
-        <div className="presets-header">
-          <div className="presets-label">Quick Presets:</div>
-          <div className="theme-selector">
-            <label htmlFor="theme-override" className="theme-label">
-              Theme:
-            </label>
-            <select
-              id="theme-override"
-              value={selectedTheme}
-              onChange={(e) => onThemeChange(e.target.value)}
-              className="theme-select"
-            >
-              <option value="default">Default (per preset)</option>
-              {Object.keys(themeOptions).map((themeName) => (
-                <option key={themeName} value={themeName}>
-                  {themeName}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
+      <div className="session-presets" style={{ backgroundColor: 'rgba(59, 130, 246, 0.05)', padding: '8px', borderRadius: '6px' }}>
         <div className="presets-buttons">
           {presets.map((preset) => {
             // Find server info for this preset
@@ -136,6 +108,24 @@ export function SessionControlsView({
       {/* Manual Session Form */}
       <form className="create-session-form" onSubmit={onSubmit}>
         <div className="form-row">
+          <ServerSelectorView
+            servers={servers}
+            selectedServerId={selectedServerId}
+            onServerChange={onServerChange}
+          />
+          <input
+            type="text"
+            placeholder="CWD (optional)"
+            value={cwd}
+            onChange={(e) => onCwdChange(e.target.value)}
+            className="form-input"
+            style={{ flexGrow: 1 }}
+          />
+          <button type="submit" className="btn btn-create">
+            Create Session
+          </button>
+        </div>
+        <div className="form-row">
           <input
             type="text"
             placeholder="Command (e.g., gemini, bash, python)"
@@ -157,17 +147,24 @@ export function SessionControlsView({
             onChange={(e) => onSessionNameChange(e.target.value)}
             className="form-input"
           />
-          <input
-            type="text"
-            placeholder="CWD (optional)"
-            value={cwd}
-            onChange={(e) => onCwdChange(e.target.value)}
-            className="form-input"
-            style={{ width: "120px" }}
-          />
-          <button type="submit" className="btn btn-create">
-            Create Session
-          </button>
+          <div className="theme-selector">
+            <label htmlFor="theme-override" className="theme-label">
+              Theme:
+            </label>
+            <select
+              id="theme-override"
+              value={selectedTheme}
+              onChange={(e) => onThemeChange(e.target.value)}
+              className="theme-select"
+            >
+              <option value="default">Default (per preset)</option>
+              {Object.keys(themeOptions).map((themeName) => (
+                <option key={themeName} value={themeName}>
+                  {themeName}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </form>
 

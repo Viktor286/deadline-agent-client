@@ -235,10 +235,6 @@ export function TerminalModule({
       className={`terminal-module ${className}`}
       data-testid="terminal-container"
     >
-      <div className="text-center text-sm text-gray-400">
-        {connectionStatus}
-      </div>
-
       {showSessionControls && (
         <SessionControlsContainer
           subtaskId={subtaskId}

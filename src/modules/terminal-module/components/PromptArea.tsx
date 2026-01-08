@@ -1,7 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { useDebugLogger } from "../hooks/useDebugLogger";
 import { specialKeys } from "../utils/specialKeys";
-import { ButtonRow } from "./ButtonRow";
 
 interface PromptAreaProps {
   onSend: (text: string, withEnter: boolean) => void;
@@ -113,18 +112,21 @@ export function PromptArea({ onSend }: PromptAreaProps) {
 
   return (
     <div id="prompt-area">
-      {/* Row 1: Send Immediately */}
-      <ButtonRow
-        buttons={immediateButtons}
-        type="send-immediate"
-        onSendImmediate={handleSendImmediate}
-      />
-
-      {/* Row 2: Insert into Textarea + Actions */}
+      {/* Combined Row: Send Immediately + Insert sequences */}
       <div className="button-row">
+        {immediateButtons.map((btn) => (
+          <button
+            key={`immediate-${btn.key}`}
+            type="button"
+            className="special-key-btn send-immediate"
+            onClick={() => handleSendImmediate(btn.sequence)}
+          >
+            {btn.label}
+          </button>
+        ))}
         {insertButtons.map((btn) => (
           <button
-            key={btn.key}
+            key={`insert-${btn.key}`}
             type="button"
             className="special-key-btn insert-sequence"
             onClick={() => handleInsertSequence(btn.sequence)}
@@ -143,7 +145,7 @@ export function PromptArea({ onSend }: PromptAreaProps) {
         <button
           type="button"
           id="send-enter-btn"
-          className="action-btn"
+          className="action-btn send-immediate"
           onClick={handleSendEnterClick}
         >
           Send+Enter

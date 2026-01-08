@@ -169,8 +169,6 @@
         transparent
       )
       transparent;
-    /* Safari: force scrollbars to always show */
-    scrollbar-gutter: stable;
   }
 
   /* WebKit browsers (Chrome, Safari, Edge) */
