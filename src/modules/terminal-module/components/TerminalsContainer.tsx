@@ -21,9 +21,6 @@ export function TerminalsContainer({ subtaskId }: TerminalsContainerProps) {
       {terminals.length === 0 && (
         <div className="no-terminals flex flex-col items-center justify-center p-8 text-muted-foreground bg-muted/10 rounded-lg border border-dashed">
           <p>No active terminals for this subtask.</p>
-          <p className="text-xs opacity-70 mt-2">
-            Sessions will be created automatically when you run commands.
-          </p>
         </div>
       )}
     </div>

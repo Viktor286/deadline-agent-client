@@ -10,6 +10,7 @@ export function PromptArea({ onSend }: PromptAreaProps) {
   const [promptText, setPromptText] = useState(
     "this is a test message, reply 0 or 1 only",
   );
+  const [isCollapsed, setIsCollapsed] = useState(true);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { logUI } = useDebugLogger();
   const lastInputLog = useRef<number>(0);
@@ -112,55 +113,65 @@ export function PromptArea({ onSend }: PromptAreaProps) {
 
   return (
     <div id="prompt-area">
-      {/* Combined Row: Send Immediately + Insert sequences */}
-      <div className="button-row">
-        {immediateButtons.map((btn) => (
-          <button
-            key={`immediate-${btn.key}`}
-            type="button"
-            className="special-key-btn send-immediate"
-            onClick={() => handleSendImmediate(btn.sequence)}
-          >
-            {btn.label}
-          </button>
-        ))}
-        {insertButtons.map((btn) => (
-          <button
-            key={`insert-${btn.key}`}
-            type="button"
-            className="special-key-btn insert-sequence"
-            onClick={() => handleInsertSequence(btn.sequence)}
-          >
-            {btn.label}
-          </button>
-        ))}
-        <button
-          type="button"
-          id="send-btn"
-          className="action-btn"
-          onClick={handleSendClick}
-        >
-          Send
-        </button>
-        <button
-          type="button"
-          id="send-enter-btn"
-          className="action-btn send-immediate"
-          onClick={handleSendEnterClick}
-        >
-          Send+Enter
-        </button>
+      <div className="section-header" onClick={() => setIsCollapsed(!isCollapsed)}>
+        <h4>
+          Send to CLI input {isCollapsed ? '▶' : '▼'}
+        </h4>
       </div>
 
-      <textarea
-        id="prompt-input"
-        ref={textareaRef}
-        value={promptText}
-        onChange={handleInput}
-        onKeyDown={handleKeyDown}
-        placeholder={`Prepare your prompt here...\n(Cmd/Ctrl+Enter to Send+Enter)\nEscape sequences supported: \\e or \\x1b for ESC, \\e[A for ↑, \\e[B for ↓, \\r for Enter`}
-        autoComplete="off"
-      />
+      {!isCollapsed && (
+        <>
+          {/* Combined Row: Send Immediately + Insert sequences */}
+          <div className="button-row">
+            {immediateButtons.map((btn) => (
+              <button
+                key={`immediate-${btn.key}`}
+                type="button"
+                className="special-key-btn send-immediate"
+                onClick={() => handleSendImmediate(btn.sequence)}
+              >
+                {btn.label}
+              </button>
+            ))}
+            {insertButtons.map((btn) => (
+              <button
+                key={`insert-${btn.key}`}
+                type="button"
+                className="special-key-btn insert-sequence"
+                onClick={() => handleInsertSequence(btn.sequence)}
+              >
+                {btn.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              id="send-btn"
+              className="action-btn"
+              onClick={handleSendClick}
+            >
+              Send
+            </button>
+            <button
+              type="button"
+              id="send-enter-btn"
+              className="action-btn send-immediate"
+              onClick={handleSendEnterClick}
+            >
+              Send+Enter
+            </button>
+          </div>
+
+          <textarea
+            id="prompt-input"
+            ref={textareaRef}
+            value={promptText}
+            onChange={handleInput}
+            onKeyDown={handleKeyDown}
+            placeholder={`Prepare your prompt here...\n(Cmd/Ctrl+Enter to Send+Enter)\nEscape sequences supported: \\e or \\x1b for ESC, \\e[A for ↑, \\e[B for ↓, \\r for Enter`}
+            autoComplete="off"
+          />
+        </>
+      )}
     </div>
   );
 }

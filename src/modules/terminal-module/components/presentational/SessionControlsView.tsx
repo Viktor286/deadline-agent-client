@@ -62,12 +62,13 @@ export function SessionControlsView({
   onPresetClick,
   onDestroySession,
 }: SessionControlsViewProps) {
-  const [isFormCollapsed, setIsFormCollapsed] = useState(false);
+  const [isFormCollapsed, setIsFormCollapsed] = useState(true);
+  const [isSessionsCollapsed, setIsSessionsCollapsed] = useState(true);
 
   return (
     <div className="session-controls">
       {/* Preset Buttons */}
-      <div className="session-presets" style={{ backgroundColor: 'rgba(59, 130, 246, 0.05)', padding: '8px', borderRadius: '6px' }}>
+      <div className="session-presets">
         <div className="presets-buttons">
           {presets.map((preset) => {
             // Find server info for this preset
@@ -108,10 +109,49 @@ export function SessionControlsView({
         </div>
       </div>
 
+      {/* Active Sessions */}
+      <div className="active-sessions-section">
+        <div className="section-header" onClick={() => setIsSessionsCollapsed(!isSessionsCollapsed)}>
+          <h4>
+            Active Sessions ({terminals.length}) {isSessionsCollapsed ? '▶' : '▼'}
+          </h4>
+        </div>
+
+        {!isSessionsCollapsed && (
+          <div className="active-sessions">
+            {terminals.length === 0 ? (
+              <p className="no-sessions-message">
+                No active sessions. Create one to get started.
+              </p>
+            ) : (
+              <ul className="sessions-list">
+                {terminals.map((terminal) => (
+                  <li key={terminal.sessionId} className="session-item">
+                    <div className="session-info">
+                      <span className="session-id">{terminal.sessionId}</span>
+                      <span className="session-command">{terminal.command}</span>
+                      <span className="session-pid">PID: {terminal.pid}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onDestroySession(terminal.sessionId)}
+                      className="btn btn-destroy"
+                      title={`Destroy ${terminal.sessionId}`}
+                    >
+                      Destroy
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
+
       {/* Manual Session Form */}
       <div className="create-session-section">
-        <div className="section-header" onClick={() => setIsFormCollapsed(!isFormCollapsed)} style={{ cursor: 'pointer' }}>
-          <h4 style={{ margin: 0, fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#9ca3af' }}>
+        <div className="section-header" onClick={() => setIsFormCollapsed(!isFormCollapsed)}>
+          <h4>
             Create Session {isFormCollapsed ? '▶' : '▼'}
           </h4>
         </div>
@@ -178,35 +218,6 @@ export function SessionControlsView({
               </div>
             </div>
           </form>
-        )}
-      </div>
-
-      <div className="active-sessions">
-        <h4>Active Sessions ({terminals.length})</h4>
-        {terminals.length === 0 ? (
-          <p className="no-sessions-message">
-            No active sessions. Create one to get started.
-          </p>
-        ) : (
-          <ul className="sessions-list">
-            {terminals.map((terminal) => (
-              <li key={terminal.sessionId} className="session-item">
-                <div className="session-info">
-                  <span className="session-id">{terminal.sessionId}</span>
-                  <span className="session-command">{terminal.command}</span>
-                  <span className="session-pid">PID: {terminal.pid}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onDestroySession(terminal.sessionId)}
-                  className="btn btn-destroy"
-                  title={`Destroy ${terminal.sessionId}`}
-                >
-                  Destroy
-                </button>
-              </li>
-            ))}
-          </ul>
         )}
       </div>
     </div>
