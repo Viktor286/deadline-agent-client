@@ -67,17 +67,17 @@ export function DiagramContainer({
             <TerminalModule
               servers={[
                 {
-                  id: "local-3001",
-                  name: "Server A",
+                  id: TERMINAL_SERVER_CONFIG.id,
+                  name: TERMINAL_SERVER_CONFIG.name,
                   url: TERMINAL_SERVER_CONFIG.url,
-                  isDefault: true,
-                  color: "#3b82f6", // blue
+                  isDefault: TERMINAL_SERVER_CONFIG.isDefault,
+                  color: TERMINAL_SERVER_CONFIG.color,
                 },
                 {
-                  id: "remote-3001",
-                  name: "Server B",
+                  id: SECONDARY_SERVER_CONFIG.id,
+                  name: SECONDARY_SERVER_CONFIG.name,
                   url: SECONDARY_SERVER_CONFIG.url,
-                  color: "#10b981", // green
+                  color: SECONDARY_SERVER_CONFIG.color,
                 },
               ]}
               subtaskId={subtaskId}

@@ -64,12 +64,12 @@ export function ServerStatusView({ servers }: ServerStatusViewProps) {
       {servers.map((server) => (
         <div
           key={server.id}
-          className="flex items-center gap-1.5"
-          title={`${server.name}: ${getStatusLabel(server.status)} - ${server.sessionCount} active ${server.sessionCount === 1 ? "session" : "sessions"}`}
+          className="flex items-center gap-2"
+          title={`${server.name}: ${getStatusLabel(server.status)}`}
         >
           {/* Status indicator with server color */}
           <span
-            className="text-sm"
+            className="text-lg"
             style={{ color: getStatusColor(server.status) }}
           >
             {getStatusIcon(server.status)}
@@ -85,15 +85,6 @@ export function ServerStatusView({ servers }: ServerStatusViewProps) {
           >
             {server.name}
           </span>
-
-          {/* Session count badge */}
-          {server.sessionCount > 0 && (
-            <span
-              className="text-sm px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300"
-            >
-              {server.sessionCount}
-            </span>
-          )}
         </div>
       ))}
     </div>

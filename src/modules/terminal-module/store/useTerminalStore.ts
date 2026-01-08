@@ -1197,6 +1197,19 @@ export const useTerminalStore = create<TerminalStore>()(
             (existingServer.ws.readyState === WebSocket.OPEN ||
               existingServer.ws.readyState === WebSocket.CONNECTING)
           ) {
+            // Update metadata (name, color) even if not reconnecting
+            if (
+              existingServer.name !== config.name ||
+              existingServer.color !== config.color
+            ) {
+              const newServers = new Map(state.servers);
+              newServers.set(config.id, {
+                ...existingServer,
+                name: config.name,
+                color: config.color,
+              });
+              set({ servers: newServers });
+            }
             return;
           }
 
