@@ -38,6 +38,8 @@ export function SubtaskDetailsPanel() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [cwd, setCwd] = useState("");
+  const [showExtendedSessionControls, setShowExtendedSessionControls] =
+    useState(false);
 
   // Sync local state with selected subtask
   // biome-ignore lint/correctness/useExhaustiveDependencies: Only sync when subtask ID changes, not when title/description updates
@@ -169,6 +171,20 @@ export function SubtaskDetailsPanel() {
 
         <Separator />
 
+        {/* Extended Session Controls Toggle */}
+        <div className="flex justify-end">
+          <Button
+            id="extended-session-controls-toggle"
+            variant={showExtendedSessionControls ? "default" : "outline"}
+            size="sm"
+            onClick={() =>
+              setShowExtendedSessionControls(!showExtendedSessionControls)
+            }
+          >
+            Extended Controls: {showExtendedSessionControls ? "On" : "Off"}
+          </Button>
+        </div>
+
         {/* Diagram Area - Render all subtasks' TerminalModules, show only selected */}
         {allSubtasks.map((st) => (
           <div
@@ -177,7 +193,10 @@ export function SubtaskDetailsPanel() {
               display: st.id === subtask.id ? "block" : "none",
             }}
           >
-            <DiagramContainer subtaskId={st.id} />
+            <DiagramContainer
+              subtaskId={st.id}
+              showExtendedSessionControls={showExtendedSessionControls}
+            />
           </div>
         ))}
 

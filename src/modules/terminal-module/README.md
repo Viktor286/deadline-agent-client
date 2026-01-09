@@ -123,7 +123,7 @@ function App() {
     <TerminalModule
       wsUrl="ws://localhost:3001/ws"
       showHeader={false}           // Hide connection status header
-      showSessionControls={true}   // Show session management UI
+      showExtendedSessionControls={true}   // Show session management UI
       showPromptArea={true}        // Show broadcast input area
       className="my-custom-class"  // Add custom CSS class
     />
@@ -191,7 +191,7 @@ Main component that encapsulates all terminal functionality.
 |------|------|---------|-------------|
 | `wsUrl` | `string` | **Required** | WebSocket server URL (e.g., `"ws://localhost:3001/ws"`) |
 | `showHeader` | `boolean` | `true` | Show/hide connection status header |
-| `showSessionControls` | `boolean` | `true` | Show/hide session management UI |
+| `showExtendedSessionControls` | `boolean` | `true` | Show/hide session management UI |
 | `showPromptArea` | `boolean` | `true` | Show/hide broadcast input area |
 | `className` | `string` | `""` | Custom CSS class for the container |
 | `onConnectionStatusChange` | `(status: string) => void` | - | Callback when connection status changes |

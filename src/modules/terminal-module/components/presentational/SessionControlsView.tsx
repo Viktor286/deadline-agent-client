@@ -77,11 +77,16 @@ export function SessionControlsView({
 
       {/* Active Sessions */}
       <div className="active-sessions-section">
-        <div className="section-header" onClick={() => setIsSessionsCollapsed(!isSessionsCollapsed)}>
+        <button
+          type="button"
+          className="section-header"
+          onClick={() => setIsSessionsCollapsed(!isSessionsCollapsed)}
+        >
           <h4>
-            Active Sessions ({terminals.length}) {isSessionsCollapsed ? '▶' : '▼'}
+            Active Sessions ({terminals.length}){" "}
+            {isSessionsCollapsed ? "▶" : "▼"}
           </h4>
-        </div>
+        </button>
 
         {!isSessionsCollapsed && (
           <div className="active-sessions">
@@ -95,7 +100,9 @@ export function SessionControlsView({
                   <li key={terminal.sessionId} className="session-item">
                     <div className="session-info">
                       <span className="session-id">{terminal.sessionId}</span>
-                      <span className="session-command">{terminal.command}</span>
+                      <span className="session-command">
+                        {terminal.command}
+                      </span>
                       <span className="session-pid">PID: {terminal.pid}</span>
                     </div>
                     <button
@@ -116,15 +123,17 @@ export function SessionControlsView({
 
       {/* Manual Session Form */}
       <div className="create-session-section">
-        <div className="section-header" onClick={() => setIsFormCollapsed(!isFormCollapsed)}>
-          <h4>
-            Create Session {isFormCollapsed ? '▶' : '▼'}
-          </h4>
-        </div>
+        <button
+          type="button"
+          className="section-header"
+          onClick={() => setIsFormCollapsed(!isFormCollapsed)}
+        >
+          <h4>Create Session {isFormCollapsed ? "▶" : "▼"}</h4>
+        </button>
 
         {!isFormCollapsed && (
           <form className="create-session-form" onSubmit={onSubmit}>
-            <div className="form-row" style={{ marginBottom: '0.5rem' }}>
+            <div className="form-row" style={{ marginBottom: "0.5rem" }}>
               <ServerSelectorView
                 servers={servers}
                 selectedServerId={selectedServerId}

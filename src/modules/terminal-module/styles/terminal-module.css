@@ -308,7 +308,11 @@
 .terminal-module .section-header {
   padding: 0.75rem 0;
   margin-bottom: 0;
+  background: transparent;
+  border: none;
   border-bottom: 1px solid #374151;
+  width: 100%;
+  text-align: left;
   cursor: pointer;
   transition: all 0.2s;
   user-select: none;
@@ -403,7 +407,6 @@
 .terminal-module .btn-destroy:hover {
   background: #b91c1c;
 }
-
 
 .terminal-module .no-sessions-message {
   margin: 0;

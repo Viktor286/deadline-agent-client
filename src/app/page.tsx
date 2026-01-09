@@ -1,23 +1,21 @@
 "use client";
 
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import type {
+  ImperativePanelGroupHandle,
+  ImperativePanelHandle,
+} from "react-resizable-panels";
 import { ExportImportMenu } from "@/components/ExportImportMenu";
 import { StatusBar } from "@/components/StatusBar";
 import { SubtaskDetailsPanel } from "@/components/tasks/SubtaskDetailsPanel";
 import { TaskDetailsPanel } from "@/components/tasks/TaskDetailsPanel";
 import { TaskList } from "@/components/tasks/TaskList";
-import { Button } from "@/components/ui/button";
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { useProjectActions } from "@/hooks/useAppActions";
 import {
   useProjects,
@@ -27,11 +25,6 @@ import {
 } from "@/store/selectors";
 import { useTaskStore } from "@/store/useTaskStore";
 import { useUIStore } from "@/store/useUIStore";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import type {
-  ImperativePanelGroupHandle,
-  ImperativePanelHandle,
-} from "react-resizable-panels";
 
 export default function Home() {
   const [isHydrated, setIsHydrated] = useState(false);
@@ -112,7 +105,9 @@ export default function Home() {
             type="button"
             onClick={handleToggle}
             className="w-12 border-r border-border bg-bg-depth-1 hover:bg-accent/50 transition-colors flex items-center justify-center z-10 group"
-            aria-label={isTaskPanelCollapsed ? "Show Task List" : "Hide Task List"}
+            aria-label={
+              isTaskPanelCollapsed ? "Show Task List" : "Hide Task List"
+            }
           >
             {isTaskPanelCollapsed ? (
               <PanelLeftOpen className="h-6 w-6 text-muted-foreground group-hover:text-foreground transition-colors" />
@@ -138,7 +133,9 @@ export default function Home() {
                 collapsedSize={0}
                 onCollapse={() => setIsTaskPanelCollapsed(true)}
                 onExpand={() => setIsTaskPanelCollapsed(false)}
-                className={isAnimating ? "transition-all duration-200 ease-in-out" : ""}
+                className={
+                  isAnimating ? "transition-all duration-200 ease-in-out" : ""
+                }
               >
                 <div className="h-full overflow-y-auto border-r border-border bg-bg-depth-1">
                   <TaskList projectId={selectedProjectId} />
@@ -153,7 +150,9 @@ export default function Home() {
                 minSize={15}
                 maxSize={40}
                 id="task-details-panel"
-                className={isAnimating ? "transition-all duration-200 ease-in-out" : ""}
+                className={
+                  isAnimating ? "transition-all duration-200 ease-in-out" : ""
+                }
               >
                 <div className="h-full overflow-y-auto bg-bg-depth-2">
                   <TaskDetailsPanel />
@@ -168,7 +167,9 @@ export default function Home() {
                 minSize={30}
                 maxSize={80}
                 id="subtask-details-panel"
-                className={isAnimating ? "transition-all duration-200 ease-in-out" : ""}
+                className={
+                  isAnimating ? "transition-all duration-200 ease-in-out" : ""
+                }
               >
                 <div className="h-full overflow-y-auto bg-bg-depth-3">
                   <SubtaskDetailsPanel />

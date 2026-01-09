@@ -4,9 +4,13 @@ import { Terminal } from "./Terminal";
 
 interface TerminalsContainerProps {
   subtaskId: string;
+  debugUi: boolean;
 }
 
-export function TerminalsContainer({ subtaskId }: TerminalsContainerProps) {
+export function TerminalsContainer({
+  subtaskId,
+  debugUi,
+}: TerminalsContainerProps) {
   // Filter terminals by this subtask only
   const terminals = useTerminalStore(
     useShallow((state) => state.getTerminalsForSubtask(subtaskId)),
@@ -15,7 +19,11 @@ export function TerminalsContainer({ subtaskId }: TerminalsContainerProps) {
   return (
     <div id="terminals-container" className="flex flex-col gap-2">
       {terminals.map((terminal) => (
-        <Terminal key={terminal.sessionId} sessionId={terminal.sessionId} />
+        <Terminal
+          key={terminal.sessionId}
+          sessionId={terminal.sessionId}
+          debugUi={debugUi}
+        />
       ))}
 
       {terminals.length === 0 && (

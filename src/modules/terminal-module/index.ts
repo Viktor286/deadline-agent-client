@@ -24,7 +24,7 @@
  *     <TerminalModule
  *       wsUrl="ws://localhost:3001/ws"
  *       showHeader={true}
- *       showSessionControls={true}
+ *       showExtendedSessionControls={true}
  *       showPromptArea={true}
  *       onConnectionStatusChange={(status) => console.log('Connection:', status)}
  *       onSessionCreated={(id, cmd, pid) => console.log('Session created:', id)}

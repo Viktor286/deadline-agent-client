@@ -8,12 +8,14 @@ import { useTerminalStore } from "../store/useTerminalStore";
 interface TerminalProps {
   sessionId: string;
   resizable?: boolean;
+  debugUi?: boolean;
   minWidth?: number;
   minHeight?: number;
 }
 
 export function Terminal({
   sessionId,
+  debugUi = false,
   resizable = true,
   minWidth = 1100,
   minHeight = 750,
@@ -63,19 +65,21 @@ export function Terminal({
       ref={wrapperRef}
       style={style}
     >
-      <div className="terminal-header flex items-center justify-between px-2 bg-muted/50 border-b">
-        <div className="terminal-label text-[10px] font-mono opacity-70">
-          {sessionId}
+      {debugUi && (
+        <div className="terminal-header flex items-center justify-between px-2 bg-muted/50 border-b">
+          <div className="terminal-label text-[10px] font-mono opacity-70">
+            {sessionId}
+          </div>
+          <button
+            type="button"
+            onClick={handleManualRefresh}
+            className="p-1 hover:bg-muted rounded transition-colors"
+            title="Force refresh & resize"
+          >
+            <RefreshCw className="h-3 w-3" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={handleManualRefresh}
-          className="p-1 hover:bg-muted rounded transition-colors"
-          title="Force refresh & resize"
-        >
-          <RefreshCw className="h-3 w-3" />
-        </button>
-      </div>
+      )}
       <div className="terminal" ref={containerRef}></div>
       {resizable && (
         <button

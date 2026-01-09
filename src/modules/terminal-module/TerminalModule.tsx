@@ -40,13 +40,7 @@ export interface TerminalModuleProps {
    * Optional: Show/hide session controls
    * @default true
    */
-  showSessionControls?: boolean;
-
-  /**
-   * Optional: Show/hide prompt area for broadcast input
-   * @default true
-   */
-  showPromptArea?: boolean;
+  showExtendedSessionControls?: boolean;
 
   /**
    * Optional: Custom class name for the container
@@ -94,8 +88,7 @@ export function TerminalModule({
   wsUrl,
   subtaskId,
   showHeader: _showHeader = true,
-  showSessionControls = true,
-  showPromptArea = true,
+  showExtendedSessionControls = true,
   className = "",
   onConnectionStatusChange,
 }: TerminalModuleProps) {
@@ -235,18 +228,22 @@ export function TerminalModule({
       className={`terminal-module ${className}`}
       data-testid="terminal-container"
     >
-      {showSessionControls && (
-        <SessionControlsContainer
-          subtaskId={subtaskId}
-          servers={serverConfigs}
-          onCreateSession={handleCreateSession}
-          onDestroySession={handleDestroySession}
-        />
+      {showExtendedSessionControls && (
+        <>
+          <SessionControlsContainer
+            subtaskId={subtaskId}
+            servers={serverConfigs}
+            onCreateSession={handleCreateSession}
+            onDestroySession={handleDestroySession}
+          />
+          <PromptArea onSend={handleBroadcastSend} />
+        </>
       )}
 
-      {showPromptArea && <PromptArea onSend={handleBroadcastSend} />}
-
-      <TerminalsContainer subtaskId={subtaskId} />
+      <TerminalsContainer
+        subtaskId={subtaskId}
+        debugUi={showExtendedSessionControls}
+      />
 
       {/* Hidden pool for keeping inactive terminals attached to DOM */}
       <TerminalHiddenPool />

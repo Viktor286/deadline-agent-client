@@ -113,11 +113,13 @@ export function PromptArea({ onSend }: PromptAreaProps) {
 
   return (
     <div id="prompt-area">
-      <div className="section-header" onClick={() => setIsCollapsed(!isCollapsed)}>
-        <h4>
-          Send to CLI input {isCollapsed ? '▶' : '▼'}
-        </h4>
-      </div>
+      <button
+        type="button"
+        className="section-header"
+        onClick={() => setIsCollapsed(!isCollapsed)}
+      >
+        <h4>Send to CLI input {isCollapsed ? "▶" : "▼"}</h4>
+      </button>
 
       {!isCollapsed && (
         <>
