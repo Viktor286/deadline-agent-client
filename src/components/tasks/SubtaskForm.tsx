@@ -6,16 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useSubtaskActions } from "@/hooks/useAppActions";
-import { SUBTASK_STATUSES } from "@/lib/constants";
 import type { SubtaskStatus } from "@/store/types";
 
 interface SubtaskFormProps {
@@ -88,25 +80,6 @@ export function SubtaskForm({ taskId }: SubtaskFormProps) {
               placeholder="Add details about this subtask..."
               className="min-h-[80px] resize-none"
             />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="subtask-status">Status</Label>
-            <Select
-              value={status}
-              onValueChange={(value) => setStatus(value as SubtaskStatus)}
-            >
-              <SelectTrigger id="subtask-status">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {SUBTASK_STATUSES.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {s.replace("_", " ")}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
           </div>
 
           <div className="flex gap-2">

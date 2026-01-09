@@ -31,7 +31,7 @@ export function SubtaskList({ taskId }: SubtaskListProps) {
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold">
-            Subtasks ({doneCount}/{subtasks.length})
+            Progress ({doneCount}/{subtasks.length})
           </h3>
           {subtasks.length > 0 && (
             <Badge

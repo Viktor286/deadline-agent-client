@@ -51,3 +51,11 @@
 ## Draft notes
 Other ideas:
 What if we think more git diffs and file system?
+Outliner sidebar with prompt-to-commit?
+
+## TODO
+- (Task + Subtask + Description context) + CLI agent button to quickly run + Server toggle
+- Subtask list CLI indicators instead of copy button
+- Close agent button
+- Instead of sub-task notes -- branch status in github?
+

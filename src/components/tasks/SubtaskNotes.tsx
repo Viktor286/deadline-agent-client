@@ -3,7 +3,6 @@
 import { Send, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { useSubtaskActions } from "@/hooks/useAppActions";
 import { formatDateTime } from "@/lib/taskUtils";
