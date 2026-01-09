@@ -1,4 +1,4 @@
-# Deadline Agent
+# ⊘ Deadline Agent
 
 This is a prototype of multi-agent orchestrator. It treats every task as an agentic AI session in a distributed system.
 The larger concept of this app described in Deadline-Agent-Concept.md
@@ -7,7 +7,7 @@ The larger concept of this app described in Deadline-Agent-Concept.md
 
 ## Overview
 
-**Deadline Agent** brings together concepts from task management systems (like Jira/Linear) and resource orchestration platforms (like Thinkbox Deadline) to create a developer-focused productivity tool. The application provides:
+**⊘ Deadline Agent** brings together concepts from task management systems (like Jira/Linear) and resource orchestration platforms (like Thinkbox Deadline) to create a developer-focused productivity tool. The application provides:
 
 - **Task & Subtask Management**: Organize work into hierarchical tasks with rich metadata
 - **Tasks execution via remote CLI process**: Spawn and manage terminal sessions across multiple servers
