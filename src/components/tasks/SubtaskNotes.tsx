@@ -38,8 +38,6 @@ export function SubtaskNotes({ subtaskId, notes }: SubtaskNotesProps) {
 
   return (
     <div className="space-y-3">
-      <Separator />
-
       {/* Notes list */}
       {notes.length > 0 && (
         <div className="space-y-2">

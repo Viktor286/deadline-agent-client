@@ -12,7 +12,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { useSubtaskActions, useUIActions } from "@/hooks/useAppActions";
 import { SUBTASK_STATUSES } from "@/lib/constants";
@@ -166,25 +165,18 @@ export function SubtaskDetailsPanel() {
                 ))}
               </SelectContent>
             </Select>
+            <Button
+              id="extended-session-controls-toggle"
+              variant={showExtendedSessionControls ? "default" : "outline"}
+              size="sm"
+              onClick={() =>
+                setShowExtendedSessionControls(!showExtendedSessionControls)
+              }
+            >
+              Extended Controls: {showExtendedSessionControls ? "On" : "Off"}
+            </Button>
           </div>
         </div>
-
-        <Separator />
-
-        {/* Extended Session Controls Toggle */}
-        <div className="flex justify-end">
-          <Button
-            id="extended-session-controls-toggle"
-            variant={showExtendedSessionControls ? "default" : "outline"}
-            size="sm"
-            onClick={() =>
-              setShowExtendedSessionControls(!showExtendedSessionControls)
-            }
-          >
-            Extended Controls: {showExtendedSessionControls ? "On" : "Off"}
-          </Button>
-        </div>
-
         {/* Diagram Area - Render all subtasks' TerminalModules, show only selected */}
         {allSubtasks.map((st) => (
           <div
@@ -199,8 +191,6 @@ export function SubtaskDetailsPanel() {
             />
           </div>
         ))}
-
-        <Separator />
 
         {/* Notes section - expanded by default */}
         <SubtaskNotes subtaskId={subtask.id} notes={subtask.notes} />

@@ -11,6 +11,7 @@ interface TerminalProps {
   debugUi?: boolean;
   minWidth?: number;
   minHeight?: number;
+  fillParent?: boolean;
 }
 
 export function Terminal({
@@ -19,6 +20,7 @@ export function Terminal({
   resizable = true,
   minWidth = 1100,
   minHeight = 750,
+  fillParent = true,
 }: TerminalProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -53,15 +55,22 @@ export function Terminal({
   };
 
   // Apply custom dimensions if they exist, otherwise use minWidth/minHeight as initial size
-  const style = {
-    width: `${customDimensions?.width ?? minWidth}px`,
-    height: `${customDimensions?.height ?? minHeight}px`,
-    flex: "none",
-  };
+  // If fillParent is true, ignore custom dimensions and use 100%
+  const style = fillParent
+    ? {
+        width: "100%",
+        height: "100%",
+        flex: 1,
+      }
+    : {
+        width: `${customDimensions?.width ?? minWidth}px`,
+        height: `${customDimensions?.height ?? minHeight}px`,
+        flex: "none",
+      };
 
   return (
     <div
-      className={`terminal-wrapper ${isResizing ? "resizing" : ""}`}
+      className={`terminal-wrapper ${isResizing ? "resizing" : ""} ${fillParent ? "fill-parent" : ""}`}
       ref={wrapperRef}
       style={style}
     >
@@ -81,7 +90,7 @@ export function Terminal({
         </div>
       )}
       <div className="terminal" ref={containerRef}></div>
-      {resizable && (
+      {resizable && !fillParent && (
         <button
           type="button"
           className="terminal-resize-handle"
