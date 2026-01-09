@@ -9,7 +9,6 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: #000;
   font-family: system-ui, -apple-system, sans-serif;
   color: #e5e7eb;
 }

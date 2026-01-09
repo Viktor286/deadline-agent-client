@@ -312,7 +312,7 @@ export const useTerminalStore = create<TerminalStore>()(
           fontSize: 14,
           fontFamily: 'Menlo, Monaco, "Courier New", monospace',
           theme: pendingTheme || {
-            background: "#000000",
+            background: "#161616",
             foreground: "#ffffff",
           },
           allowProposedApi: true,
